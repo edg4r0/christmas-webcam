@@ -8,9 +8,9 @@ import type { Gesture } from './vision'
 
 const sets = {
   masks: [
-    ['cheshire','Cheshire Cat','#f4e6ff'], ['dracula','Dracula','#eeeaff'],
-    ['monster','Frankenstein','#ddf6e7'], ['pinocchio','Pinocchio','#fff0d8'],
-    ['alien','Disco Alien','#dbf5ff'], ['wolf','Big Bad Wolf','#ffe6ec'],
+    ['claus','Santa Claus','#f4e6ff'], ['mrs','Mrs. Claus','#eeeaff'],
+    ['ebenezer','E. Scrooge','#ddf6e7'], ['soldier','Nutcracker','#fff0d8'],
+    ['marley','Jacob Marley','#dbf5ff'], ['present','Yule Spirit','#ffe6ec'],
   ],
   classics: [
     ['santa','Santa','#ffefe9'], ['reindeer','Reindeer','#fff3dc'],

@@ -152,6 +152,7 @@ test('worker failure shows local preview, camera-only option and retry', async (
 test('mask shortcuts, gesture hints, hat adjustment and scene exports', async ({ page }) => {
   await page.goto('/?pack=masks')
   await expect(page.locator('#masks')).toHaveAttribute('aria-pressed','true')
+  await expect(page.locator('.filter span')).toHaveText(['Santa Claus','Mrs. Claus','E. Scrooge','Nutcracker','Jacob Marley','Yule Spirit'])
   await expect(page.locator('.filter small img')).toHaveCount(6)
   await expect(page.locator('#fit-label')).toHaveText('Mask size')
   await page.locator('#height').fill('15')

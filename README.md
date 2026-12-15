@@ -27,18 +27,20 @@ Pick **Classics**, **Characters** or **Masks**. Each tile shows the matching han
 
 | Key | Gesture | Classics | Characters | Masks |
 | --- | --- | --- | --- | --- |
-| 1 | Spread palm | Santa | Grumpy Yeti | Cheshire Cat |
-| 2 | Peace sign | Reindeer | Tinker Elf | Dracula |
-| 3 | Thumbs up | Elf | Scrooge | Frankenstein |
-| 4 | Closed fist | Snowman | Nutcracker | Pinocchio |
-| 5 | Index finger up | Gingerbread | Jack Frost | Disco Alien |
-| 6 | Index and pinky up | Party Specs | Sugar Plum Fairy | Big Bad Wolf |
+| 1 | Spread palm | Santa | Grumpy Yeti | Santa Claus |
+| 2 | Peace sign | Reindeer | Tinker Elf | Mrs. Claus |
+| 3 | Thumbs up | Elf | Scrooge | Ebenezer Scrooge |
+| 4 | Closed fist | Snowman | Nutcracker | Nutcracker |
+| 5 | Index finger up | Gingerbread | Jack Frost | Jacob Marley |
+| 6 | Index and pinky up | Party Specs | Sugar Plum Fairy | Ghost of Christmas Present (Yule Spirit) |
 
 Open [Masks](https://jollycam.edortiz82.chatgpt.site/?pack=masks) and try blinking, glancing sideways, lifting your eyebrows, smiling and opening your mouth. The masks follow your nose and move with your head. Tracking runs on your device. These are visual effects and cannot guarantee anonymity.
 
 Use **Mask size** to expand the Christmas masks or gingerbread face. Use **Hat height** to adjust headwear. Drag right to raise it or use the adjacent Reset button to restore the default. Try **Santa’s UFOs**, **Pizza Noël** or **Donut Noël** for a new backdrop. See [art credits](public/credits.txt) for Twemoji and NASA imagery.
 
 [Preview all eighteen Christmas filters on a simulated face](docs/christmas-fit.png)
+
+[See the six Christmas masks blink, smile and turn](docs/mask-expressions.png)
 
 Switching collections keeps the same numbered selection if that slot has artwork. The gesture guide updates with the collection. Add `?pack=characters` to the app URL to open directly in Characters.
 
