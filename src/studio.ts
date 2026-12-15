@@ -1,3 +1,4 @@
+import { drawGuest, type Guest } from './effects/guest'
 import { drawCostume, type CostumeId } from './effects'
 import type { Face, Tracking } from './vision'
 
@@ -44,7 +45,7 @@ export class Studio {
   private sceneLayer = layer()
   private cachedScene?: string
   private flareStart = -Infinity
-  filter: CostumeId | null = null
+  filter: CostumeId | Guest | null = null
   mirror = true
   snow = !matchMedia('(prefers-reduced-motion: reduce)').matches
   readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -116,7 +117,10 @@ export class Studio {
       c.save()
       if (this.mirror) c.setTransform(-1, 0, 0, 1, width, 0)
       c.drawImage(person.canvas, 0, 0)
-      if (this.filter && this.face) drawCostume(c, this.filter, this.face, this.reducedMotion ? 0 : time)
+      if (this.filter && this.face) {
+        if (typeof this.filter === 'string') drawCostume(c, this.filter, this.face, this.reducedMotion ? 0 : time)
+        else drawGuest(c, this.filter, this.face)
+      }
       c.restore()
     }
     if (this.snow) {

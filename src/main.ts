@@ -1,9 +1,11 @@
 import './style.css'
 import { Vision, type Tracking } from './vision'
 import { Studio } from './studio'
-import { byId, button, setup, toast, filters, fullIcon, chime } from './ui'
+import { byId, button, setup, toast, fullIcon, chime } from './ui'
 import { hasBridge, VirtualCamera } from './bridge'
-import type { CostumeId } from './effects'
+import { setupFilters } from './filters'
+import { setupCards } from './cards'
+import { download } from './local-images'
 
 const canvas = byId<HTMLCanvasElement>('output')
 const stage = byId('stage')
@@ -22,19 +24,9 @@ let lastDraw = -Infinity
 let popout: Window | null = null
 let clean: CanvasRenderingContext2D | null = null
 
-function selectFilter(id: CostumeId | null) {
-  studio.filter = id === studio.filter ? null : id
-  for (const tile of document.querySelectorAll<HTMLButtonElement>('.filter')) {
-    tile.ariaPressed = String(tile.dataset.id === studio.filter)
-  }
-  if (studio.filter) {
-    studio.sparkle()
-    chime(filters.findIndex(f => f[0] === id))
-  }
-}
-setup(selectFilter)
-selectFilter('santa')
-button('reset').onclick = () => selectFilter(null)
+setup()
+const filters = setupFilters(studio, show)
+setupCards(canvas, () => live, show)
 
 function progress(message: string) {
   const activity = byId('activity')
@@ -44,13 +36,10 @@ function progress(message: string) {
 
 function track(result: Tracking) {
   studio.track(result)
-  const filter = gestures && filters.find(f => f[2] === result.gesture)
-  if (filter && result.trigger) selectFilter(filter[0])
-  if (filter && result.progress < 1) {
-    progress(filter[1] + ' · ' + Math.floor(result.progress * 100) + '%')
-  } else {
-    progress(studio.filter && !result.face ? 'Move your face into view' : '')
-  }
+  const hint = gestures && !dialog.open
+    ? filters.handleGesture(result.gesture, result.trigger, result.progress)
+    : ''
+  progress(hint || (studio.filter && !result.face ? 'Move your face into view' : ''))
 }
 
 function trackingError(message: string) {
@@ -205,14 +194,7 @@ input.onchange = async () => {
 }
 
 button('photo').onclick = () => {
-  canvas.toBlob(blob => {
-    if (!blob) return toast('Photo unavailable. Try again.')
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(blob)
-    link.download = 'JollyCam-' + new Date().toISOString().replaceAll(':','-') + '.png'
-    link.click()
-    window.setTimeout(() => URL.revokeObjectURL(link.href), 30000)
-  })
+  download(canvas, 'JollyCam')
   if (!studio.reducedMotion) byId('flash').animate([{ opacity: .95 }, { opacity: 0 }], 320)
   chime(3)
 }
@@ -268,7 +250,7 @@ document.addEventListener('keydown', event => {
     onFullScreen()
   }
   const key = event.key.toLowerCase()
-  if (/^[1-6]$/.test(key)) selectFilter(filters[Number(key)-1][0])
+  if (/^[1-6]$/.test(key)) filters.toggle(Number(key)-1)
   const shortcut = new Map([['0','reset'],['m','mirror'],['s','snow'],['p','photo'],['f','expand']]).get(key)
   if (shortcut) button(shortcut).click()
 })

@@ -1,17 +1,7 @@
-import { createIcons, createElement, Video, VideoOff, Volume2, VolumeX, CircleHelp, Settings, Snowflake, Camera, FlipHorizontal, MonitorUp, Maximize, Minimize, RotateCcw, Sparkles, Hand, Image, Ban, Upload, LockKeyhole, ArrowRight, X, ExternalLink } from 'lucide'
-import { drawIcon, type CostumeId } from './effects'
+import { createIcons, createElement, Video, VideoOff, Volume2, VolumeX, CircleHelp, Settings, Snowflake, Camera, FlipHorizontal, MonitorUp, Maximize, Minimize, RotateCcw, Sparkles, Hand, Image, Ban, Upload, LockKeyhole, ArrowRight, X, ExternalLink, Clapperboard, Download } from 'lucide'
 
 export const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 export const button = (id: string) => byId<HTMLButtonElement>(id)
-export const filters = [
-  ['santa', 'Santa', 'palm', 'Spread palm', '#ffefe9'],
-  ['reindeer', 'Reindeer', 'peace', 'Peace sign', '#fff3dc'],
-  ['elf', 'Elf', 'thumb', 'Thumbs up', '#e9f7e9'],
-  ['snowman', 'Snowman', 'fist', 'Closed fist', '#e8f4ff'],
-  ['gingerbread', 'Gingerbread', 'point', 'Index up', '#fff1e2'],
-  ['party', 'Party Specs', 'rock', 'Index + pinky', '#f5edfc'],
-] as const
-
 function lights() {
   // Two sweeps of holiday lights, drawn at the tangent of each cable.
   const bulbs = ['#e74348', '#ffbf26', '#12a074', '#44add8']
@@ -30,28 +20,9 @@ function lights() {
   document.querySelector('.lights')!.innerHTML = svg
 }
 
-export function setup(onFilter: (id: CostumeId) => void) {
-  createIcons({ nameAttr: 'data-i', icons: { Video, VideoOff, VolumeX, CircleHelp, Settings, Snowflake, Camera, FlipHorizontal, MonitorUp, Maximize, RotateCcw, Sparkles, Hand, Image, Ban, Upload, LockKeyhole, ArrowRight, X, ExternalLink } })
+export function setup() {
+  createIcons({ nameAttr: 'data-i', icons: { Video, VideoOff, VolumeX, CircleHelp, Settings, Snowflake, Camera, FlipHorizontal, MonitorUp, Maximize, RotateCcw, Sparkles, Hand, Image, Ban, Upload, LockKeyhole, ArrowRight, X, ExternalLink, Clapperboard, Download } })
   lights()
-  for (const [i, [id, name, , gesture, tint]] of filters.entries()) {
-    const tile = document.createElement('button')
-    tile.className = 'filter'
-    tile.dataset.id = id
-    tile.title = name + ' • ' + gesture + ' or ' + (i + 1)
-    tile.setAttribute('aria-label', name)
-    tile.style.setProperty('--tint', tint)
-    tile.innerHTML = `<kbd>${i+1}</kbd><canvas width="200" height="200"></canvas>${name}`
-    tile.onclick = () => onFilter(id)
-    byId('filters').append(tile)
-    const guide = document.createElement('div')
-    guide.innerHTML = `<canvas width="200" height="200"></canvas>${name}<span>${gesture}</span>`
-    byId('signs').append(guide)
-    for (const parent of [tile, guide]) {
-      const ctx = parent.querySelector('canvas')!.getContext('2d')!
-      ctx.translate(100, 100)
-      drawIcon(ctx, id, 194)
-    }
-  }
 }
 
 export function fullIcon(full: boolean) {

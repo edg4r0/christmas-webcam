@@ -1,8 +1,8 @@
 # JollyCam 🎄
 
-Turn your webcam into a Christmas photo booth. Hold up a peace sign to grow antlers, put on Santa’s beard with an open palm, or point up to become a gingerbread cookie. Save a photo or take your look into a video call.
+Turn your webcam into a Christmas photo booth. Try twelve gesture-controlled looks, make movie-themed Christmas cards or bring your own artwork into a video call.
 
-![JollyCam showing the snowy village and six illustrated filters](docs/jollycam.png)
+![JollyCam showing the snowy village and the Characters collection](docs/jollycam.png)
 
 ## Run from source
 
@@ -23,16 +23,30 @@ If you have a prebuilt download containing `dist/`, you can skip npm and run `py
 
 ## Choose a filter
 
-Click a tile, press a number, or hold a sign beside your face for about 0.4 seconds. Lower your hand, then repeat the sign to remove the filter. Use **Reset** or **0** to clear it immediately. Turn off **Hand gestures** for manual control.
+Pick **Classics** or **Characters**. Click a tile, press a number, or hold a sign beside your face for about 0.4 seconds. Lower your hand, then repeat the sign to remove the filter. Use **Reset** or **0** to clear it immediately. Turn off **Hand gestures** for manual control.
 
-| Key | Filter | Gesture |
-| --- | --- | --- |
-| 1 | Santa | Open palm with fingers spread |
-| 2 | Reindeer | Peace sign |
-| 3 | Elf | Thumbs up |
-| 4 | Snowman | Closed fist |
-| 5 | Gingerbread | Index finger up |
-| 6 | Party Specs | Index and pinky up |
+| Key | Gesture | Classics | Characters |
+| --- | --- | --- | --- |
+| 1 | Spread palm | Santa | Grumpy Yeti |
+| 2 | Peace sign | Reindeer | Tinker Elf |
+| 3 | Thumbs up | Elf | Scrooge |
+| 4 | Closed fist | Snowman | Nutcracker |
+| 5 | Index finger up | Gingerbread | Jack Frost |
+| 6 | Index and pinky up | Party Specs | Sugar Plum Fairy |
+
+Switching collections keeps the same numbered selection if that slot has artwork. The gesture guide updates with the collection. Add `?pack=characters` to the app URL to open directly in Characters.
+
+### My cast
+
+Choose **My cast → Add image** to assign your own artwork to one of six gesture slots. Use a transparent PNG or WebP for a cutout, or a JPEG for a rectangular image. Pick a position on your face, above your head or beside you. Adjust size and height, then click **Use character**. The pencil button lets you adjust, replace or remove it. These slots last until you reload or close the page.
+
+### Movie cards
+
+Choose **Movie cards** to freeze the current frame. Choose a Grinch, Buddy the Elf, Kevin McCallister or Jack Skellington theme, then **Save card** to download a 1600 × 900 PNG. Each design pairs a joke and illustrated prop with your picture. **Retake** grabs another frame. You can also choose **Use photo** to make a card without a webcam. These decorations appear only on the card and stay out of the live call feed.
+
+![Four Christmas movie cards with sample photos](docs/movie-cards.png)
+
+### Camera controls
 
 - Pick **Snowy Village**, **Cozy Cabin**, **Northern Lights** or **Upload** to choose a local JPEG, PNG or WebP. **None** shows your real surroundings when the camera is on.
 - **M** mirrors the camera, **S** toggles animated snow, **F** toggles full screen and **P** downloads the finished frame as a 1280 × 720 PNG.
@@ -47,7 +61,7 @@ Click a tile, press a number, or hold a sign beside your face for about 0.4 seco
 
 ## Privacy
 
-JollyCam runs face, hand and person detection in a local web worker. Webcam frames, landmarks and uploaded backgrounds stay on your device. The worker restricts fetch requests to the app’s origin. No microphone is requested. A photo is saved only when you take one. Stopping the camera releases the input and closes the call output.
+JollyCam runs face, hand and person detection in a local web worker. Webcam frames, landmarks and imported artwork stay on your device. The worker restricts fetch requests to the app’s origin. No microphone is requested. Only **Take photo** and **Save card** download images. Stopping the camera releases the input and closes the call output.
 
 Virtual camera feeds are available to other programs allowed to access that camera. A meeting or streaming app can transmit the feed when you choose it.
 
@@ -59,7 +73,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The first command checks gesture classification and timing. Browser tests use a simulated camera and the production build to check model loading, photo export, local requests, the clean output window, camera release, permission denial and mobile layout. Set `CHROMIUM_PATH` to use an existing Chromium executable. See the [bridge guide](bridge/README.md) for Python tests.
+The first command checks gesture classification and timing. Browser tests use a simulated camera and the production build to check model loading, photo export, local requests, the clean output window, camera release, permission denial, mobile layout, collection shortcuts, custom artwork and four card exports. Set `CHROMIUM_PATH` to use an existing Chromium executable. See the [bridge guide](bridge/README.md) for Python tests.
 
 ## Credits
 

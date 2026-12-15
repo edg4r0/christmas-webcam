@@ -1,4 +1,6 @@
 import type { Face, Point } from '../vision'
+import { drawFable, scrooge, nutcracker, frost } from './fables'
+import { drawMagic, yeti, tinker, fairy } from './magic'
 import * as art from './art'
 
 const icons = {
@@ -8,6 +10,7 @@ const icons = {
   snowman: art.snowman,
   gingerbread: art.gingerbread,
   party: art.party,
+  scrooge, nutcracker, frost, yeti, tinker, fairy,
 }
 
 export type CostumeId = keyof typeof icons
@@ -56,6 +59,10 @@ export function drawCostume(c: CanvasRenderingContext2D, id: CostumeId, face: Fa
   }
 
   switch (id) {
+    case 'yeti': case 'tinker': case 'fairy':
+      return drawMagic(c, id, face, timeSeconds)
+    case 'scrooge': case 'nutcracker': case 'frost':
+      return drawFable(c, id, face, timeSeconds)
     case 'santa':
       anchor(crown, () => art.place(c, 0, 5, 1.09, 1.16, () => art.santaHat(c)))
       anchor(centered(mouth, .5), () => art.place(c, 0, -17, 1, 1.12, () => art.beard(c)))
