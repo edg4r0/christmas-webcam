@@ -23,13 +23,16 @@ export interface Expression {
   brow: number
   turn?: number
   tilt?: number
+  relief?: Float32Array
 }
+export interface Shoulders { left: Point, right: Point, nose: Point }
 export type Tracking = ReturnType<GestureHold['update']> & {
+  shoulders: Shoulders[]
   players: import('./players').Player[]
   /** Unmirrored person matte in the alpha channel, scaled to the whole frame. */
   mask: ImageData | null
 }
-type Options = { gestures: boolean, segment: boolean }
+type Options = { costumes:boolean, gestures: boolean, segment: boolean }
 export type VisionRequest = { base: string } | (Options & { frame: ImageBitmap, now: number })
 export type VisionReply = 'ready' | Tracking | { error: string }
 

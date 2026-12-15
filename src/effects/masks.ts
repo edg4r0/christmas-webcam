@@ -34,7 +34,10 @@ const pixels=new Uint32Array(frame.data.buffer)
 const depth=new Float32Array(size*size)
 let texture:Uint32Array
 let active:Mask|null=null
+const cache=new Map<Mask,{pixels:Uint32Array,depth:Float32Array}>()
 function load(id:Mask){
+  const saved=cache.get(id)
+  if(saved){texture=saved.pixels;depth.set(saved.depth);active=id;return}
   const [cell,left,right,eyes]=rigs[id]
   brush.clearRect(0,0,size,size)
   brush.drawImage(portraits,cell%3*size,Math.floor(cell/3)*size,size,size,0,0,size,size)
@@ -45,6 +48,7 @@ function load(id:Mask){
     const nose=Math.max(0,1-(dx/32)**2-((dy-43)/48)**2)
     depth[y*size+x]=Math.sqrt(head)+.48*nose*nose
   }
+  cache.set(id,{pixels:texture,depth:depth.slice()})
   active=id
 }
 // Each tracked frame supplies a fresh Face. Reuse the raster on faster display frames.
@@ -55,7 +59,16 @@ function animate(id:Mask,e:Expression,yaw:number,pitch:number){
   const drop=e.jaw*(id==='soldier'?24:30)
   const toy=id==='soldier'
   for(let y=0,i=0;y<size;y++)for(let x=0;x<size;x++,i++){
-    const z=depth[i]
+    let z=depth[i]
+    if(e.relief && z>.3){
+      const u=8+6*(x-(left+right)/2)/(right-left),v=7+6*(y-eyes)/(right-left)
+      if(u>0&&u<16&&v>0&&v<16){
+        const a=Math.floor(u),b=Math.floor(v),k=b*17+a,dx=u-a,dy=v-b,d=e.relief
+        const measured=(1-dy)*((1-dx)*d[k]+dx*d[k+1])+dy*((1-dx)*d[k+17]+dx*d[k+18])
+        const blend=.32*Math.min(1,u,v,16-u,16-v)
+        z+=blend*(1.25+clamp(measured,.95)-z)
+      }
+    }
     let u=x-yaw*z,v=y-pitch*z
     const dx=u-mx,dy=v-my
     if(Math.abs(dy)<97&&Math.abs(dx)<88){
@@ -129,7 +142,7 @@ export function drawMask(c:C,id:Mask,face:Face,expression:Expression|null,fit=0)
   const cx=(l.x+r.x)/2,cy=(l.y+r.y)/2
   const [,left,right,eyes,,lip]=rigs[id]
   const span=distance(l,r)
-  const width=Math.max(h*.84,distance(face.leftTemple,face.rightTemple))
+  const width=Math.max(h*.89,distance(face.leftTemple,face.rightTemple))
   const sx=Math.max(width/179,Math.min(span/(right-left),width/141))*(1+fit)
   const sy=Math.max(h/182,Math.min(distance({x:cx,y:cy},mouth)/(lip-eyes),h/142))*(1+fit)
   const yaw=clamp(((nose.x-cx)*cos+(nose.y-cy)*sin)/sx+(expression?.turn??0)*9,26)

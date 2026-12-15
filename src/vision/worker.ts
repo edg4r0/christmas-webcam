@@ -1,5 +1,5 @@
 import { Players } from './players'
-import { FaceLandmarker, FilesetResolver, HandLandmarker, ImageSegmenter } from '@mediapipe/tasks-vision'
+import { PoseLandmarker, FaceLandmarker, FilesetResolver, HandLandmarker, ImageSegmenter } from '@mediapipe/tasks-vision'
 import { classify, GestureHold, type Point } from './gestures'
 import type { Expression, Face, Tracking, VisionRequest } from './index'
 
@@ -12,6 +12,11 @@ self.fetch = async (request, init) => {
   return localFetch(request, init)
 }
 
+let pose:PoseLandmarker|undefined
+let loadPose:()=>Promise<PoseLandmarker>
+let requested=false
+let lastPose=-Infinity
+let shoulders:Tracking['shoulders']=[]
 let faceModel: FaceLandmarker
 let handModel: HandLandmarker
 let personModel: ImageSegmenter
@@ -25,6 +30,9 @@ async function start(base: string) {
   const options = (name: string) => ({
     runningMode: 'VIDEO' as const,
     baseOptions: { modelAssetPath: base + 'models/' + name },
+  })
+  loadPose=()=>PoseLandmarker.createFromOptions(wasm('pose'),{
+    ...options('pose_landmarker_lite.task'),numPoses:3,
   })
   faceModel = await FaceLandmarker.createFromOptions(wasm('face'), { ...options('face_landmarker.task'), numFaces: 3, outputFaceBlendshapes: true })
   handModel = await HandLandmarker.createFromOptions(wasm('hands'), {
@@ -53,7 +61,23 @@ function detectFaces(frame:ImageBitmap,now:number){
     const x = (iris.x-(a.x+b.x)/2)*frame.width, y = (iris.y-(a.y+b.y)/2)*frame.height
     const span = Math.max(1,dx*dx+dy*dy)
     const eyeWidth=Math.max(.01,Math.hypot(dx,dy)/frame.width)
+    // Sample depth across the tracked face in a roll-corrected eye coordinate frame.
+    const relief=new Float32Array(17*17)
+    const weights=new Float32Array(relief.length)
+    for(const p of landmarks){
+      const px=(p.x-(a.x+b.x)/2)*frame.width, py=(p.y-(a.y+b.y)/2)*frame.height
+      const u=8+6*(px*dx+py*dy)/span, v=7+6*(py*dx-px*dy)/span
+      const z=(landmarks[1].z-p.z)/eyeWidth
+      for(let j=Math.floor(v);j<=v+1;j++)for(let i=Math.floor(u);i<=u+1;i++){
+        if(i<0||j<0||i>16||j>16)continue
+        const w=(1-Math.abs(i-u))*(1-Math.abs(j-v))
+        weights[j*17+i]+=w
+        relief[j*17+i]+=w*z
+      }
+    }
+    for(let i=0;i<relief.length;i++) relief[i]/=Math.max(.15,weights[i])
     const expression:Expression = {
+      relief,
       turn: clamp((landmarks[263].z-landmarks[33].z)/eyeWidth),
       tilt: clamp((landmarks[152].z-landmarks[10].z)/eyeWidth),
       blinkL: Math.min(1,1.4*(scores.eyeBlinkRight ?? 0)),
@@ -106,9 +130,23 @@ self.onmessage = async ({ data }: MessageEvent<VisionRequest>) => {
       return
     }
     const { frame, now, gestures, segment } = data
+    if(data.costumes && !requested){
+      requested=true
+      void loadPose().then(model=>{pose=model}).catch(()=>console.warn('Using face-based coat fit'))
+    }
+    if(!data.costumes)shoulders=[]
+    else if(pose && now-lastPose>110){
+      lastPose=now
+      try{
+        shoulders=pose.detectForVideo(frame,now).landmarks
+          .filter(p=>p[11].visibility>.4&&p[12].visibility>.4)
+          .map(p=>({left:p[12],right:p[11],nose:p[0]}))
+      }catch{shoulders=[]}
+    }
     if (!gestures) hold.reset()
     const tracking: Tracking = {
       ...hold.update(gestures ? detectGesture(frame, now) : null, now),
+      shoulders,
       players: detectFaces(frame, now),
       mask: segment ? segmentPerson(frame, now) : null,
     }

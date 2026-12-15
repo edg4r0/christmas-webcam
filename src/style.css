@@ -393,3 +393,25 @@ footer a { color:inherit }
 #judge { background:#ffda89; color:#193c31; font-weight:850; border-radius:9px; padding:7px 12px; width:100% }
 #judge:disabled { opacity:.65 }
 #clear-verdict { color:#fff8e2; font-weight:800; text-decoration:underline; width:100%; padding-top:8px }
+.party { padding:14px 17px; display:grid; gap:10px; font-size:14px; color:#123f33 }
+.party-line { display:flex; align-items:center; gap:7px; flex-wrap:wrap }
+.party strong { margin-right:auto; font-size:16px; font-weight:900 }
+.party button,.party select { background:#f3f6ef; border:1px solid #cedfd5; border-radius:11px; color:#164634; padding:8px 12px; font:inherit; font-weight:800; max-width:100%; min-width:0 }
+.party button[aria-pressed=true] { background:#096c50; color:white }
+.party button:hover { border-color:#0a7655 }
+.party small { font-size:13px; line-height:1.35; color:#48685d }
+.games { padding-top:11px; border-top:1px solid #dbe6db }
+.games strong {color:#a61e38}
+#play { padding-inline:24px; color:white; background:#b31f38; border-color:#b31f38 }
+#assignments { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:6px 0 }
+#assignments label { font-size:12px; font-weight:800 }
+#assignments select { width:100%; padding:6px; font-size:13px }
+@media(max-width:630px){
+ .party {padding:12px;font-size:12px}
+ .party strong {width:100%}
+ .party-line {gap:4px}
+ .party button {padding:8px 6px;flex:1}
+ .games select {flex:2}
+ #assignments {grid-template-columns:1fr}
+ #assignments label {display:grid; grid-template-columns:74px 1fr; align-items:center}
+}

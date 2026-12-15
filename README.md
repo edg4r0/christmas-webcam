@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Open the localhost link printed in the terminal. Click **Start camera** and allow camera access. The first run downloads three MediaPipe models from Google and checks their SHA-256 digests. The browser loads models, fonts, and artwork from the same server as the app.
+Open the localhost link printed in the terminal. Click **Start camera** and allow camera access. The first run downloads four MediaPipe models from Google and checks their SHA-256 digests. The browser loads models, fonts, and artwork from the same server as the app.
 
 For a production build, run `npm run build` followed by `npm run preview`. The resulting `dist/` folder can also be served from a static HTTPS site. Camera access requires localhost or HTTPS. Opening the HTML file directly won’t work.
 
@@ -89,9 +89,21 @@ The idea for gesture-controlled webcam effects came from [Nicovic17/webcam_memes
 
 Tracking uses Google’s [MediaPipe Tasks](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) and the official [hand](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) and [selfie segmentation](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter) models. Icons come from Lucide. Nunito, Fredoka One and Lobster Two are bundled via Fontsource. The build places third-party notices in `dist/licenses/`.
 
+## Party studio
+
+Turn on **Split cast** to give up to three people different looks. The selectors follow the preview from left to right. Choosing **Shared filter** connects that player to the tiles and gesture controls. When someone leaves the frame or crosses another face, tracking can lose their assignment.
+
+**Costumes** loads the [MediaPipe pose model](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) on demand. Show your shoulders for the best fit. The four matching jackets follow the shoulders and fall back to face size if tracking is uncertain. The sleeves are part of the jacket. **Scene motion** controls the six built-in scenes and confetti. It starts off when the device requests reduced motion.
+
+**Christmas Chaos** works with one to three players. Choose a game and press **Play**. Enable sound in the header to hear the bells locally. The camera output includes the game overlays. Hand shortcuts and Belsnickel verdicts pause during games. **Reset** clears games, costumes, assignments and filters.
+
+- **Character roulette** deals distinct looks every 15 seconds until stopped. Some looks expose your face. Stopping restores your selections.
+- **Don’t laugh** challenges you to hold a straight face for 10 seconds. The game uses visible smiles, without listening to your microphone.
+- **Elf says** gives four seconds for each of five expressions. Match the cue once per round to score.
+
 ## Belsnickel’s verdict
 
-Open [Legends](https://jollycam.edortiz82.chatgpt.site/?pack=legends) and start the camera. Up to three people share the selected look. Each face has independent expression tracking. Keep faces separated and well lit. Players who overlap or leave the frame can lose their verdicts.
+Open [Legends](https://jollycam.edortiz82.chatgpt.site/?pack=legends) and start the camera. Up to three people share the selected look by default. Each face has independent expression tracking. Keep faces separated and well lit. Players who overlap or leave the frame can lose their verdicts.
 
 Select Belsnickel with **1** or a spread palm. Relax your eyebrows, then raise them for a moment to draw a random **Impish** or **Admirable** badge. Lower them before trying again after the 4.5-second cooldown. **Judge everyone** immediately deals a new result to everyone in view. The badges stay in photos and call output until cleared, replaced or the filter changes. Results are random and make no assessment of the people on camera.
 

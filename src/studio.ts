@@ -1,3 +1,5 @@
+import { Party, dress } from './party'
+import { scenery } from './scenery'
 import { Verdict } from './vision/players'
 import { drawGuest, type Guest } from './effects/guest'
 import { drawCostume, type CostumeId } from './effects'
@@ -41,6 +43,8 @@ export class Studio {
   readonly source = layer()
   hatHeight = 0
   maskFit = 0
+  readonly party=new Party()
+  private shoulders:Tracking['shoulders']=[]
   private players: Tracking['players'] = []
   private verdicts = new Map<number,Verdict>()
   private status = document.getElementById('players')!
@@ -117,13 +121,18 @@ export class Studio {
   track(data: Tracking | null) {
     this.players=(data?.players??[]).map(p=>({...p,face:toPixels(p.face)}))
       .sort((a,b)=>Math.abs(a.face.chin.y-a.face.forehead.y)-Math.abs(b.face.chin.y-b.face.forehead.y))
+    this.shoulders=data?.shoulders??[]
+    this.party.update(this.players,this.mirror,performance.now())
     const count=this.players.length
-    const text=count ? count+' of 3 faces · one shared filter' : 'Up to 3 faces · one shared filter'
+    const text=count ? count+' of 3 faces · '+(this.party.individual?'individual looks':'shared filter') : 'Up to 3 faces · one shared filter'
     if(this.status.textContent!==text)this.status.textContent=text
-    this.judgeButton.disabled=!count
+    const judging=!this.party.inGame && (this.filter==='belsnickel' ||
+      this.players.some(p=>this.party.look(p.id,this.filter)==='belsnickel'))
+    document.getElementById('judgement')!.hidden=!judging
+    this.judgeButton.disabled=!count||!judging
     const now=performance.now()
     for(const [id,v] of this.verdicts)if(!data||(!this.players.some(p=>p.id===id)&&v.until<now))this.verdicts.delete(id)
-    if(this.filter==='belsnickel')for(const p of this.players){
+    if(judging)for(const p of this.players){
       const v=this.verdicts.get(p.id)??new Verdict()
       v.update(p.expression.brow,now)
       this.verdicts.set(p.id,v)
@@ -141,6 +150,7 @@ export class Studio {
   capture(video: HTMLVideoElement) { cover(this.source, video) }
 
   clear() {
+    this.party.reset()
     this.track(null)
     for (const layer of [this.source, this.subject, this.mask]) {
       layer.clearRect(0, 0, layer.canvas.width, layer.canvas.height)
@@ -164,6 +174,7 @@ export class Studio {
         this.cachedScene = backdrop.src
       }
       c.drawImage(this.sceneLayer.canvas, 0, 0)
+      if(this.party.motion)scenery(c,backdrop.parentElement?.dataset.scene,time)
     } else {
       c.fillStyle = '#14385b'
       c.fillRect(0, 0, width, height)
@@ -181,12 +192,22 @@ export class Studio {
       c.save()
       if (this.mirror) c.setTransform(-1, 0, 0, 1, width, 0)
       c.drawImage(person.canvas, 0, 0)
-      if (this.filter) for(const {face,expression} of this.players) {
-        if (typeof this.filter === 'string') drawCostume(c, this.filter, face, this.reducedMotion ? 0 : time, expression, this.hatHeight, this.maskFit)
-        else drawGuest(c, this.filter, face)
+      if(this.party.coats){
+        const poses=[...this.shoulders]
+        for(const {face,id} of this.players){
+          const distance=(p:Tracking['shoulders'][number])=>Math.hypot(p.nose.x*width-face.nose.x,p.nose.y*height-face.nose.y)
+          poses.sort((a,b)=>distance(a)-distance(b))
+          const pose=poses.length&&distance(poses[0])<Math.hypot(face.chin.x-face.forehead.x,face.chin.y-face.forehead.y)*.65?poses.shift():undefined
+          dress(c,face,this.party.look(id,this.filter),pose)
+        }
+      }
+      for(const {face,expression,id} of this.players) {
+        const look=this.party.look(id,this.filter)
+        if (typeof look === 'string') drawCostume(c, look, face, this.reducedMotion ? 0 : time, expression, this.hatHeight, this.maskFit)
+        else if(look) drawGuest(c, look, face)
       }
       c.restore()
-      if(this.filter==='belsnickel')this.badges(c)
+      if(!this.party.inGame&&!document.getElementById('judgement')!.hidden)this.badges(c)
     }
     if (this.snow) {
       c.fillStyle = '#fff'
@@ -200,6 +221,7 @@ export class Studio {
       }
       c.globalAlpha = 1
     }
+    if(live)this.party.overlay(c,ms)
     const p = (ms - this.flareStart) / 800
     if (p >= 0 && p < 1) {
       c.fillStyle = '#ffe199'

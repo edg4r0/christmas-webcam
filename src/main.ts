@@ -57,7 +57,7 @@ function track(result: Tracking) {
     ready = true
     previewState()
   }
-  const hint = gestures && !dialog.open
+  const hint = gestures && !studio.party.inGame && !dialog.open
     ? filters.handleGesture(result.gesture, result.trigger, result.progress)
     : ''
   progress(hint || (studio.filter && !result.players.length ? 'Move your face into view' : ''))
@@ -105,7 +105,7 @@ function render(ms: number) {
   if (live && video.readyState >= 2 && video.currentTime !== lastFrame) {
     lastFrame = video.currentTime
     studio.capture(video)
-    if (tracking) void vision.update(studio.source.canvas, { gestures, segment: studio.segment })
+    if (tracking) void vision.update(studio.source.canvas, { costumes: studio.party.coats, gestures: gestures && !studio.party.inGame, segment: studio.segment })
   }
   studio.paint(live, ms)
   if (popout?.closed) clean = popout = null
@@ -291,6 +291,7 @@ button('expand').onclick = async () => {
   onFullScreen()
 }
 document.addEventListener('keydown', event => {
+  if (event.target instanceof HTMLSelectElement) return
   if (event.repeat || dialog.open || event.metaKey || event.ctrlKey || event.altKey) return
   if (event.key === 'Escape') {
     stage.classList.remove('full')

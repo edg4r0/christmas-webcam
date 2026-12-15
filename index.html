@@ -45,6 +45,28 @@
         <button id="photo" title="Take a photo (P)" disabled><i data-i="Camera"></i>Take photo</button>
         <button id="calls" title="Connect to OBS or a virtual camera"><i data-i="MonitorUp"></i><span>Use in calls</span></button>
       </div>
+      <section class="party panel" aria-label="Party studio">
+        <div class="party-line">
+          <strong>Party studio</strong>
+          <button id="outfits" aria-pressed="false">Costumes</button>
+          <button id="cinema" aria-pressed="true">Scene motion</button>
+          <button id="individual" aria-pressed="false">Split cast</button>
+        </div>
+        <div id="roster" hidden>
+          <small>Choose looks in preview order. Each look follows its player.</small>
+          <div id="assignments"></div>
+        </div>
+        <div class="party-line games">
+          <strong>Christmas Chaos</strong>
+          <select id="mode" aria-label="Christmas Chaos game">
+            <option value="roulette">Character roulette</option>
+            <option value="laugh">Don’t laugh</option>
+            <option value="express">Elf says</option>
+          </select>
+          <button id="play">Play</button>
+        </div>
+        <small id="game-hint" role="status">Shuffle looks every 15 seconds. Some show your face. Enable sound for bells.</small>
+      </section>
     </section>
     <section class="panel filters" aria-labelledby="filters-title">
       <div class="row">

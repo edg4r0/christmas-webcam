@@ -4,6 +4,8 @@ import http from 'node:http'
 
 // Install a fixed revision locally, so no requests to Google occur in the app.
 const files = [
+  ['pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+    '59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a'],
   ['face_landmarker/face_landmarker/float16/1/face_landmarker.task',
     '64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff'],
   ['hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',

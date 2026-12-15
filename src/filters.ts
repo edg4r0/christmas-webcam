@@ -7,7 +7,7 @@ import type { Guest } from './effects/guest'
 import type { Studio } from './studio'
 import type { Gesture } from './vision'
 
-const sets = {
+export const sets = {
   legends: [
     ['belsnickel','Belsnickel','#f5e5d6'], ['queen','Snow Queen','#daf0fe'],
     ['maker','Toymaker Elf','#e5f5da'], ['nicholas','St. Nicholas','#fff0c7'],
@@ -168,7 +168,7 @@ export function setupFilters(studio: Studio, show: (page:string) => void) {
   button('center-hat').onclick = () => { height.value='0'; adjustFit() }
   button('judge').onclick = () => studio.judge()
   button('clear-verdict').onclick = () => studio.resetGame()
-  button('reset').onclick = () => select(null)
+  button('reset').onclick = () => {studio.party.reset();select(null)}
   render()
   select(0)
   if (new URLSearchParams(location.search).get('pack') === 'characters') changePack('characters')

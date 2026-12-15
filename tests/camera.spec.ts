@@ -215,3 +215,51 @@ test('Belsnickel game is scoped to the selected filter and needs a player',async
   await page.click('#reset')
   await expect(page.locator('#judgement')).toBeHidden()
 })
+
+test('individual looks, costume switch and Chaos round stay separate from verdicts', async ({page})=>{
+  await page.route('**/worker-*.js',route=>route.fulfill({contentType:'text/javascript',body:`
+    onmessage=({data})=>{
+      if('base' in data){postMessage('ready');return}
+      data.frame.close()
+      const players=[.25,.5,.75].map((x,id)=>{
+        const p=(dx,y)=>({x:x+dx,y})
+        return {id,face:{forehead:p(0,.3),chin:p(0,.58),leftTemple:p(-.07,.43),rightTemple:p(.07,.43),
+          nose:p(0,.47),mouth:p(0,.51),leftEye:p(-.03,.4),rightEye:p(.03,.4)},
+          expression:{jaw:.8,smile:id===1?.9:0,blinkL:.9,blinkR:.9,gazeX:0,gazeY:0,brow:.8}}
+      })
+      postMessage({players,shoulders:[],mask:null})
+    }
+  `}))
+  await page.goto('/?pack=legends')
+  await page.click('[data-scene=none]')
+  await page.click('#individual')
+  await page.click('#outfits')
+  await page.click('#start')
+  await expect(page.locator('#assignments select')).toHaveCount(3)
+  const second=page.locator('#assignments select').nth(1)
+  await second.selectOption('claus')
+  await page.click('#play')
+  await expect(page.locator('#game-hint')).toContainText('Next shuffle')
+  await expect(page.locator('#judgement')).toBeHidden()
+  await page.click('#play')
+  await expect(second).toHaveValue('claus')
+  await page.selectOption('#mode','laugh')
+  await page.click('#play')
+  await expect(page.locator('#game-hint')).toContainText('P2 cracked')
+  await page.click('#reset')
+  await expect(page.locator('#assignments')).toBeHidden()
+  await expect(page.locator('#outfits')).toHaveAttribute('aria-pressed','false')
+  await expect(page.locator('#play')).toHaveText('Play')
+  await page.click('#stop')
+})
+
+test('party controls fit a narrow phone and respect reduced motion',async({page})=>{
+  await page.setViewportSize({width:360,height:740})
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/')
+  await expect(page.locator('#cinema')).toHaveAttribute('aria-pressed','false')
+  await page.click('#cinema')
+  await expect(page.locator('#cinema')).toHaveAttribute('aria-pressed','true')
+  await page.click('#individual')
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+})
