@@ -77,7 +77,7 @@ function blush(c: Context, x: number, y: number) {
   oval(c, x - 1.5, y - 1, 1.3, .9, '#ffb395')
 }
 
-function holly(c: Context) {
+export function holly(c: Context) {
   pair(c, () => {
     shape(c, 'M0 0 Q2 -6 0 -9 Q4 -8 6 -13 Q10 -12 15 -16 Q14 -11 17 -8 Q13 -6 15 -3 Q9 -4 7 1 Z', '#0fa362', fir, 1.6)
     shape(c, 'M2 -1 Q6 -6 11 -10', '', fir, 1.5)

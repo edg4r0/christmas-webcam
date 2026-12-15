@@ -1,3 +1,4 @@
+import { santaHat, elfHat, place } from './art'
 import type { Expression, Face, Point } from '../vision'
 
 type C = CanvasRenderingContext2D
@@ -78,6 +79,18 @@ function paint(c:C,id:Mask,e:Expression,l:Point,r:Point,n:Point,m:Point) {
     for (let i=-2;i<=2;i++)oval(i*7,-29+Math.abs(i)*2,2.3,3,accent)
   }else pair(()=>oval(26,10,6,3,'#f79887'))
 
+  // Overlap the forehead with the brim. Keep the ears and antennae visible.
+  if(id==='wolf'||id==='monster'||id==='cheshire') {
+    place(c,0,-23,animal ? .82:1.12,.94,()=>santaHat(c))
+  } else {
+    place(c,0,-39,id==='alien' ? .76:1.08,.77,()=>elfHat(c,0))
+  }
+  // A holly sprig on the brim.
+  place(c,-20,-36,.8,.8,()=>{
+    path('M0 0Q-7 -1 -12 -9Q-2 -10 0 0Q2 -11 11 -11Q9 -2 0 0Z','#12b36c','#125639',1.3)
+    for(const x of [-3,3])oval(x,0,3,3,'#ff324d','#821937')
+    oval(0,4,3,3,'#ff324d','#821937')
+  })
   function eye(p:Point,side:number,blink:number) {
     c.save()
     c.translate(p.x,p.y)
@@ -135,8 +148,8 @@ function paint(c:C,id:Mask,e:Expression,l:Point,r:Point,n:Point,m:Point) {
 function tile(id:Mask) {
   return (c:C)=>{
     c.save()
-    c.translate(0,4)
-    c.scale(.84,.84)
+    c.translate(0,10)
+    c.scale(.68,.68)
     paint(c,id,neutral,{x:-15,y:-5},{x:15,y:-5},{x:0,y:7},{x:0,y:18})
     c.restore()
   }
@@ -146,16 +159,22 @@ export const maskIcons = {
   pinocchio:tile('pinocchio'), alien:tile('alien'), wolf:tile('wolf'),
 }
 
-export function drawMask(c:C,id:Mask,face:Face,expression:Expression|null){
+export function drawMask(c:C,id:Mask,face:Face,expression:Expression|null, fit=0){
   const {leftEye,rightEye,leftTemple,rightTemple,forehead,chin}=face
+  // Center the silhouette laterally on the skull, retaining vertical pitch.
   const origin=center(forehead,chin)
+  const temples=center(leftTemple,rightTemple)
   const angle=Math.atan2(rightEye.y-leftEye.y,rightEye.x-leftEye.x)
   const h=Math.hypot(chin.x-forehead.x,chin.y-forehead.y)
-  const sx=Math.max(h*.75,Math.hypot(rightTemple.x-leftTemple.x,rightTemple.y-leftTemple.y))/64
-  const sy=h/74
+  const sx=Math.max(h*.81,Math.hypot(rightTemple.x-leftTemple.x,rightTemple.y-leftTemple.y))/61 * (1+fit)
+  const sy=h/73 * (1+fit)
   if(!sx||!sy)return
   const cos=Math.cos(angle),sin=Math.sin(angle)
   // Transform each landmark into the tilted mask's local coordinate system.
+  const offset=((temples.x-origin.x)*cos+(temples.y-origin.y)*sin)*.72
+  origin.x+=offset*cos
+  origin.y+=offset*sin
+  // Invert the full transform so resizing the costume never shifts features.
   function local(p:Point) {
     const dx=p.x-origin.x,dy=p.y-origin.y
     return {x:(cos*dx+sin*dy)/sx,y:(cos*dy-sin*dx)/sy}

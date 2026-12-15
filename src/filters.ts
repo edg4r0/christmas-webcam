@@ -63,7 +63,12 @@ export function setupFilters(studio: Studio, show: (page:string) => void) {
   function select(i: number | null) {
     selected = i
     studio.filter = i === null ? null : slot(i).look
-    byId('fit').hidden = typeof studio.filter !== 'string' || !['santa','reindeer','elf','snowman','yeti','fairy','scrooge','tinker','nutcracker','frost'].includes(studio.filter)
+    const mask = usesMaskSize()
+    byId('fit').hidden = typeof studio.filter !== 'string' || studio.filter === 'party'
+    byId('fit-label').textContent = mask ? 'Mask size' : 'Hat height'
+    height.min = mask ? '-8' : '-25'
+    height.value = String(Math.round(100*(mask ? studio.maskFit : studio.hatHeight)))
+    button('center-hat').title = mask ? 'Reset mask size' : 'Reset hat height'
     byId('filters').querySelectorAll<HTMLButtonElement>('.filter').forEach((tile, n) => {
       tile.ariaPressed = String(n === selected)
     })
@@ -142,8 +147,13 @@ export function setupFilters(studio: Studio, show: (page:string) => void) {
 
   for (const id of packs) button(id).onclick = () => changePack(id)
   const height = byId<HTMLInputElement>('height')
-  height.oninput = () => { studio.hatHeight = Number(height.value)/100 }
-  button('center-hat').onclick = () => { height.value='0'; studio.hatHeight=0 }
+  function usesMaskSize() { return pack === 'masks' || studio.filter === 'gingerbread' }
+  function adjustFit() {
+    if (usesMaskSize()) studio.maskFit = Number(height.value)/100
+    else studio.hatHeight = Number(height.value)/100
+  }
+  height.oninput = adjustFit
+  button('center-hat').onclick = () => { height.value='0'; adjustFit() }
   button('reset').onclick = () => select(null)
   render()
   select(0)

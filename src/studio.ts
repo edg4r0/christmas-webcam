@@ -39,6 +39,7 @@ export class Studio {
   private readonly subject = layer()
   readonly source = layer()
   hatHeight = 0
+  maskFit = 0
   private expression: Tracking['expression'] = null
   private face: Face | null = null
   private hasMatte = false
@@ -121,7 +122,7 @@ export class Studio {
       if (this.mirror) c.setTransform(-1, 0, 0, 1, width, 0)
       c.drawImage(person.canvas, 0, 0)
       if (this.filter && this.face) {
-        if (typeof this.filter === 'string') drawCostume(c, this.filter, this.face, this.reducedMotion ? 0 : time, this.expression, this.hatHeight)
+        if (typeof this.filter === 'string') drawCostume(c, this.filter, this.face, this.reducedMotion ? 0 : time, this.expression, this.hatHeight, this.maskFit)
         else drawGuest(c, this.filter, this.face)
       }
       c.restore()

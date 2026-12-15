@@ -153,7 +153,9 @@ test('mask shortcuts, gesture hints, hat adjustment and scene exports', async ({
   await page.goto('/?pack=masks')
   await expect(page.locator('#masks')).toHaveAttribute('aria-pressed','true')
   await expect(page.locator('.filter small img')).toHaveCount(6)
-  await page.click("#reset")
+  await expect(page.locator('#fit-label')).toHaveText('Mask size')
+  await page.locator('#height').fill('15')
+  await page.click('#reset')
   for (const tile of await page.locator('.filter').all()) {
     await tile.click()
     await expect(tile).toHaveAttribute('aria-pressed','true')
@@ -170,8 +172,21 @@ test('mask shortcuts, gesture hints, hat adjustment and scene exports', async ({
     })).toBe(true)
   }
   await page.click('#characters')
-  await expect(page.locator('#height')).toBeVisible()
+  await expect(page.locator('#fit-label')).toHaveText('Hat height')
+  await expect(page.locator('#height')).toHaveValue('0')
   await page.locator('#height').fill('10')
   await page.click('#center-hat')
   await expect(page.locator('#height')).toHaveValue('0')
+})
+
+test('mask sizing keeps a separate setting from hats', async ({ page }) => {
+  await page.goto('/?pack=masks')
+  await page.locator('#height').fill('12')
+  await page.click('#classics')
+  await page.locator('#height').fill('8')
+  await page.click('#masks')
+  await expect(page.locator('#height')).toHaveValue('12')
+  await page.click('#center-hat')
+  await page.click('#classics')
+  await expect(page.locator('#height')).toHaveValue('8')
 })

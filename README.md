@@ -36,7 +36,9 @@ Pick **Classics**, **Characters** or **Masks**. Each tile shows the matching han
 
 Open [Masks](https://jollycam.edortiz82.chatgpt.site/?pack=masks) and try blinking, glancing sideways, lifting your eyebrows, smiling and opening your mouth. The masks follow your nose and move with your head. Tracking runs on your device. These are visual effects and cannot guarantee anonymity.
 
-Use **Hat height** to adjust headwear. Drag right to raise it or use the adjacent Reset button to restore the default. Try **Cow Patrol**, **Pizza Planet** or **Donut Rodeo** for a new backdrop. See [art credits](public/credits.txt) for Twemoji and NASA imagery.
+Use **Mask size** to expand the Christmas masks or gingerbread face. Use **Hat height** to adjust headwear. Drag right to raise it or use the adjacent Reset button to restore the default. Try **Santa’s UFOs**, **Pizza Noël** or **Donut Noël** for a new backdrop. See [art credits](public/credits.txt) for Twemoji and NASA imagery.
+
+[Preview all eighteen Christmas filters on a simulated face](docs/christmas-fit.png)
 
 Switching collections keeps the same numbered selection if that slot has artwork. The gesture guide updates with the collection. Add `?pack=characters` to the app URL to open directly in Characters.
 

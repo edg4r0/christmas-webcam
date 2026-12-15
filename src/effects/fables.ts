@@ -1,5 +1,5 @@
 import type { Face, Point } from '../vision'
-import { place } from './art'
+import { holly, place } from './art'
 
 type Context = CanvasRenderingContext2D
 type Paint = string | CanvasGradient
@@ -78,6 +78,7 @@ function stovepipe(c: Context) {
   path(c, 'M-38 -10 Q0 -16 38 -10 C44 -9 43 0 37 1 Q0 -5 -37 1 C-43 0 -44 -9 -38 -10 Z',
     '#303145', soot, 2.2)
   path(c, 'M-34 -7 Q-20 -9 -10 -9', '', '#687888', 2.4)
+  place(c, 17, -6, .47, .47, () => holly(c))
 }
 
 function whisker(c: Context) {
@@ -132,6 +133,7 @@ function shako(c: Context) {
   path(c, 'M0 -39 L4 -31 L14 -30 L7 -23 L9 -14 L0 -19 L-9 -14 L-7 -23 L-14 -30 L-4 -31 Z', gold, bronze)
   path(c, 'M-7 -28 L-2 -29 L0 -34', '', '#fff5a5', 2)
   pair(c, () => spot(c, 26, -6, 3, '#ffe465', bronze, 1.5))
+  place(c, 20, -4, .47, .47, () => holly(c))
 }
 
 function handlebar(c: Context) {
@@ -185,6 +187,7 @@ function icicles(c: Context, time: number) {
   shine(c, 2, -23, 5 + Math.sin(3.5 * time))
   shine(c, -40, -29, 5 + Math.sin(2 * time), '#3899e0')
   shine(c, 38, -37, 6 + Math.sin(4 * time), '#3899e0')
+  place(c, 17, -3, .47, .47, () => holly(c))
 }
 
 export function frost(c: Context) {

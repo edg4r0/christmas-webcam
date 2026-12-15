@@ -1,5 +1,5 @@
 import type { Face, Point } from '../vision'
-import { place } from './art'
+import { holly, place } from './art'
 
 type Context = CanvasRenderingContext2D
 type Paint = string | CanvasGradient
@@ -73,6 +73,7 @@ function shag(c: Context, time: number) {
       path(c, 'M2 -7 V7 M-2 -3 L6 3 M-2 3 L6 -3', '', cream, 1.8)
     })
   }
+  place(c, 18, -12, .47, .47, () => holly(c))
 }
 
 function scowl(c: Context) {
@@ -133,6 +134,7 @@ function workCap(c: Context, time: number) {
   place(c, -17, -11, 1.14, 1.14, () => gear(c, time * .55))
   place(c, -5, -18, .64, .64, () => gear(c, -time))
   for (const x of [9, 24]) oval(c, x, x === 9 ? -10 : -7, 2, 2, gold, cocoa, 1)
+  place(c, 19, -6, .47, .47, () => holly(c))
 }
 
 function elfEar(c: Context) {
@@ -189,6 +191,7 @@ function tiara(c: Context, time: number) {
   pair(c, () => {
     for (const x of [12, 19, 25]) oval(c, x, x === 19 ? -4 : -3, 1.8, 1.8, cream)
   })
+  place(c, -18, -4, .47, .47, () => holly(c))
 }
 
 function wing(c: Context) {

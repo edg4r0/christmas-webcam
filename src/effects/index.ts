@@ -30,8 +30,8 @@ export function drawIcon(c: CanvasRenderingContext2D, id: CostumeId, size: numbe
 }
 
 /** Face points are in canvas pixels, prior to mirroring. */
-export function drawCostume(c: CanvasRenderingContext2D, id: CostumeId, face: Face, timeSeconds: number, expression: Expression | null = null, lift = 0) {
-  if (isMask(id)) return drawMask(c,id,face,expression)
+export function drawCostume(c: CanvasRenderingContext2D, id: CostumeId, face: Face, timeSeconds: number, expression: Expression | null = null, lift = 0, maskFit = 0) {
+  if (isMask(id)) return drawMask(c,id,face,expression,maskFit)
 
   const { leftEye, rightEye, leftTemple, rightTemple, forehead, chin, nose, mouth } = face
   const angle = Math.atan2(rightEye.y - leftEye.y, rightEye.x - leftEye.x)
@@ -73,7 +73,7 @@ export function drawCostume(c: CanvasRenderingContext2D, id: CostumeId, face: Fa
     case 'scrooge': case 'nutcracker': case 'frost':
       return drawFable(c, id, face, timeSeconds, crown)
     case 'santa':
-      anchor(crown, () => art.place(c, 0, 5, 1.09, 1.16, () => art.santaHat(c)))
+      anchor(crown, () => art.place(c, 0, 10, 1.09, 1.16, () => art.santaHat(c)))
       anchor(centered(mouth, .5), () => art.place(c, 0, -17, 1, 1.12, () => art.beard(c)))
       anchor(midpoint(nose, mouth), () => art.place(c, 0, -10, .91, .87, () => art.whiskers(c)))
       break
@@ -92,7 +92,7 @@ export function drawCostume(c: CanvasRenderingContext2D, id: CostumeId, face: Fa
           art.place(c, side * 5, -17, side, 1, () => art.elfEar(c))
         }
       })
-      anchor(crown, () => art.place(c, 0, -11, 1.13, 1, () => art.elfHat(c, timeSeconds)))
+      anchor(crown, () => art.place(c, 0, -5, 1.13, 1, () => art.elfHat(c, timeSeconds)))
       break
     case 'snowman':
       anchor(crown, () => art.place(c, 0, 5, 1.15, 1.08, () => art.topHat(c)))
@@ -101,8 +101,11 @@ export function drawCostume(c: CanvasRenderingContext2D, id: CostumeId, face: Fa
       break
     case 'gingerbread':
       anchor(centered(midpoint(forehead, chin)), () => {
-        const size = Math.max(width / 48, height / 46) / scale
-        art.place(c, 0, 0, size, size, () => art.cookieFace(c))
+        const size = Math.max(width / 46, height / 44) / scale * (1+maskFit)
+        art.place(c, 0, 0, size, size, () => {
+          art.cookieFace(c)
+          art.place(c, 0, -13, .67, .57, () => art.santaHat(c))
+        })
       })
       anchor(chin, () => art.place(c, 0, 6, 1.4, 1.4, () => art.bow(c)))
       break

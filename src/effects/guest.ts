@@ -26,7 +26,7 @@ export function drawGuest(c: CanvasRenderingContext2D, guest: Guest, face: Face)
   } else {
     c.translate(x, y)
     c.rotate(angle)
-    if (position === 'hat') c.translate(0, -.32 * h - height / 2)
+    if (position === 'hat') c.translate(0, -.47 * h - height / 2)
   }
   c.drawImage(image, -width/2, -height/2 - lift/100 * h, width, height)
   c.restore()
