@@ -53,6 +53,21 @@ export function scenery(c:C,scene:string|undefined,t:number){
   if(!scene||scene==='upload')return
   c.save()
   if(scene==='workshop')toyTrain(c,t)
+  if(scene==='sleigh'||scene==='airport'){
+    c.save()
+    if(scene==='airport'){c.beginPath();c.rect(230,0,790,410);c.clip()}
+    for(let i=0;i<150;i++){
+      const f=(i*.154+t*.35)%1
+      const x=scene==='airport'?(i*211+1800-t*50%1800)%1500:640+Math.cos(i*13)*f*990
+      const y=scene==='airport'?(i*311+t*120)%450:290+Math.sin(i*13)*f*620
+      c.fillStyle='rgba(255,255,255,'+(.25+.6*f)+')';c.beginPath();c.arc(x,y,1+2*f,0,7);c.fill()
+    }
+    c.restore()
+  }
+  if(scene==='morning')glow(c,1218,450,176,.25+.1*Math.sin(t*11))
+  if(scene==='office'){
+    for(let j=0;j<7;j++)glow(c,70+j*193,185+40*Math.sin(j),80,.2+.18*Math.cos(t*4+j))
+  }
   if(scene==='train')passingPines(c,t)
   c.globalCompositeOperation='screen'
   if(scene==='cabin'){

@@ -415,3 +415,14 @@ footer a { color:inherit }
  #assignments {grid-template-columns:1fr}
  #assignments label {display:grid; grid-template-columns:74px 1fr; align-items:center}
 }
+@media(max-width:750px){
+ #scenes [data-scene=none], #scenes [data-scene=upload] {grid-row:auto;grid-column:auto;height:74px}
+}
+.extras {border-top:1px solid #dbe6db;padding-top:9px}
+.extras summary {cursor:pointer;font-weight:850;color:#12634e}
+.extras .party-line {margin:10px 0 5px}
+.extras select {flex:1 1 140px}
+.extras small {display:block;margin-top:6px}
+.extras button:disabled {opacity:.55}
+#record[aria-pressed=true] {background:#a61e38}
+@media(max-width:520px){.extras select {flex-basis:100%}}

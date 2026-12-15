@@ -1,6 +1,6 @@
 # JollyCam 🎄
 
-Turn your webcam into a Christmas photo booth. Try 24 gesture-controlled looks, make movie-themed Christmas cards or bring your own artwork into a video call.
+Turn your webcam into a Christmas photo booth. Try 30 gesture-controlled looks, make movie-themed Christmas cards or bring your own artwork into a video call.
 
 ![JollyCam showing the snowy village and the Characters collection](docs/jollycam.png)
 
@@ -23,24 +23,24 @@ If you have a prebuilt download containing `dist/`, you can skip npm and run `py
 
 ## Choose a filter
 
-Pick **Classics**, **Characters**, **Legends** or **Masks**. Each tile shows the matching hand sign. Click a tile, press a number, or hold a sign beside your face for about 0.4 seconds. Lower your hand, then repeat the sign to remove the filter. Use **Reset** or **0** to clear it immediately. Turn off **Hand gestures** for manual control.
+Pick **Classics**, **Characters**, **Legends**, **Masks** or **Tales**. Each tile shows the matching hand sign. Click a tile, press a number, or hold a sign beside your face for about 0.4 seconds. Lower your hand, then repeat the sign to remove the filter. Use **Reset** or **0** to clear it immediately. Turn off **Hand gestures** for manual control.
 
-| Key | Gesture | Classics | Characters | Masks | Legends |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Spread palm | Santa | Grumpy Yeti | Santa Claus | Belsnickel |
-| 2 | Peace sign | Reindeer | Tinker Elf | Mrs. Claus | Snow Queen |
-| 3 | Thumbs up | Elf | Scrooge | Ebenezer Scrooge | Toymaker Elf |
-| 4 | Closed fist | Snowman | Nutcracker | Nutcracker | St. Nicholas |
-| 5 | Index finger up | Gingerbread | Jack Frost | Jacob Marley | Sugar Plum |
-| 6 | Index and pinky up | Party Specs | Sugar Plum Fairy | Ghost of Christmas Present (Yule Spirit) | Old Man Winter |
+| Key | Gesture | Classics | Characters | Masks | Legends | Tales |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Spread palm | Santa | Grumpy Yeti | Santa Claus | Belsnickel | Krampus |
+| 2 | Peace sign | Reindeer | Tinker Elf | Mrs. Claus | Snow Queen | Father Christmas |
+| 3 | Thumbs up | Elf | Scrooge | Ebenezer Scrooge | Toymaker Elf | Christmas Past |
+| 4 | Closed fist | Snowman | Nutcracker | Nutcracker | St. Nicholas | Caroler |
+| 5 | Index finger up | Gingerbread | Jack Frost | Jacob Marley | Sugar Plum | Haunted Toy |
+| 6 | Index and pinky up | Party Specs | Sugar Plum Fairy | Ghost of Christmas Present (Yule Spirit) | Old Man Winter | Mall Santa |
 
 Open [Legends](https://jollycam.edortiz82.chatgpt.site/?pack=legends) for Belsnickel or [Masks](https://jollycam.edortiz82.chatgpt.site/?pack=masks) and try blinking, glancing sideways, lifting your eyebrows, smiling and opening your mouth. The masks follow your nose and move with your head. Tracking runs on your device. These are visual effects and cannot guarantee anonymity.
 
 Use **Mask size** to expand the Christmas masks or gingerbread face. Use **Hat height** to adjust headwear. Drag right to raise it or use the adjacent Reset button to restore the default. Try **Toy Workshop**, **Dickens’ London** or **Midnight Express** for a new backdrop. See [art credits](public/credits.txt) for hand illustrations and generated imagery.
 
-[Preview all 24 Christmas filters on a simulated face](docs/christmas-fit.png)
+[Preview all 30 Christmas filters on a simulated face](docs/christmas-fit.png)
 
-[See the twelve Christmas masks blink, smile and turn](docs/mask-expressions.png)
+[See the eighteen Christmas masks blink, smile and turn](docs/mask-expressions.png)
 
 Switching collections keeps the same numbered selection if that slot has artwork. The gesture guide updates with the collection. Add `?pack=characters` to the app URL to open directly in Characters.
 
@@ -69,7 +69,7 @@ Choose **Movie cards** to freeze the current frame. Choose a Grinch, Buddy the E
 
 ## Privacy
 
-JollyCam runs face, hand and person detection in a local web worker. Webcam frames, landmarks and imported artwork stay on your device. The worker restricts fetch requests to the app’s origin. No microphone is requested. Only **Take photo** and **Save card** download images. Stopping the camera releases the input and closes the call output.
+JollyCam runs face, hand and person detection in a local web worker. Webcam frames, landmarks and imported artwork stay on your device. The worker restricts fetch requests to the app’s origin. The microphone defaults to off. Selecting an audio option and pressing **Record video** requests microphone access. The browser stops the microphone on stop or after 60 seconds. Video, GIF and card exports are local downloads. Stopping the camera releases the input and closes the call output.
 
 Virtual camera feeds are available to other programs allowed to access that camera. A meeting or streaming app can transmit the feed when you choose it.
 
@@ -85,7 +85,7 @@ The first command checks gesture classification, player matching and eyebrow tim
 
 ## Credits
 
-The idea for gesture-controlled webcam effects came from [Nicovic17/webcam_memes](https://github.com/Nicovic17/webcam_memes). JollyCam is an independent implementation with original Canvas costumes, six AI-generated scenes and twelve AI-generated character portraits, and synthesized sound effects. It includes no files from the reference project.
+The idea for gesture-controlled webcam effects came from [Nicovic17/webcam_memes](https://github.com/Nicovic17/webcam_memes). JollyCam is an independent implementation with original Canvas costumes, ten AI-generated scenes, four jackets and eighteen AI-generated character portraits, and synthesized sound effects. It includes no files from the reference project.
 
 Tracking uses Google’s [MediaPipe Tasks](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) and the official [hand](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) and [selfie segmentation](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter) models. Icons come from Lucide. Nunito, Fredoka One and Lobster Two are bundled via Fontsource. The build places third-party notices in `dist/licenses/`.
 
@@ -93,13 +93,27 @@ Tracking uses Google’s [MediaPipe Tasks](https://ai.google.dev/edge/mediapipe/
 
 Turn on **Split cast** to give up to three people different looks. The selectors follow the preview from left to right. Choosing **Shared filter** connects that player to the tiles and gesture controls. When someone leaves the frame or crosses another face, tracking can lose their assignment.
 
-**Costumes** loads the [MediaPipe pose model](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) on demand. Show your shoulders for the best fit. The four matching jackets follow the shoulders and fall back to face size if tracking is uncertain. The sleeves are part of the jacket. **Scene motion** controls the six built-in scenes and confetti. It starts off when the device requests reduced motion.
+**Costumes** loads the [MediaPipe pose model](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) on demand. Show your shoulders for the best fit. The four matching jackets follow the shoulders and fall back to face size if tracking is uncertain. Each sleeve follows the shoulder, elbow and wrist independently. Step back so all six joints are visible. A hidden wrist uses an estimated position. A hidden elbow leaves that sleeve in its resting pose. **Scene motion** controls the ten built-in scenes and confetti. It starts off when the device requests reduced motion.
 
 **Christmas Chaos** works with one to three players. Choose a game and press **Play**. Enable sound in the header to hear the bells locally. The camera output includes the game overlays. Hand shortcuts and Belsnickel verdicts pause during games. **Reset** clears games, costumes, assignments and filters.
 
 - **Character roulette** deals distinct looks every 15 seconds until stopped. Some looks expose your face. Stopping restores your selections.
 - **Don’t laugh** challenges you to hold a straight face for 10 seconds. The game uses visible smiles, without listening to your microphone.
 - **Elf says** gives four seconds for each of five expressions. Match the cue once per round to score.
+
+### Recording, voice & party effects
+
+Open [Tales](https://jollycam.edortiz82.chatgpt.site/?pack=tales). Turn on **Costumes** and try bending one elbow or waving. Try **Sleigh Ride**, **Christmas Morning**, **Snowed In** and **Office Party** under Backgrounds.
+
+![Simulated raised and bent sleeves on three characters](docs/sleeves.png)
+
+Expand **Recording, voice & party effects** below the preview.
+
+- **Record video** captures the 1280 × 720 output for up to one minute. Chrome and Edge normally download WebM. With permission you can include natural speech, Santa, Elf or Ghost echo. These effects apply only to the recording. Video calls use the audio selected in your meeting app.
+- **3s GIF** creates a silent 480 × 270 loop. Encoding uses [gifenc](https://github.com/mattdesl/gifenc) in a local worker.
+- **Save card** exports a mugshot, elf employee review, surveillance report or Belsnickel’s tribunal PNG. Captions are random.
+- **Reactions** pauses filter gestures. Clap for a burst, raise both hands for a blizzard, shake your head for ornaments or open wide for candy canes. A smile sends hearts, a furrowed brow adds frost and closed eyes call ghosts. Pinch for mistletoe, point up for the naughty list or cover your nose for a surprise. These are visual cues and can trigger accidentally.
+- Try **Tree suit**, **Ugly sweater** and **Snow globe** with or without a mask. The classic Santa beard grows with your smile.
 
 ## Belsnickel’s verdict
 

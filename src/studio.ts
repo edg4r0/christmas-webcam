@@ -1,9 +1,10 @@
+import { Reactions, globe, evergreen } from './reactions'
 import { Party, dress } from './party'
 import { scenery } from './scenery'
 import { Verdict } from './vision/players'
 import { drawGuest, type Guest } from './effects/guest'
 import { drawCostume, type CostumeId } from './effects'
-import type { Face, Tracking } from './vision'
+import type { Face, Tracking, Shoulders } from './vision'
 
 const width = 1280
 const height = 720
@@ -44,6 +45,8 @@ export class Studio {
   hatHeight = 0
   maskFit = 0
   readonly party=new Party()
+  private effects=new Reactions()
+  private poses=new Map<number,Shoulders>()
   private shoulders:Tracking['shoulders']=[]
   private players: Tracking['players'] = []
   private verdicts = new Map<number,Verdict>()
@@ -131,6 +134,17 @@ export class Studio {
     document.getElementById('judgement')!.hidden=!judging
     this.judgeButton.disabled=!count||!judging
     const now=performance.now()
+    const poses=[...this.shoulders]
+    this.poses.clear()
+    if(!this.party.reactions||this.party.inGame||!data)this.effects.clear()
+    for(const player of this.players){
+      const {face,id}=player
+      const distance=(p:Shoulders)=>Math.hypot(p.nose.x*width-face.nose.x,p.nose.y*height-face.nose.y)
+      poses.sort((a,b)=>distance(a)-distance(b))
+      const pose=poses.length&&distance(poses[0])<Math.hypot(face.chin.x-face.forehead.x,face.chin.y-face.forehead.y)*.65?poses.shift():undefined
+      if(pose)this.poses.set(id,pose)
+      if(this.party.reactions&&!this.party.inGame)this.effects.update(player,pose,now,data?.hands)
+    }
     for(const [id,v] of this.verdicts)if(!data||(!this.players.some(p=>p.id===id)&&v.until<now))this.verdicts.delete(id)
     if(judging)for(const p of this.players){
       const v=this.verdicts.get(p.id)??new Verdict()
@@ -193,19 +207,17 @@ export class Studio {
       if (this.mirror) c.setTransform(-1, 0, 0, 1, width, 0)
       c.drawImage(person.canvas, 0, 0)
       if(this.party.coats){
-        const poses=[...this.shoulders]
         for(const {face,id} of this.players){
-          const distance=(p:Tracking['shoulders'][number])=>Math.hypot(p.nose.x*width-face.nose.x,p.nose.y*height-face.nose.y)
-          poses.sort((a,b)=>distance(a)-distance(b))
-          const pose=poses.length&&distance(poses[0])<Math.hypot(face.chin.x-face.forehead.x,face.chin.y-face.forehead.y)*.65?poses.shift():undefined
-          dress(c,face,this.party.look(id,this.filter),pose)
+          dress(c,face,this.party.look(id,this.filter),this.poses.get(id),this.party.knit)
         }
       }
       for(const {face,expression,id} of this.players) {
-        const look=this.party.look(id,this.filter)
+        if(this.party.tree)evergreen(c,face,this.party.motion?time:0)
+        const look=this.effects.surprise(id,ms)??this.party.look(id,this.filter)
         if (typeof look === 'string') drawCostume(c, look, face, this.reducedMotion ? 0 : time, expression, this.hatHeight, this.maskFit)
         else if(look) drawGuest(c, look, face)
       }
+      if(this.party.reactions)this.effects.draw(c,ms,this.party.motion)
       c.restore()
       if(!this.party.inGame&&!document.getElementById('judgement')!.hidden)this.badges(c)
     }
@@ -221,6 +233,7 @@ export class Studio {
       }
       c.globalAlpha = 1
     }
+    if(this.party.globe)globe(c,time,this.party.motion)
     if(live)this.party.overlay(c,ms)
     const p = (ms - this.flareStart) / 800
     if (p >= 0 && p < 1) {

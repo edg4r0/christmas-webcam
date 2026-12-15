@@ -17,3 +17,4 @@ for (const dependency of ['@fontsource-variable/nunito', '@fontsource/lobster-tw
   await copyFile(new URL('LICENSE', dir), new URL(name + '.txt', notices))
 }
 await copyFile(new URL('../NOTICE', source), new URL('mediapipe-notice.txt', notices))
+await copyFile(new URL('../node_modules/gifenc/LICENSE.md', import.meta.url), new URL('gifenc.txt', notices))

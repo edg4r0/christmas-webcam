@@ -1,4 +1,5 @@
 import './style.css'
+import { setupRecording } from './recording'
 import { Vision, type Tracking } from './vision'
 import { Studio } from './studio'
 import { byId, button, setup, toast, fullIcon, chime } from './ui'
@@ -8,6 +9,7 @@ import { setupCards } from './cards'
 import { download } from './local-images'
 
 const canvas = byId<HTMLCanvasElement>('output')
+const recording=setupRecording(canvas)
 const stage = byId('stage')
 const studio = new Studio(canvas, document.querySelector('[data-scene=village] img')!)
 const dialog = byId<HTMLDialogElement>('dialog')
@@ -28,6 +30,7 @@ function previewState() {
   byId('recovery').hidden = !failed
   button('plain').hidden = !studio.segment
   for (const id of ['photo','popout','bridge']) button(id).disabled = !live || previewOnly
+  recording.available(live&&!previewOnly)
   button('movie').disabled = previewOnly
 }
 
@@ -57,7 +60,7 @@ function track(result: Tracking) {
     ready = true
     previewState()
   }
-  const hint = gestures && !studio.party.inGame && !dialog.open
+  const hint = gestures && !studio.party.reactions && !studio.party.inGame && !dialog.open
     ? filters.handleGesture(result.gesture, result.trigger, result.progress)
     : ''
   progress(hint || (studio.filter && !result.players.length ? 'Move your face into view' : ''))
@@ -105,7 +108,7 @@ function render(ms: number) {
   if (live && video.readyState >= 2 && video.currentTime !== lastFrame) {
     lastFrame = video.currentTime
     studio.capture(video)
-    if (tracking) void vision.update(studio.source.canvas, { costumes: studio.party.coats, gestures: gestures && !studio.party.inGame, segment: studio.segment })
+    if (tracking) void vision.update(studio.source.canvas, { reactions:studio.party.reactions&&!studio.party.inGame, costumes: studio.party.coats||studio.party.reactions, gestures: gestures && !studio.party.reactions && !studio.party.inGame, segment: studio.segment })
   }
   studio.paint(live, ms)
   if (popout?.closed) clean = popout = null
@@ -124,6 +127,7 @@ function controls() {
 }
 
 function stop() {
+  recording.stop()
   session++
   clearTimeout(waiting)
   failed = ready = false

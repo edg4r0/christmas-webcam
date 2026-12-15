@@ -263,3 +263,68 @@ test('party controls fit a narrow phone and respect reduced motion',async({page}
   await page.click('#individual')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
 })
+
+test('sleeves follow each wrist independently and exports work locally',async({page})=>{
+  test.setTimeout(105000)
+  await page.route('**/worker-*.js',route=>route.fulfill({contentType:'text/javascript',body:`
+    onmessage=({data})=>{
+      if('base' in data){postMessage('ready');return}
+      data.frame.close()
+      const face={nose:{x:.5,y:.36},chin:{x:.5,y:.44},forehead:{x:.5,y:.23},
+        leftTemple:{x:.45,y:.35},rightTemple:{x:.55,y:.35},leftEye:{x:.477,y:.32},
+        rightEye:{x:.523,y:.32},mouth:{x:.5,y:.39}}
+      const pose={nose:{x:.5,y:.24},left:{x:.38,y:.52},right:{x:.62,y:.52},
+        leftArm:{elbow:{x:.29,y:.52},wrist:{x:.29,y:data.reactions ? .25 : .79}},
+        rightArm:{elbow:{x:.71,y:.52},wrist:{x:.71,y:.25}}}
+      postMessage({players:[{id:1,face,expression:{brow:0,smile:0,jaw:0,blinkL:0,blinkR:0,gazeX:0,gazeY:0}}],
+        mask:new ImageData(2,2),shoulders:[pose]})
+    }
+  `}))
+  await page.goto('/?pack=tales')
+  await expect(page.locator('.filter span')).toHaveText(['Krampus','Father Christmas','Christmas Past','Caroler','Haunted Toy','Mall Santa'])
+  for(const name of ['sleigh','airport','office','morning']){
+    const image=page.locator('[data-scene='+name+'] img')
+    await image.evaluate((i:HTMLImageElement)=>i.decode())
+  }
+  await page.click('#mirror')
+  await page.click('#cinema')
+  await page.click('#snow')
+  await page.click('#outfits')
+  await page.click('#start')
+  await expect(page.locator('#players')).toContainText('1 of 3')
+  await page.waitForTimeout(1200)
+  const samples=()=>page.locator('#output').evaluate((canvas:HTMLCanvasElement)=>{
+    const c=canvas.getContext('2d')!
+    return [.29,.71].map(x=>Array.from(c.getImageData(x*1280,238,8,8).data).join())
+  })
+  const down=await samples()
+  await page.click('summary')
+  await page.click('#react')
+  await expect.poll(async()=>(await samples())[0]).not.toBe(down[0])
+  expect((await samples())[1]).toBe(down[1])
+  await page.click('#react')
+  const gif=page.waitForEvent('download')
+  await page.click('#gif')
+  const bytes=await readFile(await (await gif).path())
+  expect(bytes.toString('ascii',0,6)).toBe('GIF89a')
+  await expect(page.locator('#voice')).toHaveValue('silent')
+  await page.click('#record')
+  await page.waitForTimeout(1400)
+  const video=page.waitForEvent('download')
+  await page.click('#record')
+  expect((await readFile(await (await video).path())).length).toBeGreaterThan(1000)
+  await page.click('#stop')
+})
+
+test('extra controls reset on a phone and video defaults to a silent microphone',async({page})=>{
+  await page.setViewportSize({width:360,height:780})
+  await page.goto('/?pack=tales')
+  await page.click('summary')
+  await expect(page.locator('#voice')).toHaveValue('silent')
+  await expect(page.locator('#record')).toBeDisabled()
+  for(const id of ['knit','globe','tree','react'])await page.click('#'+id)
+  await expect(page.locator('#outfits')).toHaveAttribute('aria-pressed','true')
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  await page.click('#reset')
+  for(const id of ['knit','globe','tree','react','outfits'])await expect(page.locator('#'+id)).toHaveAttribute('aria-pressed','false')
+})

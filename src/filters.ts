@@ -8,6 +8,11 @@ import type { Studio } from './studio'
 import type { Gesture } from './vision'
 
 export const sets = {
+  tales: [
+    ['krampus','Krampus','#f2e5de'], ['father','Father Christmas','#e7f5e4'],
+    ['past','Christmas Past','#eaf6ff'], ['carol','Caroler','#ffeddb'],
+    ['haunted','Haunted Toy','#fff1ca'], ['tired','Mall Santa','#ffe1e3'],
+  ],
   legends: [
     ['belsnickel','Belsnickel','#f5e5d6'], ['queen','Snow Queen','#daf0fe'],
     ['maker','Toymaker Elf','#e5f5da'], ['nicholas','St. Nicholas','#fff0c7'],
@@ -148,7 +153,7 @@ export function setupFilters(studio: Studio, show: (page:string) => void) {
     }
   }
 
-  const packs = ['classics','characters','legends','masks','cast'] as const
+  const packs = ['classics','characters','legends','masks','tales','cast'] as const
   function changePack(next: Pack) {
     if (pack === next) return
     pack = next
@@ -159,7 +164,7 @@ export function setupFilters(studio: Studio, show: (page:string) => void) {
 
   for (const id of packs) button(id).onclick = () => changePack(id)
   const height = byId<HTMLInputElement>('height')
-  function usesMaskSize() { return pack === 'legends' || pack === 'masks' || studio.filter === 'gingerbread' }
+  function usesMaskSize() { return pack === 'tales' || pack === 'legends' || pack === 'masks' || studio.filter === 'gingerbread' }
   function adjustFit() {
     if (usesMaskSize()) studio.maskFit = Number(height.value)/100
     else studio.hatHeight = Number(height.value)/100
@@ -171,6 +176,7 @@ export function setupFilters(studio: Studio, show: (page:string) => void) {
   button('reset').onclick = () => {studio.party.reset();select(null)}
   render()
   select(0)
+  if (new URLSearchParams(location.search).get('pack') === 'tales') changePack('tales')
   if (new URLSearchParams(location.search).get('pack') === 'characters') changePack('characters')
   if (new URLSearchParams(location.search).get('pack') === 'legends') changePack('legends')
   if (new URLSearchParams(location.search).get('pack') === 'masks') changePack('masks')

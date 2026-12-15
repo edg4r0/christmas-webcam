@@ -74,7 +74,7 @@ export function drawCostume(c: CanvasRenderingContext2D, id: CostumeId, face: Fa
       return drawFable(c, id, face, timeSeconds, crown)
     case 'santa':
       anchor(crown, () => art.place(c, 0, 10, 1.09, 1.16, () => art.santaHat(c)))
-      anchor(centered(mouth, .5), () => art.place(c, 0, -17, 1, 1.12, () => art.beard(c)))
+      anchor(centered(mouth, .5), () => art.place(c, 0, -17, 1, 1.12+Math.max(0,expression?.smile??0)*.85, () => art.beard(c)))
       anchor(midpoint(nose, mouth), () => art.place(c, 0, -10, .91, .87, () => art.whiskers(c)))
       break
     case 'reindeer':
@@ -95,7 +95,7 @@ export function drawCostume(c: CanvasRenderingContext2D, id: CostumeId, face: Fa
       anchor(crown, () => art.place(c, 0, -5, 1.13, 1, () => art.elfHat(c, timeSeconds)))
       break
     case 'snowman':
-      anchor(crown, () => art.place(c, 0, 5, 1.15, 1.08, () => art.topHat(c)))
+      anchor(crown, () => art.place(c, 0, 5+Math.max(0,expression?.smile??0)*9, 1.15, 1.08, () => art.topHat(c)))
       anchor(nose, () => art.carrot(c))
       anchor(mouth, () => art.place(c, 0, 4, 1, 1, () => art.smile(c)))
       break

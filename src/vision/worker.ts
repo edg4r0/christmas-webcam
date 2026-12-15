@@ -96,8 +96,7 @@ function detectFaces(frame:ImageBitmap,now:number){
   }),now)
 }
 
-function detectGesture(frame: ImageBitmap, now: number) {
-  const hands = handModel.detectForVideo(frame, now).landmarks
+function detectGesture(frame: ImageBitmap, hands:Point[][]) {
   for (const hand of hands) {
     const gesture = classify(hand.map(({ x, y }) => ({ x: x * frame.width, y: y * frame.height })))
     if (gesture) return gesture
@@ -135,17 +134,24 @@ self.onmessage = async ({ data }: MessageEvent<VisionRequest>) => {
       void loadPose().then(model=>{pose=model}).catch(()=>console.warn('Using face-based coat fit'))
     }
     if(!data.costumes)shoulders=[]
-    else if(pose && now-lastPose>110){
+    else if(pose && now-lastPose>50){
       lastPose=now
       try{
         shoulders=pose.detectForVideo(frame,now).landmarks
           .filter(p=>p[11].visibility>.4&&p[12].visibility>.4)
-          .map(p=>({left:p[12],right:p[11],nose:p[0]}))
+          .map(p=>{
+            const arm=(i:number)=>p[i].visibility>.42?{
+              elbow:p[i],wrist:p[i+2].visibility>.4?p[i+2]:undefined,
+            }:undefined
+            return {left:p[12],right:p[11],nose:p[0],leftArm:arm(14),rightArm:arm(13)}
+          })
       }catch{shoulders=[]}
     }
     if (!gestures) hold.reset()
+    const hands=gestures||data.reactions?handModel.detectForVideo(frame,now).landmarks:[]
     const tracking: Tracking = {
-      ...hold.update(gestures ? detectGesture(frame, now) : null, now),
+      hands:data.reactions?hands:undefined,
+      ...hold.update(gestures ? detectGesture(frame, hands) : null, now),
       shoulders,
       players: detectFaces(frame, now),
       mask: segment ? segmentPerson(frame, now) : null,

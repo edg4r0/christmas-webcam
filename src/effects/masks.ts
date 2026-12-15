@@ -3,6 +3,9 @@ import type { Expression, Face, Point } from '../vision'
 type C = CanvasRenderingContext2D
 // Portrait cell, left and right iris centers, eye line, lip center, and lip half-width.
 const rigs = {
+  krampus:[12,163,226,147,194,213,26], father:[13,154,212,127,183,189,20],
+  past:[14,144,205,151,175,214,22], carol:[15,163,230,157,198,227,25],
+  haunted:[16,135,229,188,181,276,36], tired:[17,129,199,147,169,222,20],
   belsnickel:[0,161,231,177,199,254,22], queen:[1,142,223,188,183,269,27],
   maker:[2,145,219,192,183,271,29], nicholas:[3,147,217,176,182,250,20],
   plum:[4,143,222,179,182,257,28], winter:[5,151,225,154,188,235,20],
@@ -56,8 +59,8 @@ const renders: {face:Face,key:string,image:HTMLCanvasElement}[]=[]
 function animate(id:Mask,e:Expression,yaw:number,pitch:number){
   if(active!==id)load(id)
   const [,left,right,eyes,mx,my,w]=rigs[id]
-  const drop=e.jaw*(id==='soldier'?24:30)
-  const toy=id==='soldier'
+  const drop=e.jaw*((id==='soldier'||id==='haunted')?24:30)
+  const toy=(id==='soldier'||id==='haunted')
   for(let y=0,i=0;y<size;y++)for(let x=0;x<size;x++,i++){
     let z=depth[i]
     if(e.relief && z>.3){

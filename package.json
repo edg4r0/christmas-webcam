@@ -19,6 +19,7 @@
     "@fontsource/fredoka-one": "^5.3.1",
     "@fontsource/lobster-two": "^5.3.1",
     "@mediapipe/tasks-vision": "^1.4.0",
+    "gifenc": "^1.0.3",
     "lucide": "^1.92.0"
   },
   "devDependencies": {

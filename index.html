@@ -56,6 +56,34 @@
           <small>Choose looks in preview order. Each look follows its player.</small>
           <div id="assignments"></div>
         </div>
+        <details class="extras">
+          <summary>Recording, voice &amp; party effects</summary>
+          <div class="party-line">
+            <select id="voice" aria-label="Recording audio">
+              <option value="silent">Mic off</option><option value="natural">Mic · Natural</option>
+              <option value="santa">Mic · Santa</option><option value="elf">Mic · Elf</option>
+              <option value="ghost">Mic · Ghost echo</option>
+            </select>
+            <button id="record" disabled>Record video</button>
+            <button id="gif" disabled>3s GIF</button>
+          </div>
+          <small id="record-status" role="status">Record up to 60 seconds. Voice effects apply to saved video only.</small>
+          <div class="party-line">
+            <button id="react" aria-pressed="false">Reactions</button>
+            <button id="knit" aria-pressed="false">Ugly sweater</button>
+            <button id="globe" aria-pressed="false">Snow globe</button>
+            <button id="tree" aria-pressed="false">Tree suit</button>
+          </div>
+          <small id="cue-help" hidden>Raise both hands for a blizzard, clap for a burst, open wide for candy canes or shake your head to scatter ornaments. Smile for hearts, frown for frost or close your eyes for ghosts. Pinch for mistletoe, point up for the naughty list or cover your nose for a surprise mask. Reactions pause filter gestures.</small>
+          <div class="party-line">
+            <select id="souvenir" aria-label="Holiday souvenir">
+              <option value="mug">North Pole mugshot</option><option value="review">Elf employee review</option>
+              <option value="list">Naughty list report</option><option value="tribunal">Belsnickel’s tribunal</option>
+            </select>
+            <button id="print-card" disabled>Save card</button>
+          </div>
+          <small>Made-up holiday charges and ratings are chosen at random.</small>
+        </details>
         <div class="party-line games">
           <strong>Christmas Chaos</strong>
           <select id="mode" aria-label="Christmas Chaos game">
@@ -78,6 +106,7 @@
         <button id="characters" aria-pressed="false">Characters</button>
         <button id="legends" aria-pressed="false">Legends</button>
         <button id="masks" aria-pressed="false">Masks</button>
+        <button id="tales" aria-pressed="false">Tales</button>
         <button id="cast" aria-pressed="false">My cast</button>
       </div>
       <div id="filters"></div>
@@ -104,6 +133,10 @@
         <button data-scene="workshop" aria-pressed="false"><img src="./workshop.webp" alt=""><span>Toy Workshop</span></button>
         <button data-scene="london" aria-pressed="false"><img src="./london.webp" alt=""><span>Dickens’ London</span></button>
         <button data-scene="train" aria-pressed="false"><img src="./train.webp" alt=""><span>Midnight Express</span></button>
+        <button data-scene="sleigh" aria-pressed="false"><img src="./sleigh.webp" alt=""><span>Sleigh Ride</span></button>
+        <button data-scene="morning" aria-pressed="false"><img src="./morning.webp" alt=""><span>Christmas Morning</span></button>
+        <button data-scene="airport" aria-pressed="false"><img src="./airport.webp" alt=""><span>Snowed In</span></button>
+        <button data-scene="office" aria-pressed="false"><img src="./office.webp" alt=""><span>Office Party</span></button>
         <button data-scene="upload" aria-pressed="false" title="Choose your own image"><i data-i="Upload"></i><span>Upload</span></button>
       </div>
       <input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
@@ -116,7 +149,7 @@
     <section id="instructions" hidden>
       <h2>How to use JollyCam</h2>
       <ol>
-        <li><strong>Start your camera.</strong> Allow camera access in your browser. JollyCam never asks for microphone access.</li>
+        <li><strong>Start your camera.</strong> Allow camera access in your browser. The microphone stays off unless you select a mic option and start recording video.</li>
         <li><strong>Pick a look.</strong> Choose Classics, Characters or Masks, then tap a face or use gestures. Press 1–6 for a filter in the active set and 0 to clear it. Add your own artwork in My cast.</li>
         <li><strong>Save or share.</strong> Take a photo for an instant PNG or open Movie cards for a themed snapshot. Use in calls connects JollyCam to your video app through OBS or a local virtual camera.</li>
       </ol>
