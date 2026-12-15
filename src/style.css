@@ -383,3 +383,6 @@ footer a { color:inherit }
   #scenes [data-scene=none], #scenes [data-scene=upload] { grid-row:3 }
   .filter small { font-size:11px }
 }
+.packs { flex-wrap:wrap }
+.packs button { flex:1 0 27% }
+@media(min-width:560px) and (max-width:960px){ .packs button { flex-basis:16% } }

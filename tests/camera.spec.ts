@@ -162,7 +162,7 @@ test('mask shortcuts, gesture hints, hat adjustment and scene exports', async ({
     await expect(tile).toHaveAttribute('aria-pressed','true')
     await expect(tile.locator('small')).toBeVisible()
   }
-  for (const name of ['pizza','donut','ufo']) {
+  for (const name of ['london','train','workshop']) {
     const scene = page.locator('[data-scene='+name+']')
     await scene.click()
     expect(await scene.locator('img').evaluate(async (img: HTMLImageElement) => {
@@ -190,4 +190,15 @@ test('mask sizing keeps a separate setting from hats', async ({ page }) => {
   await page.click('#center-hat')
   await page.click('#classics')
   await expect(page.locator('#height')).toHaveValue('8')
+})
+
+test('Legends has six loaded portrait tiles with matching shortcuts', async ({page})=>{
+  await page.goto('/?pack=legends')
+  await expect(page.locator('.filter span')).toHaveText(['Belsnickel','Snow Queen','Toymaker Elf','St. Nicholas','Sugar Plum','Old Man Winter'])
+  await expect.poll(()=>page.locator('.filter canvas').evaluateAll(tiles=>tiles.every(tile=>
+    (tile as HTMLCanvasElement).getContext('2d')!.getImageData(100,100,1,1).data[3]>0
+  ))).toBe(true)
+  await page.keyboard.press('6')
+  await expect(page.locator('.filter[aria-pressed=true]')).toHaveAccessibleName('Old Man Winter')
+  await expect(page.locator('#fit-label')).toHaveText('Mask size')
 })

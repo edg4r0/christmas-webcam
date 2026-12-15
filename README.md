@@ -1,6 +1,6 @@
 # JollyCam 🎄
 
-Turn your webcam into a Christmas photo booth. Try eighteen gesture-controlled looks, make movie-themed Christmas cards or bring your own artwork into a video call.
+Turn your webcam into a Christmas photo booth. Try 24 gesture-controlled looks, make movie-themed Christmas cards or bring your own artwork into a video call.
 
 ![JollyCam showing the snowy village and the Characters collection](docs/jollycam.png)
 
@@ -23,24 +23,24 @@ If you have a prebuilt download containing `dist/`, you can skip npm and run `py
 
 ## Choose a filter
 
-Pick **Classics**, **Characters** or **Masks**. Each tile shows the matching hand sign. Click a tile, press a number, or hold a sign beside your face for about 0.4 seconds. Lower your hand, then repeat the sign to remove the filter. Use **Reset** or **0** to clear it immediately. Turn off **Hand gestures** for manual control.
+Pick **Classics**, **Characters**, **Legends** or **Masks**. Each tile shows the matching hand sign. Click a tile, press a number, or hold a sign beside your face for about 0.4 seconds. Lower your hand, then repeat the sign to remove the filter. Use **Reset** or **0** to clear it immediately. Turn off **Hand gestures** for manual control.
 
-| Key | Gesture | Classics | Characters | Masks |
-| --- | --- | --- | --- | --- |
-| 1 | Spread palm | Santa | Grumpy Yeti | Santa Claus |
-| 2 | Peace sign | Reindeer | Tinker Elf | Mrs. Claus |
-| 3 | Thumbs up | Elf | Scrooge | Ebenezer Scrooge |
-| 4 | Closed fist | Snowman | Nutcracker | Nutcracker |
-| 5 | Index finger up | Gingerbread | Jack Frost | Jacob Marley |
-| 6 | Index and pinky up | Party Specs | Sugar Plum Fairy | Ghost of Christmas Present (Yule Spirit) |
+| Key | Gesture | Classics | Characters | Masks | Legends |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Spread palm | Santa | Grumpy Yeti | Santa Claus | Belsnickel |
+| 2 | Peace sign | Reindeer | Tinker Elf | Mrs. Claus | Snow Queen |
+| 3 | Thumbs up | Elf | Scrooge | Ebenezer Scrooge | Toymaker Elf |
+| 4 | Closed fist | Snowman | Nutcracker | Nutcracker | St. Nicholas |
+| 5 | Index finger up | Gingerbread | Jack Frost | Jacob Marley | Sugar Plum |
+| 6 | Index and pinky up | Party Specs | Sugar Plum Fairy | Ghost of Christmas Present (Yule Spirit) | Old Man Winter |
 
-Open [Masks](https://jollycam.edortiz82.chatgpt.site/?pack=masks) and try blinking, glancing sideways, lifting your eyebrows, smiling and opening your mouth. The masks follow your nose and move with your head. Tracking runs on your device. These are visual effects and cannot guarantee anonymity.
+Open [Legends](https://jollycam.edortiz82.chatgpt.site/?pack=legends) for Belsnickel or [Masks](https://jollycam.edortiz82.chatgpt.site/?pack=masks) and try blinking, glancing sideways, lifting your eyebrows, smiling and opening your mouth. The masks follow your nose and move with your head. Tracking runs on your device. These are visual effects and cannot guarantee anonymity.
 
-Use **Mask size** to expand the Christmas masks or gingerbread face. Use **Hat height** to adjust headwear. Drag right to raise it or use the adjacent Reset button to restore the default. Try **Santa’s UFOs**, **Pizza Noël** or **Donut Noël** for a new backdrop. See [art credits](public/credits.txt) for Twemoji and NASA imagery.
+Use **Mask size** to expand the Christmas masks or gingerbread face. Use **Hat height** to adjust headwear. Drag right to raise it or use the adjacent Reset button to restore the default. Try **Toy Workshop**, **Dickens’ London** or **Midnight Express** for a new backdrop. See [art credits](public/credits.txt) for hand illustrations and generated imagery.
 
-[Preview all eighteen Christmas filters on a simulated face](docs/christmas-fit.png)
+[Preview all 24 Christmas filters on a simulated face](docs/christmas-fit.png)
 
-[See the six Christmas masks blink, smile and turn](docs/mask-expressions.png)
+[See the twelve Christmas masks blink, smile and turn](docs/mask-expressions.png)
 
 Switching collections keeps the same numbered selection if that slot has artwork. The gesture guide updates with the collection. Add `?pack=characters` to the app URL to open directly in Characters.
 
@@ -85,6 +85,6 @@ The first command checks gesture classification and timing. Browser tests use a 
 
 ## Credits
 
-The idea for gesture-controlled webcam effects came from [Nicovic17/webcam_memes](https://github.com/Nicovic17/webcam_memes). JollyCam is an independent implementation with original Canvas costumes, three AI-generated Christmas illustrations, and synthesized sound effects. It includes no files from the reference project.
+The idea for gesture-controlled webcam effects came from [Nicovic17/webcam_memes](https://github.com/Nicovic17/webcam_memes). JollyCam is an independent implementation with original Canvas costumes, six AI-generated scenes and twelve AI-generated character portraits, and synthesized sound effects. It includes no files from the reference project.
 
 Tracking uses Google’s [MediaPipe Tasks](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) and the official [hand](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) and [selfie segmentation](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter) models. Icons come from Lucide. Nunito, Fredoka One and Lobster Two are bundled via Fontsource. The build places third-party notices in `dist/licenses/`.

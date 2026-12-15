@@ -1,3 +1,4 @@
+import { isMask, portraits } from './effects/masks'
 import { createElement, ImagePlus, Pencil } from 'lucide'
 import { button, byId, chime } from './ui'
 import { editCast } from './cast-editor'
@@ -7,6 +8,11 @@ import type { Studio } from './studio'
 import type { Gesture } from './vision'
 
 const sets = {
+  legends: [
+    ['belsnickel','Belsnickel','#f5e5d6'], ['queen','Snow Queen','#daf0fe'],
+    ['maker','Toymaker Elf','#e5f5da'], ['nicholas','St. Nicholas','#fff0c7'],
+    ['plum','Sugar Plum','#ffe3eb'], ['winter','Old Man Winter','#e3efff'],
+  ],
   masks: [
     ['claus','Santa Claus','#f4e6ff'], ['mrs','Mrs. Claus','#eeeaff'],
     ['ebenezer','E. Scrooge','#ddf6e7'], ['soldier','Nutcracker','#fff0d8'],
@@ -37,7 +43,11 @@ function icon(look: Studio['filter']) {
   canvas.width = canvas.height = 200
   const ctx = canvas.getContext('2d')!
   ctx.translate(100,100)
-  if (typeof look === 'string') drawIcon(ctx, look, 194)
+  if (typeof look === 'string') {
+    const paint = () => drawIcon(ctx, look, 194)
+    if (isMask(look) && !portraits.complete) portraits.addEventListener('load', paint, { once:true })
+    else paint()
+  }
   else {
     const { image } = look
     const ratio = 192 / Math.max(image.width, image.height)
@@ -136,7 +146,7 @@ export function setupFilters(studio: Studio, show: (page:string) => void) {
     }
   }
 
-  const packs = ['classics','characters','masks','cast'] as const
+  const packs = ['classics','characters','legends','masks','cast'] as const
   function changePack(next: Pack) {
     if (pack === next) return
     pack = next
@@ -147,7 +157,7 @@ export function setupFilters(studio: Studio, show: (page:string) => void) {
 
   for (const id of packs) button(id).onclick = () => changePack(id)
   const height = byId<HTMLInputElement>('height')
-  function usesMaskSize() { return pack === 'masks' || studio.filter === 'gingerbread' }
+  function usesMaskSize() { return pack === 'legends' || pack === 'masks' || studio.filter === 'gingerbread' }
   function adjustFit() {
     if (usesMaskSize()) studio.maskFit = Number(height.value)/100
     else studio.hatHeight = Number(height.value)/100
@@ -158,6 +168,7 @@ export function setupFilters(studio: Studio, show: (page:string) => void) {
   render()
   select(0)
   if (new URLSearchParams(location.search).get('pack') === 'characters') changePack('characters')
+  if (new URLSearchParams(location.search).get('pack') === 'legends') changePack('legends')
   if (new URLSearchParams(location.search).get('pack') === 'masks') changePack('masks')
   return {
     toggle,
