@@ -24,37 +24,10 @@ function passingPines(c:C,t:number){
   }
   c.restore()
 }
-function toyTrain(c:C,t:number){
-  const x=(t*156)%1850-120
-  c.save();c.translate(x,688);c.scale(1,.94)
-  c.fillStyle='#25140e';c.fillRect(-177,-18,232,10)
-  for(let i=0;i<3;i++){
-    const a=-78*i
-    c.fillStyle=i===1?'#145740':'#96211d';c.fillRect(a-22,-45,64,28)
-    c.strokeStyle='#ffc061';c.lineWidth=2;c.strokeRect(a-22,-45,64,28)
-    for(const dx of [-9,29]){
-      c.save();c.translate(a+dx,-8);c.rotate(t*12)
-      c.fillStyle='#341e1a';c.beginPath();c.arc(0,0,13,0,7);c.fill();c.stroke()
-      c.fillStyle='#dfa744';c.fillRect(-10,-1,20,2);c.fillRect(-1,-10,2,20);c.restore()
-    }
-    if(i){c.fillStyle='#efb647';c.fillRect(a+4,-47,8,30)}
-  }
-  c.fillStyle='#133c36';c.fillRect(-24,-74,36,44);c.fillRect(22,-65,11,20)
-  c.fillStyle='#ffca62';c.fillRect(-18,-68,22,18);c.fillRect(20,-68,16,5)
-  c.fillStyle='#861921';c.fillRect(-29,-79,46,7)
-  glow(c,45,-30,34,.95)
-  for(let i=0;i<6;i++){
-    const f=(t*1.6+i/6)%1
-    c.fillStyle='rgba(255,239,196,'+(.43*(1-f))+')'
-    c.beginPath();c.arc(28-f*f*75,-74-60*f,4+f*15,0,7);c.fill()
-  }
-  c.restore()
-}
 export function scenery(c:C,scene:string|undefined,t:number){
   if(!scene||scene==='upload')return
   details(c,scene,t)
   c.save()
-  if(['workshop','mall','cabin','morning'].includes(scene))toyTrain(c,t)
   action(c,scene,t)
   if(scene==='sleigh'||scene==='airport'){
     c.save()

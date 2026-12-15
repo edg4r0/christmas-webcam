@@ -237,9 +237,7 @@ test('party controls fit a narrow phone and respect reduced motion',async({page}
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto('/')
   await page.click('#video-tab')
-  await expect(page.locator('#cinema')).toHaveAttribute('aria-pressed','false')
-  await page.click('#cinema')
-  await expect(page.locator('#cinema')).toHaveAttribute('aria-pressed','true')
+  await expect(page.locator('#cinema')).toHaveCount(0)
   await page.click('#effects-tab')
   await page.click('[data-fx=costumes]')
   await page.click('#individual')
@@ -270,7 +268,7 @@ test('sleeves follow each wrist independently and exports work locally',async({p
   }
   await page.click('#video-tab')
   await page.click('#mirror')
-  await page.click('#cinema')
+  await page.click('[data-scene=cabin]')
   await page.keyboard.press('s')
   await page.click('#effects-tab')
   await page.click('[data-fx=costumes]')
@@ -341,7 +339,7 @@ test('a raised sleeve leaves the face clear',async({page})=>{
   await page.click('#reset')
   await page.click('#video-tab')
   await page.click('#mirror')
-  await page.click('#cinema')
+  await page.click('[data-scene=cabin]')
   await page.keyboard.press('s')
   await page.click('#start')
   await expect(page.locator('#players')).toContainText('1 of 3')
@@ -388,7 +386,7 @@ test('camera access unlocks names, releases probe and selects the exact camera',
   await expect(page.locator('#devices')).toHaveValue('cam1')
 })
 
-test('browse 42 looks and switch outfits independently',async({page})=>{
+test('browse 50 looks and switch outfits independently',async({page})=>{
   await page.setViewportSize({width:360,height:780})
   await page.goto('/')
   const looks=new Set<string>()
@@ -396,15 +394,16 @@ test('browse 42 looks and switch outfits independently',async({page})=>{
     await page.click('#'+name)
     const tiles=page.locator('.filter')
     for(const value of await tiles.evaluateAll(items=>items.map(el=>el.getAttribute('data-id')!)))looks.add(value)
-    for(let i=0;i<await tiles.count();i+=6){
+    for(const i of name==="masks"?[0,6,8,14,20]:[0,6,12,18]){
       await tiles.nth(i).click()
+      if(name==="masks"&&i===6){await page.keyboard.press("2");await expect(tiles.nth(7)).toHaveAttribute("aria-pressed","true");continue}
       await page.keyboard.press('3')
       await expect(tiles.nth(i+2)).toHaveAttribute('aria-pressed','true')
       await page.keyboard.press('1')
     }
     expect(await page.locator('#filters').evaluate(el=>el.scrollTop)).toBeGreaterThan(0)
   }
-  expect(looks.size).toBe(42)
+  expect(looks.size).toBe(50)
   await page.click('[data-fx=costumes]')
   for(const tile of await page.locator('[data-coat]').all()){
     await tile.click()
@@ -432,7 +431,5 @@ test('Video contains the snow controls, scene motion and four overlays',async({p
   }
   for(const overlay of ['gold','ribbon','embers','bokeh']){
     await page.selectOption('#atmosphere',overlay)
-    await expect(page.locator('#cinema')).toHaveAttribute('aria-pressed','true')
-    await page.click('#cinema')
   }
 })

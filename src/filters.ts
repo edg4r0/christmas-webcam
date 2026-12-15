@@ -1,11 +1,18 @@
 import {winterFace} from './effects/winter'
-import { isMask, portraits } from './effects/masks'
+import { isMask, sheet } from './effects/masks'
 import { button, byId, chime } from './ui'
 import { drawIcon, type CostumeId } from './effects'
 import type { Studio } from './studio'
 import type { Gesture } from './vision'
 
 export const sets = {
+  cinema:[
+    ['specs','Round Specs','#fff0db'],['sweater','Knit Cap','#ffe3e3'],
+    ['grouch','Green Grouch','#e6f6df'],['helper','Happy Helper','#f1f7df'],
+    ['cranky','Cranky Santa','#ffe5db'],['mitten','Home Alone','#e4edff'],
+  ],
+  encore:[['neighbor','Gift Dad','#e7edff'],['wail','Silent Scream','#ede8f7']],
+
   festive:[
     ['beanie','Cocoa Beanie','#ffe9df'],['wreath','Holly Wreath','#e2f5dc'],['lights','Tree Lights','#f0e8fe'],
     ['parcel','Gift Box','#ffe3e8'],['candles','Candle Crown','#fff3ce'],['bells','Jingle Bells','#fcf0dd'],
@@ -55,7 +62,7 @@ function icon(look: CostumeId) {
   ctx.translate(100,100)
   if (typeof look === 'string') {
     const paint = () => drawIcon(ctx, look, 194)
-    if (isMask(look) && !portraits.complete) portraits.addEventListener('load', paint, { once:true })
+    if (isMask(look) && !sheet(look).complete) sheet(look).addEventListener('load', paint, { once:true })
     else paint()
   }
   return canvas
@@ -81,10 +88,10 @@ export function setupFilters(studio: Studio) {
     height.min = mask ? '-8' : '-25'
     height.value = String(Math.round(100*(mask ? studio.maskFit : studio.hatHeight)))
     button('center-hat').title = mask ? 'Reset mask size' : 'Reset hat height'
-    byId('filters').querySelectorAll<HTMLButtonElement>('.filter').forEach((tile, n) => {
+    byId('filters').querySelectorAll<HTMLButtonElement>('.filter').forEach((tile) => {
       const active=tile.dataset.pack===pack
       tile.classList.toggle('active-set',active)
-      tile.ariaPressed=String(active&&n%6===selected)
+      tile.ariaPressed=String(active&&Number(tile.dataset.slot)===selected)
     })
     if (i !== null) {
       studio.sparkle()
@@ -93,6 +100,7 @@ export function setupFilters(studio: Studio) {
   }
 
   function toggle(i: number) {
+    if(!sets[pack][i])return
     select(i === selected ? null : i)
   }
 
@@ -100,6 +108,7 @@ export function setupFilters(studio: Studio) {
     const signs=byId('signs')
     signs.replaceChildren()
     gestures.forEach(([,gesture],i)=>{
+      if(!sets[pack][i])return
       const {look,label}=slot(i)
       const row=document.createElement('div')
       const hint=document.createElement('span')
@@ -112,6 +121,7 @@ export function setupFilters(studio: Studio) {
     const tiles = byId('filters')
     tiles.replaceChildren()
     for(const keyPack of group)for (const [i, [, gesture]] of gestures.entries()) {
+      if(!sets[keyPack][i])continue
       const [look,label,color]=sets[keyPack][i]
       const cell = document.createElement('div')
       cell.className = 'filter-slot'
@@ -119,6 +129,7 @@ export function setupFilters(studio: Studio) {
       tile.className = 'filter'
       tile.dataset.id = look
       tile.dataset.pack=keyPack
+      tile.dataset.slot=String(i)
       tile.title = label + ' • ' + gesture + ' or ' + (i + 1)
       tile.ariaLabel = label
       tile.style.setProperty('--tint', color)
@@ -146,7 +157,7 @@ export function setupFilters(studio: Studio) {
 
   const groups:Record<string,Pack[]>={
     characters:['classics','festive','characters','friends'],
-    masks:['masks','legends','tales']
+    masks:['cinema','encore','masks','legends','tales']
   }
   function changePack(next:Pack){
     pack=next
@@ -156,14 +167,14 @@ export function setupFilters(studio: Studio) {
       if(active)render(group)
     }
     guide()
-    select(selected)
+    select(selected!==null&&!sets[pack][selected]?0:selected)
     const grid=byId('filters')
     const first=grid.querySelector<HTMLElement>('.active-set')!
     grid.scrollTop=first.getBoundingClientRect().top-grid.getBoundingClientRect().top-5
   }
   for(const [id,group] of Object.entries(groups))button(id).onclick=()=>changePack(group[0])
   const height = byId<HTMLInputElement>('height')
-  function usesMaskSize() { return pack==='friends'||(typeof studio.filter==='string'&&winterFace(studio.filter))||pack === 'tales' || pack === 'legends' || pack === 'masks' || studio.filter === 'gingerbread' }
+  function usesMaskSize() { return pack==='cinema'||pack==='encore'||pack==='friends'||(typeof studio.filter==='string'&&winterFace(studio.filter))||pack === 'tales' || pack === 'legends' || pack === 'masks' || studio.filter === 'gingerbread' }
   function adjustFit() {
     if (usesMaskSize()) studio.maskFit = Number(height.value)/100
     else studio.hatHeight = Number(height.value)/100
@@ -179,7 +190,7 @@ export function setupFilters(studio: Studio) {
     toggle,
     handleGesture(sign: Gesture | null, trigger: Gesture | null, progress: number) {
       const i = gestures.findIndex(([type]) => type === sign)
-      if (i < 0 || !slot(i).look) return ''
+      if (i < 0 || !sets[pack][i]) return ''
       if (trigger) toggle(i)
       return progress < 1 ? slot(i).label + ' · ' + Math.floor(progress * 100) + '%' : ''
     },

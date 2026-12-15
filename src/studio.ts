@@ -197,12 +197,12 @@ export class Studio {
         this.cachedScene = backdrop.src
       }
       c.drawImage(this.sceneLayer.canvas, 0, 0)
-      if(this.party.motion)scenery(c,backdrop.parentElement?.dataset.scene,time)
+      scenery(c,backdrop.parentElement?.dataset.scene,this.reducedMotion?time*.35:time)
     } else {
       c.fillStyle = '#14385b'
       c.fillRect(0, 0, width, height)
     }
-    if(backdrop&&this.party.motion&&this.atmosphere)ambiance(c,this.atmosphere,time)
+    if(backdrop&&this.atmosphere)ambiance(c,this.atmosphere,time)
     // Never expose the unmasked room while waiting for a replacement background.
     if (live && (!backdrop || this.hasMatte)) {
       let person = this.source
@@ -257,7 +257,7 @@ export class Studio {
       }
       c.globalAlpha = 1
     }
-    if(this.party.globe)globe(c,time,this.party.motion,this.snow)
+    if(this.party.globe)globe(c,time,!this.reducedMotion,this.snow)
     const p = (ms - this.flareStart) / 800
     if (p >= 0 && p < 1) {
       c.fillStyle = '#ffe199'

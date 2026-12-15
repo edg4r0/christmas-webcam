@@ -542,7 +542,6 @@ dialog {color:#173730}
 #filters .filter {width:100%}
 #video-panel .video-tools {margin-top:8px}
 #video-panel #ai {margin-top:12px}
-#video-panel #cinema[aria-pressed=true]::before {content:"✓"}
 @media(max-width:700px){
  #filters,#wardrobe,#scenes {max-height:clamp(205px,33dvh,350px)}
 }

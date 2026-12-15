@@ -16,7 +16,7 @@ export class Party {
   style:number|null=null
   knit=false
   globe=false
-  motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
+
   get individual(){return this.split}
   private split=false
   private ids:number[]=[]
@@ -34,8 +34,6 @@ export class Party {
       this.style=this.coats&&choice.dataset.coat!==undefined?Number(choice.dataset.coat):null
       choices.forEach(b=>b.ariaPressed=String(this.coats&&choice===b))
     }
-    button('cinema').ariaPressed=String(this.motion)
-    toggle('cinema',v=>this.motion=v)
     toggle('individual',v=>{
       this.split=v
       byId('roster').hidden=!v
@@ -88,7 +86,7 @@ export function dress(c:C,face:Face,look:Look,pose?:Shoulders,knit=false,overrid
   const {chin,forehead}=face
   const h=Math.hypot(chin.x-forehead.x,chin.y-forehead.y)
   const id=typeof look==='string'?look:''
-  const choice=override??(id==='queen'||id==='frost'?4:id==='gingerbread'?5:id==='carol'?6:id==='beanie'?7:['father','maker','tinker','elf','fairy','plum','present'].includes(id)?1:
+  const choice=override??(id==='sweater'?7:id==='neighbor'?6:id==='helper'?1:id==='mitten'||id==='grouch'?2:id==='queen'||id==='frost'?4:id==='gingerbread'?5:id==='carol'?6:id==='beanie'?7:['father','maker','tinker','elf','fairy','plum','present'].includes(id)?1:
     ['krampus','belsnickel','ebenezer','scrooge','marley','yeti','reindeer'].includes(id)?2:
     ['haunted','past','nutcracker','soldier','queen','winter','frost'].includes(id)?3:0)
   const coats=choice>=4?extra:original,style=choice%4

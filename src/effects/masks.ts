@@ -3,6 +3,10 @@ import type { Expression, Face, Point } from '../vision'
 type C = CanvasRenderingContext2D
 // Portrait cell, left and right iris centers, eye line, lip center, and lip half-width.
 const rigs = {
+  specs:[18,149,228,189,187,269,36], sweater:[19,144,218,188,181,270,35],
+  grouch:[20,135,208,197,174,283,35], helper:[21,149,219,202,182,286,36],
+  cranky:[22,155,234,170,196,254,33], mitten:[23,141,219,190,183,274,34],
+  neighbor:[24,146,220,168,184,257,34], wail:[25,153,229,158,190,270,22],
   krampus:[12,163,226,147,194,213,26], father:[13,154,212,127,183,189,20],
   past:[14,144,205,151,175,214,22], carol:[15,163,230,157,198,227,25],
   haunted:[16,135,229,188,181,276,36], tired:[17,129,199,147,169,222,20],
@@ -18,11 +22,22 @@ export function isMask(id:string): id is Mask { return Object.hasOwn(rigs,id) }
 const size=362
 export const portraits=new Image()
 portraits.src='./portraits.png'
+const festive=new Image()
+festive.src='./faces.png'
+export function sheet(id:Mask){return rigs[id][0]>=18?festive:portraits}
+function paint(c:C,id:Mask,start:number,extent:number){
+  const cell=rigs[id][0]
+  if(!sheet(id).naturalWidth)return
+  if(cell<18)c.drawImage(portraits,cell%3*size,Math.floor(cell/3)*size,size,size,start,start,extent,extent)
+  else{
+    const n=cell-18
+    c.drawImage(festive,Math.round(n%4*443.5),n<4?0:441,443,n<4?439:446,start,start,extent,extent)
+  }
+}
 const neutral:Expression={blinkL:0,blinkR:0,gazeX:0,gazeY:0,jaw:0,smile:0,brow:0}
 function tile(id:Mask){
   return (c:C)=>{
-    const cell=rigs[id][0]
-    if(portraits.naturalWidth)c.drawImage(portraits,cell%3*size,Math.floor(cell/3)*size,size,size,-50,-50,100,100)
+    paint(c,id,-50,100)
   }
 }
 export const maskIcons=Object.fromEntries(Object.keys(rigs).map(id=>[id,tile(id as Mask)])) as Record<Mask,ReturnType<typeof tile>>
@@ -41,9 +56,9 @@ const cache=new Map<Mask,{pixels:Uint32Array,depth:Float32Array}>()
 function load(id:Mask){
   const saved=cache.get(id)
   if(saved){texture=saved.pixels;depth.set(saved.depth);active=id;return}
-  const [cell,left,right,eyes]=rigs[id]
+  const [,left,right,eyes]=rigs[id]
   brush.clearRect(0,0,size,size)
-  brush.drawImage(portraits,cell%3*size,Math.floor(cell/3)*size,size,size,0,0,size,size)
+  paint(brush,id,0,size)
   texture=new Uint32Array(brush.getImageData(0,0,size,size).data.buffer)
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
     const dx=x-(left+right)/2,dy=y-eyes
@@ -59,7 +74,7 @@ const renders: {face:Face,key:string,image:HTMLCanvasElement}[]=[]
 function animate(id:Mask,e:Expression,yaw:number,pitch:number){
   if(active!==id)load(id)
   const [,left,right,eyes,mx,my,w]=rigs[id]
-  const drop=e.jaw*((id==='soldier'||id==='haunted')?24:30)
+  const drop=id==="wail"?0:e.jaw*((id==='soldier'||id==='haunted')?24:30)
   const toy=(id==='soldier'||id==='haunted')
   for(let y=0,i=0;y<size;y++)for(let x=0;x<size;x++,i++){
     let z=depth[i]
@@ -76,7 +91,7 @@ function animate(id:Mask,e:Expression,yaw:number,pitch:number){
     const dx=u-mx,dy=v-my
     if(Math.abs(dy)<97&&Math.abs(dx)<88){
       const edge=Math.min(1,Math.max(0,(88-Math.abs(dx))/50))
-      const lift=e.smile*9*Math.min(1,Math.abs(dx)/w)
+      const lift=id==="wail"?0:e.smile*9*Math.min(1,Math.abs(dx)/w)
       const arc=toy?1:Math.max(0,1-(dx/w)**2)**.72
       const gap=drop*arc
       const top=toy?13:-gap*.12-lift
@@ -97,7 +112,7 @@ function animate(id:Mask,e:Expression,yaw:number,pitch:number){
     }
     const first=u<(left+right)/2
     const ex=u-(first?left:right),ey=v-eyes
-    if(Math.abs(ex)<32&&Math.abs(ey)<51){
+    if(id!=="wail"&&Math.abs(ex)<32&&Math.abs(ey)<51){
       const blink=first?e.blinkL:e.blinkR
       const falloff=Math.max(0,1-(ex/31)**2)
       if(ey< -9)v+=e.brow*8*falloff*Math.max(0,1-Math.abs(ey+24)/17)
@@ -136,7 +151,7 @@ const clamp=(x:number,limit:number)=>Math.max(-limit,Math.min(limit,x))
 const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y)
 
 export function drawMask(c:C,id:Mask,face:Face,expression:Expression|null,fit=0){
-  if(!portraits.naturalWidth)return
+  if(!sheet(id).naturalWidth)return
   const {leftEye:l,rightEye:r,forehead,chin,nose,mouth}=face
   const h=distance(forehead,chin)
   if(!h)return
@@ -146,8 +161,8 @@ export function drawMask(c:C,id:Mask,face:Face,expression:Expression|null,fit=0)
   const [,left,right,eyes,,lip]=rigs[id]
   const span=distance(l,r)
   const width=Math.max(h*.89,distance(face.leftTemple,face.rightTemple))
-  const sx=Math.max(width/179,Math.min(span/(right-left),width/141))*(1+fit)
-  const sy=Math.max(h/182,Math.min(distance({x:cx,y:cy},mouth)/(lip-eyes),h/142))*(1+fit)
+  const sx=Math.max(width/(rigs[id][0]>=18?202:179),Math.min(span/(right-left),width/141))*(1+fit)
+  const sy=(id==="wail"?h/207:Math.max(h/(rigs[id][0]>=18?216:182),Math.min(distance({x:cx,y:cy},mouth)/(lip-eyes),h/142)))*(1+fit)
   const yaw=clamp(((nose.x-cx)*cos+(nose.y-cy)*sin)/sx+(expression?.turn??0)*9,26)
   const pitch=clamp((-(nose.x-cx)*sin+(nose.y-cy)*cos-h*.17)/sy,12)
   const key=id+':'+fit

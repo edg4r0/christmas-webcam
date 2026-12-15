@@ -1,6 +1,6 @@
 # JollyCam 🎄
 
-Turn your webcam into a Christmas photo booth. Try 42 gesture-controlled looks, loop a video behind you or wear a tracked costume in a video call.
+Turn your webcam into a Christmas photo booth. Try 50 gesture-controlled looks, loop a video behind you or wear a tracked costume in a video call.
 
 ![JollyCam showing the scrollable Characters gallery](docs/jollycam.png)
 
@@ -25,7 +25,9 @@ If you have a prebuilt download containing `dist/`, you can skip npm and run `py
 
 Scroll through **Characters** or **Masks**. Selecting a tile activates the six shortcuts for its group. The active tiles show their numbers and matching hand signs. Click a tile, press a number, or hold a sign beside your face for about 0.4 seconds. Lower your hand, then repeat the sign to remove the filter. Use **Reset** or **0** to clear it immediately. Turn off **Hand gestures** for manual control.
 
-| Key | Gesture | Characters 1–6 | Characters 13–18 | Masks 1–6 | Masks 7–12 | Masks 13–18 |
+The first eight **Masks** are Round Specs, Knit Cap, Green Grouch, Happy Helper, Cranky Santa, Home Alone, Gift Dad and Silent Scream. Select Gift Dad or Silent Scream to activate a two-look group using keys 1 and 2. Silent Scream follows head movement and keeps its fixed expression.
+
+| Key | Gesture | Characters 1–6 | Characters 13–18 | Masks 9–14 | Masks 15–20 | Masks 21–26 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Spread palm | Santa | Grumpy Yeti | Santa Claus | Belsnickel | Krampus |
 | 2 | Peace sign | Reindeer | Tinker Elf | Mrs. Claus | Snow Queen | Father Christmas |
@@ -43,7 +45,7 @@ Scroll through **Characters** or **Masks**. Selecting a tile activates the six s
 | 5 | Candle Crown | Winter Owl |
 | 6 | Jingle Bells | Santa Paws |
 
-Open [Masks 7–12](https://jollycam.edortiz82.chatgpt.site/?pack=legends) for Belsnickel or [Masks](https://jollycam.edortiz82.chatgpt.site/?pack=masks) and try blinking, glancing sideways, lifting your eyebrows, smiling and opening your mouth. The masks follow your nose and move with your head. Tracking runs on your device. These are visual effects and cannot guarantee anonymity.
+Open [Masks 15–20](https://jollycam.edortiz82.chatgpt.site/?pack=legends) for Belsnickel or [Masks](https://jollycam.edortiz82.chatgpt.site/?pack=masks) and try blinking, glancing sideways, lifting your eyebrows, smiling and opening your mouth. The masks follow your nose and move with your head. Tracking runs on your device. These are visual effects and cannot guarantee anonymity.
 
 Use **Mask size** to expand the Christmas masks or gingerbread face. Use **Hat height** to adjust headwear. Drag right to raise it or use the adjacent Reset button to restore the default. Try **Toy Workshop**, **Dickens’ London** or **Midnight Express** for a new backdrop. See [art credits](public/credits.txt) for hand illustrations and generated imagery.
 
@@ -95,11 +97,11 @@ Tracking uses Google’s [MediaPipe Tasks](https://ai.google.dev/edge/mediapipe/
 
 Turn on **Split cast** to give up to three people different looks. The selectors follow the preview from left to right. Choosing **Shared filter** connects that player to the tiles and gesture controls. When someone leaves the frame or crosses another face, tracking can lose their assignment.
 
-In **Effects → Costumes**, select Santa velvet, Workshop elf, Winter fur, Toy soldier, Ice palace, Gingerbread, Victorian caroler, Candy cane or Ugly sweater. Select the same tile again to take it off. **Match face** chooses a jacket automatically. Enabling a costume loads the [MediaPipe pose model](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) on demand. Show your shoulders for the best fit. The outfits follow the shoulders and fall back to face size if tracking is uncertain. Each sleeve follows the shoulder, elbow and wrist independently. Step back so all six joints are visible. A hidden wrist uses an estimated position. A hidden elbow leaves that sleeve in its resting pose. **Scene motion** controls all sixteen built-in scenes and the selected overlay. It starts off when the device requests reduced motion.
+In **Effects → Costumes**, select Santa velvet, Workshop elf, Winter fur, Toy soldier, Ice palace, Gingerbread, Victorian caroler, Candy cane or Ugly sweater. Select the same tile again to take it off. **Match face** chooses a jacket automatically. Enabling a costume loads the [MediaPipe pose model](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) on demand. Show your shoulders for the best fit. The outfits follow the shoulders and fall back to face size if tracking is uncertain. Each sleeve follows the shoulder, elbow and wrist independently. Step back so all six joints are visible. A hidden wrist uses an estimated position. A hidden elbow leaves that sleeve in its resting pose.
 
 ### Scenes and background effects
 
-The scrollable **Video** gallery includes sixteen scenes. Scene motion starts on unless the device requests reduced motion. Extra particle effects are optional.
+The scrollable **Video** gallery includes sixteen scenes. All built-in scenes stay animated. Devices requesting reduced motion get a slower pace. Extra particle effects are optional.
 
 | Scene | Action |
 | --- | --- |
@@ -107,9 +109,12 @@ The scrollable **Video** gallery includes sixteen scenes. Scene motion starts on
 | Midnight High-Rise | A helicopter sweeps its light across the skyline beside a burning tower. |
 | Curlicue Village | A gift sled races down a twisting street. |
 | Felt North Pole | A herd bounds past a miniature workshop in stop motion. |
-| Puppet Carol | Two carolers sing from their songbooks. |
+| Puppet Carol | Two animal puppets sing from their songbooks. |
+| Office Party | Coworkers dance and toast while paper tumbles from the copier. |
+| Home for Christmas | A delivery van carries a Christmas tree past the house. |
+| Snowed In | A passenger jet takes off outside the terminal windows. |
 
-Choose Golden sparkles, Holiday confetti, Floating embers or Fairy lights to animate the background behind you. Turn off **Scene motion** to pause these effects. Snowfall and Snow globe have separate controls.
+Choose Golden sparkles, Holiday confetti, Floating embers or Fairy lights to animate the background behind you. Select **No extra effects** to remove the overlay. Snowfall and Snow globe have separate controls.
 
 ### Generate a background
 
@@ -117,7 +122,7 @@ In **Video**, describe a scene and choose **Generate in ChatGPT**. Send the prep
 
 ### Recording and voice
 
-Open [Masks 13–18](https://jollycam.edortiz82.chatgpt.site/?pack=tales). Turn on **Costumes** and try bending one elbow or waving. Try **Sleigh Ride**, **Christmas Morning**, **Snowed In** and **Office Party** under Backgrounds.
+Open [Masks 21–26](https://jollycam.edortiz82.chatgpt.site/?pack=tales). Turn on **Costumes** and try bending one elbow or waving. Try **Sleigh Ride**, **Christmas Morning**, **Snowed In** and **Office Party** under Backgrounds.
 
 ![Simulated raised and bent sleeves on three characters](docs/sleeves.png)
 
@@ -130,7 +135,7 @@ Open **Effects → Voice** for recording audio, GIFs and keepsakes.
 
 ## Belsnickel’s verdict
 
-Open [Masks 7–12](https://jollycam.edortiz82.chatgpt.site/?pack=legends) and start the camera. Up to three people share the selected look by default. Each face has independent expression tracking. Keep faces separated and well lit. Players who overlap or leave the frame can lose their verdicts.
+Open [Masks 15–20](https://jollycam.edortiz82.chatgpt.site/?pack=legends) and start the camera. Up to three people share the selected look by default. Each face has independent expression tracking. Keep faces separated and well lit. Players who overlap or leave the frame can lose their verdicts.
 
 Select Belsnickel with **1** or a spread palm. Relax your eyebrows, then raise them for a moment to draw a random **Impish** or **Admirable** badge. Lower them before trying again after the 4.5-second cooldown. **Judge everyone** immediately deals a new result to everyone in view. The badges stay in photos and call output until cleared, replaced or the filter changes. Results are random and make no assessment of the people on camera.
 

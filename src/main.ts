@@ -229,7 +229,6 @@ for(const tab of document.querySelectorAll<HTMLButtonElement>('[data-fx]')){
 const atmosphere=byId<HTMLSelectElement>('atmosphere')
 atmosphere.onchange=()=>{
   studio.atmosphere=atmosphere.value
-  if(atmosphere.value&&!studio.party.motion)button('cinema').click()
 }
 const snow=byId<HTMLInputElement>('snow')
 let lastSnow=35
