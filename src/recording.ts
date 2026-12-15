@@ -68,7 +68,8 @@ export function setupRecording(canvas:HTMLCanvasElement){
     card.disabled=!ready
     gif.disabled=!ready||busy
     voice.disabled=busy
-    record.textContent=busy&&!worker?'Stop video':'Record video'
+    record.textContent=busy&&!worker?'Stop rec':'Record'
+    byId('record-note').textContent=busy?(worker?'Making GIF…':'Recording · '+(voice.value==='silent'?'Mic off':'Mic enabled')):''
     record.ariaPressed=String(busy&&!worker)
   }
   function stop(){

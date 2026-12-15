@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>JollyCam • Christmas Webcam</title>
-  <meta name="theme-color" content="#fffaf0">
+  <meta name="theme-color" content="#121620">
   <link rel="icon" href="./logo.svg">
   <link rel="preload" href="./village.png" as="image">
 </head>
@@ -27,7 +27,7 @@
           <button id="start"><i data-i="Video"></i><span>Start camera</span></button>
         </div>
         <span class="status" id="status"><b></b><span>Camera off</span></span>
-        <button class="status" id="stop" hidden><i data-i="VideoOff"></i>Stop camera</button>
+
         <button id="expand" aria-label="Full screen" title="Full screen"><i data-i="Maximize"></i></button>
         <div id="activity" role="status" hidden></div>
         <div id="flash"></div>
@@ -37,19 +37,74 @@
         <button id="retry">Retry tracking</button>
         <button id="plain">Use camera only</button>
       </div>
-      <div class="toolbar">
-        <button id="mirror" aria-pressed="true" title="Mirror camera (M)"><i data-i="FlipHorizontal"></i>Mirror</button>
-        <button id="snow" aria-pressed="true" title="Toggle falling snow (S)"><i data-i="Snowflake"></i>Snowfall</button>
-        <span class="spacer"></span>
-        <button id="movie" title="Make a movie card"><i data-i="Clapperboard"></i><span>Movie cards</span></button>
-        <button id="photo" title="Take a photo (P)" disabled><i data-i="Camera"></i>Take photo</button>
-        <button id="calls" title="Connect to OBS or a virtual camera"><i data-i="MonitorUp"></i><span>Use in calls</span></button>
+      <div class="toolbar" role="group" aria-label="Camera controls">
+        <button id="camera-toggle"><i data-i="Video"></i>Start video</button>
+                <button  id="stop" hidden><i data-i="VideoOff"></i>Stop video</button>
+        <button data-pane="video" id="video-tab" aria-controls="video-panel" aria-pressed="false"><i data-i="Image"></i>Video</button>
+        <button data-pane="effects" id="effects-tab" aria-controls="effects-panel" aria-pressed="true"><i data-i="Sparkles"></i>Effects</button>
+        <button data-pane="party" id="party-tab" aria-controls="party-panel" aria-pressed="false"><i data-i="PartyPopper"></i>Party</button>
+        <button id="photo" title="Take a photo (P)" disabled><i data-i="Camera"></i>Photo</button>
+        <button id="record" disabled>Record</button>
+                <button id="calls" title="Connect to OBS or a virtual camera"><i data-i="MonitorUp"></i><span>Use in calls</span></button>
       </div>
-      <section class="party panel" aria-label="Party studio">
+      <div class="meeting-info"><span id="connection">Camera off</span><span id="record-note"></span><button id="camera-choice">Camera settings</button></div>
+    </section>
+    <aside class="dock">
+      <div class="dock-top"><strong id="panel-title">Effects</strong>        <button id="reset" title="Clear filter (0)"><i data-i="RotateCcw"></i>Reset</button><button id="collapse" aria-label="Close panel"><i data-i="X"></i></button></div>
+    <section class="panel filters" id="effects-panel" aria-labelledby="filters-title">
+      <div class="row">
+        <h2 id="filters-title"><i data-i="Sparkles"></i>Face filters</h2>
+
+      </div>
+      <div class="packs" role="group" aria-label="Filter collection">
+        <button id="classics" aria-pressed="true">Classics</button>
+        <button id="characters" aria-pressed="false">Characters</button>
+        <button id="legends" aria-pressed="false">Legends</button>
+        <button id="masks" aria-pressed="false">Masks</button>
+        <button id="tales" aria-pressed="false">Tales</button>
+        <button id="cast" aria-pressed="false">My cast</button>
+      </div>
+      <div id="filters"></div>
+      <div id="judgement" hidden>
+        <strong>Impish or Admirable?</strong>
+        <span>Raise your eyebrows for a random verdict, or judge everyone at once.</span>
+        <button id="judge" disabled>Judge everyone</button>
+        <button id="clear-verdict" hidden>Clear verdicts</button>
+      </div>
+      <div id="players" aria-live="polite">Up to 3 faces · one shared filter</div>
+      <div id="fit" hidden><label id="fit-label" for="height">Hat height</label><input id="height" type="range" min="-25" max="25" value="0"><button type="button" id="center-hat" title="Reset hat height">Reset</button></div>
+      <div class="gestures row">
+        <button id="guide" title="View gesture guide"><i data-i="Hand"></i>Hand gestures<i data-i="CircleHelp"></i></button>
+        <button id="gestures" role="switch" aria-label="Hand gestures" aria-checked="true"></button>
+      </div>
+    </section>
+    <section class="panel backgrounds" id="video-panel" hidden aria-labelledby="bg-title">
+      <h2 id="bg-title"><i data-i="Image"></i>Video backgrounds</h2>
+      <p class="note">Choose a scene or loop a video from your device. Videos play muted.</p>
+      <div class="video-tools">        <button id="mirror" aria-pressed="true" title="Mirror camera (M)"><i data-i="FlipHorizontal"></i>Mirror</button>        <button id="snow" aria-pressed="true" title="Toggle falling snow (S)"><i data-i="Snowflake"></i>Snowfall</button>          <button id="cinema" aria-pressed="true">Scene motion</button></div>
+      <button id="choose-video"><i data-i="Upload"></i>Add photo or video</button>
+      <button id="pause-video" hidden>Pause background</button>
+      <div id="scenes">
+        <button data-scene="none" aria-pressed="false"><i data-i="Ban"></i>None</button>
+        <button data-scene="village" aria-pressed="true"><img src="./village.png" alt=""><span>Snowy Village</span></button>
+        <button data-scene="cabin" aria-pressed="false"><img src="./cabin.png" alt=""><span>Cozy Cabin</span></button>
+        <button data-scene="lights" aria-pressed="false"><img src="./lights.png" alt=""><span>Northern Lights</span></button>
+        <button data-scene="workshop" aria-pressed="false"><img src="./workshop.webp" alt=""><span>Toy Workshop</span></button>
+        <button data-scene="london" aria-pressed="false"><img src="./london.webp" alt=""><span>Dickens’ London</span></button>
+        <button data-scene="train" aria-pressed="false"><img src="./train.webp" alt=""><span>Midnight Express</span></button>
+        <button data-scene="sleigh" aria-pressed="false"><img src="./sleigh.webp" alt=""><span>Sleigh Ride</span></button>
+        <button data-scene="morning" aria-pressed="false"><img src="./morning.webp" alt=""><span>Christmas Morning</span></button>
+        <button data-scene="airport" aria-pressed="false"><img src="./airport.webp" alt=""><span>Snowed In</span></button>
+        <button data-scene="office" aria-pressed="false"><img src="./office.webp" alt=""><span>Office Party</span></button>
+        <button data-scene="upload" aria-pressed="false" title="Choose a photo or video"><i data-i="Upload"></i><span>Upload</span></button>
+      </div>
+      <input id="file" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" hidden>
+    </section>
+      <section class="party panel" id="party-panel" hidden aria-label="Party studio">
         <div class="party-line">
           <strong>Party studio</strong>
           <button id="outfits" aria-pressed="false">Costumes</button>
-          <button id="cinema" aria-pressed="true">Scene motion</button>
+
           <button id="individual" aria-pressed="false">Split cast</button>
         </div>
         <div id="roster" hidden>
@@ -57,14 +112,14 @@
           <div id="assignments"></div>
         </div>
         <details class="extras">
-          <summary>Recording, voice &amp; party effects</summary>
+          <summary>Voice, GIFs &amp; party effects</summary>
           <div class="party-line">
             <select id="voice" aria-label="Recording audio">
               <option value="silent">Mic off</option><option value="natural">Mic · Natural</option>
               <option value="santa">Mic · Santa</option><option value="elf">Mic · Elf</option>
               <option value="ghost">Mic · Ghost echo</option>
             </select>
-            <button id="record" disabled>Record video</button>
+
             <button id="gif" disabled>3s GIF</button>
           </div>
           <small id="record-status" role="status">Record up to 60 seconds. Voice effects apply to saved video only.</small>
@@ -95,52 +150,7 @@
         </div>
         <small id="game-hint" role="status">Shuffle looks every 15 seconds. Some show your face. Enable sound for bells.</small>
       </section>
-    </section>
-    <section class="panel filters" aria-labelledby="filters-title">
-      <div class="row">
-        <h2 id="filters-title"><i data-i="Sparkles"></i>Face filters</h2>
-        <button id="reset" title="Clear filter (0)"><i data-i="RotateCcw"></i>Reset</button>
-      </div>
-      <div class="packs" role="group" aria-label="Filter collection">
-        <button id="classics" aria-pressed="true">Classics</button>
-        <button id="characters" aria-pressed="false">Characters</button>
-        <button id="legends" aria-pressed="false">Legends</button>
-        <button id="masks" aria-pressed="false">Masks</button>
-        <button id="tales" aria-pressed="false">Tales</button>
-        <button id="cast" aria-pressed="false">My cast</button>
-      </div>
-      <div id="filters"></div>
-      <div id="judgement" hidden>
-        <strong>Impish or Admirable?</strong>
-        <span>Raise your eyebrows for a random verdict, or judge everyone at once.</span>
-        <button id="judge" disabled>Judge everyone</button>
-        <button id="clear-verdict" hidden>Clear verdicts</button>
-      </div>
-      <div id="players" aria-live="polite">Up to 3 faces · one shared filter</div>
-      <div id="fit" hidden><label id="fit-label" for="height">Hat height</label><input id="height" type="range" min="-25" max="25" value="0"><button type="button" id="center-hat" title="Reset hat height">Reset</button></div>
-      <div class="gestures row">
-        <button id="guide" title="View gesture guide"><i data-i="Hand"></i>Hand gestures<i data-i="CircleHelp"></i></button>
-        <button id="gestures" role="switch" aria-label="Hand gestures" aria-checked="true"></button>
-      </div>
-    </section>
-    <section class="panel backgrounds" aria-labelledby="bg-title">
-      <h2 id="bg-title"><i data-i="Image"></i>Backgrounds</h2>
-      <div id="scenes">
-        <button data-scene="none" aria-pressed="false"><i data-i="Ban"></i>None</button>
-        <button data-scene="village" aria-pressed="true"><img src="./village.png" alt=""><span>Snowy Village</span></button>
-        <button data-scene="cabin" aria-pressed="false"><img src="./cabin.png" alt=""><span>Cozy Cabin</span></button>
-        <button data-scene="lights" aria-pressed="false"><img src="./lights.png" alt=""><span>Northern Lights</span></button>
-        <button data-scene="workshop" aria-pressed="false"><img src="./workshop.webp" alt=""><span>Toy Workshop</span></button>
-        <button data-scene="london" aria-pressed="false"><img src="./london.webp" alt=""><span>Dickens’ London</span></button>
-        <button data-scene="train" aria-pressed="false"><img src="./train.webp" alt=""><span>Midnight Express</span></button>
-        <button data-scene="sleigh" aria-pressed="false"><img src="./sleigh.webp" alt=""><span>Sleigh Ride</span></button>
-        <button data-scene="morning" aria-pressed="false"><img src="./morning.webp" alt=""><span>Christmas Morning</span></button>
-        <button data-scene="airport" aria-pressed="false"><img src="./airport.webp" alt=""><span>Snowed In</span></button>
-        <button data-scene="office" aria-pressed="false"><img src="./office.webp" alt=""><span>Office Party</span></button>
-        <button data-scene="upload" aria-pressed="false" title="Choose your own image"><i data-i="Upload"></i><span>Upload</span></button>
-      </div>
-      <input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-    </section>
+    </aside>
   </main>
   <footer><i data-i="LockKeyhole"></i>Camera processing stays on your device · <a href="./credits.txt" target="_blank">Art credits</a></footer>
   <div id="toast" role="status" hidden></div>
@@ -151,7 +161,7 @@
       <ol>
         <li><strong>Start your camera.</strong> Allow camera access in your browser. The microphone stays off unless you select a mic option and start recording video.</li>
         <li><strong>Pick a look.</strong> Choose Classics, Characters or Masks, then tap a face or use gestures. Press 1–6 for a filter in the active set and 0 to clear it. Add your own artwork in My cast.</li>
-        <li><strong>Save or share.</strong> Take a photo for an instant PNG or open Movie cards for a themed snapshot. Use in calls connects JollyCam to your video app through OBS or a local virtual camera.</li>
+        <li><strong>Save or share.</strong> Use Video for backgrounds, Effects for filters and Party for costumes and games. Photo and Record save to your device. Use in calls connects JollyCam to your video app through OBS or a local virtual camera.</li>
       </ol>
       <button id="open-guide" class="primary">Gesture guide<i data-i="ArrowRight"></i></button>
     </section>
@@ -160,23 +170,6 @@
       <p>Hold a sign beside your face for about half a second. Lower your hand, then repeat the same sign to clear its filter.</p>
       <div id="signs"></div>
       <p>Switch on Hand gestures under Face filters to use these shortcuts.</p>
-    </section>
-    <section id="movie-editor" hidden>
-      <h2>Christmas movie cards</h2>
-      <div id="movies" role="group" aria-label="Movie theme">
-        <button data-movie="grinch" aria-pressed="true">The Grinch</button>
-        <button data-movie="buddy" aria-pressed="false">Buddy the Elf</button>
-        <button data-movie="kevin" aria-pressed="false">Home Alone</button>
-        <button data-movie="jack" aria-pressed="false">Jack Skellington</button>
-      </div>
-      <canvas id="card" width="1600" height="900" aria-label="Finished Christmas card"></canvas>
-      <p id="card-info"></p>
-      <div class="actions">
-        <button id="card-choose"><i data-i="Upload"></i>Use photo</button>
-        <input type="file" id="card-file" accept="image/jpeg,image/png,image/webp" hidden>
-        <button id="card-retake"><i data-i="Camera"></i>Retake</button>
-        <button id="card-download" class="primary"><i data-i="Download"></i>Save card</button>
-      </div>
     </section>
     <section id="edit-cast" hidden>
       <h2 id="cast-title">Add a character</h2>

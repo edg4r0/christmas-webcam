@@ -270,15 +270,15 @@ dialog select { width: 100%; margin: 8px 0; padding: 12px; border-radius: 12px; 
 @media (prefers-reduced-motion: reduce) { button { transition: none } }
 
 /* Keep the six shortcuts in the same grid as the collection changes. */
-.packs, #movies {
+.packs {
   display: flex; gap: 3px; background: #f0f0e9; padding: 4px;
   border-radius: 13px; margin-top: 12px;
 }
-.packs button, #movies button {
+.packs button {
   flex: 1; font-size: 14px; font-weight: 850; padding: 7px 9px;
   color: #486359; border-radius: 10px;
 }
-.packs button[aria-pressed=true], #movies button[aria-pressed=true] {
+.packs button[aria-pressed=true] {
   color: white; background: var(--green); box-shadow: 0 2px 4px #35492b20;
 }
 #filters { margin: 12px 0 15px; gap: 10px }
@@ -293,13 +293,8 @@ dialog select { width: 100%; margin: 8px 0; padding: 12px; border-radius: 12px; 
 .edit-guest svg.lucide { width: 14px }
 #signs div { overflow-wrap: anywhere }
 #signs span { flex: none }
-#movie { background: #fff1d4; color: #874801; border-color: #efd9ae }
-#movie:hover { background: #ffe9b8; border-color: #d49c40 }
-#dialog:has(#movie-editor:not([hidden])) { width: 840px; max-width: 94% }
-#movies { margin-bottom: 14px }
-#movies button { padding: 10px 5px }
-#card, #cast-preview { display: block; width: 100%; border-radius: 13px }
-#card-info, #cast-info { color: #52645c; font-size: 14px; margin: 12px 0 15px }
+#cast-preview { display: block; width: 100%; border-radius: 13px }
+#cast-info { color: #52645c; font-size: 14px; margin: 12px 0 15px }
 #cast-info:empty { margin: 6px 0 }
 .actions { display: flex; align-items: center; gap: 16px }
 .actions .primary { margin-left: auto }
@@ -347,8 +342,6 @@ dialog select { width: 100%; margin: 8px 0; padding: 12px; border-radius: 12px; 
   .toolbar button { padding: 0; font-size: 11px }
   .toolbar { gap: 2px; padding: 6px 3px }
   .edit-guest { top: 3px; right: 3px; width: 24px; height: 24px }
-  #dialog:has(#movie-editor:not([hidden])) { padding: 18px }
-  #movies { display: grid; grid-template-columns: 1fr 1fr }
   .actions { gap: 10px }
   .actions button { font-size: 13px; gap: 4px }
   .actions .primary { padding: 0 10px }
@@ -357,7 +350,6 @@ dialog select { width: 100%; margin: 8px 0; padding: 12px; border-radius: 12px; 
 @media (max-width: 410px) {
   .toolbar button { font-size: 10px }
   .packs button { font-size: 13px; padding: 7px 4px }
-  #movies button { font-size: 12px }
   #cast-adjust { font-size: 14px }
   .actions { gap: 8px }
 }
@@ -426,3 +418,98 @@ footer a { color:inherit }
 .extras button:disabled {opacity:.55}
 #record[aria-pressed=true] {background:#a61e38}
 @media(max-width:520px){.extras select {flex-basis:100%}}
+
+/* Meeting preview and control dock */
+body { background:#11151e; color:#eaf0fb }
+header { background:#191f2a; border-color:#303848 }
+.wrap { width:min(96%,1660px) }
+header .wrap {height:68px}
+header h1 {font-size:29px;color:#f7fbff}
+header h1 span {color:#ff777c}
+header h1 img {width:42px;margin:0 8px 0 0}
+.lights {display:none}
+nav .round {background:#252e3d;border-color:#3c4659;color:#edf4ff}
+nav button:hover:not(:disabled),#camera-choice:hover {color:#88c9ff}
+nav .round:hover:not(:disabled),nav .round[aria-pressed=true]{background:#274d67;color:white}
+main.wrap {display:grid;grid-template-columns:minmax(0,1fr) clamp(324px,27vw,390px);align-items:start;gap:20px;padding:20px 0 0}
+.studio {gap:12px;position:sticky;top:12px}
+.stage {border:1px solid #374357;box-shadow:0 12px 36px #0003;border-radius:17px}
+.stage:not(.full):not(:fullscreen){max-height:calc(100dvh - 260px);width:100%;min-height:240px;background:#080b11}
+main.wide {grid-template-columns:1fr}
+main.wide .studio {width:min(100%,max(860px,calc((100dvh - 256px)*1.778)));margin:auto}
+.toolbar {flex:none;border:1px solid #303948;border-radius:17px;background:#202735;box-shadow:0 6px 20px #0002;padding:9px;gap:5px;justify-content:space-around}
+.toolbar button,.toolbar #photo,.toolbar #photo:disabled,.toolbar #stop {flex:1;flex-direction:column;position:static;background:transparent;color:#edf2fa;border:none;border-radius:11px;height:62px;font-size:13px;font-weight:750;gap:6px;padding:0 5px}
+.toolbar .lucide,.toolbar #stop .lucide {width:22px;height:22px}
+.toolbar #photo:disabled {opacity:.5}
+.toolbar button:hover:not(:disabled),.toolbar #photo:hover:not(:disabled){background:#303b50;color:white}
+.toolbar button[aria-pressed=true]{color:#a9d9ff;background:#284469}
+.toolbar #stop,.toolbar #calls.on {color:#ff8d92;background:#462632}
+.toolbar #calls {background:#2468d4;color:white;flex:1.25}
+.toolbar #calls span {display:inline}
+#record::before {content:'';display:block;border-radius:50%;background:#f56170;width:13px;height:13px;border:3px solid #202735;outline:2px solid currentColor;margin:2px}
+.meeting-info {display:flex;align-items:center;gap:15px;color:#b7c1d4;font-size:13px;font-weight:700;padding:0 6px}
+#camera-choice {margin-left:auto;font-size:13px}
+#record-note {color:#ffacb1}
+.dock {color:#182d35;background:#f9fafc;border-radius:18px;overflow:auto;max-height:calc(100dvh - 112px);min-height:320px;scrollbar-width:thin}
+.dock-top {position:sticky;top:0;background:#f9fafcf7;z-index:2;display:flex;gap:14px;align-items:center;padding:13px 17px;border-bottom:1px solid #dfe4ec}
+.dock-top strong {font-size:19px;font-weight:900;margin-right:auto}
+#collapse {padding:5px;border-radius:8px;background:#e8ecf3}
+.dock .panel {border:0;box-shadow:none;border-radius:0;padding:14px 17px 20px;background:transparent}
+.dock .filters,.dock .backgrounds {display:block}
+.dock h2,.party strong {font-size:16px;letter-spacing:0}
+.dock h2 .lucide {width:19px;height:19px}
+#filters {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.filter {min-height:99px;font-size:14px}
+.filter canvas {width:54px;height:54px}
+.packs {background:#e9edf4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px}
+.packs button {font-size:13px}
+.packs button[aria-pressed=true],#choose-video {background:#1e64ce;color:white}
+.note {color:#536179;font-size:13px;margin:7px 0 13px}
+.video-tools {display:flex;gap:5px;flex-wrap:wrap}
+.video-tools button,#pause-video {flex:1;font-size:12px;gap:4px;background:#e5eaf1;padding:7px;border-radius:9px}
+.video-tools button[aria-pressed=true]{background:#d9e9ff;color:#164b9b}
+.video-tools .lucide {width:15px;height:15px}
+#choose-video,#pause-video {width:100%;border-radius:10px;padding:10px;margin-top:10px}
+#scenes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px;gap:11px}
+#scenes button,#scenes [data-scene=none],#scenes [data-scene=upload]{height:82px;font-size:13px;line-height:1.1;grid-column:auto;grid-row:auto}
+#scenes [aria-pressed=true]{outline-color:#2468d4}
+#scenes video {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+#scenes button:has(video){color:white;text-shadow:0 1px 4px black}
+#scenes button:has(video) span{background:#000a;border-radius:8px;padding:6px}
+.party .party-line strong {width:100%}
+.party #assignments {grid-template-columns:1fr}
+#assignments label {display:grid;grid-template-columns:68px 1fr;align-items:center}
+footer {color:#a6b3c7;padding:16px 0}
+dialog {color:#173730}
+#recovery {color:#162d27}
+@media(max-width:1050px){
+ main.wrap {gap:12px}
+ .toolbar button,.toolbar #stop,.toolbar #photo,.toolbar #photo:disabled {font-size:11px;padding:0 2px}
+}
+@media(max-width:840px){
+ main.wrap {display:flex;flex-direction:column;padding-top:10px}
+ .studio,.dock {width:100%}
+ .studio {position:static;gap:8px}
+ .dock {max-height:none}
+ .stage:not(.full):not(:fullscreen){min-height:0;max-height:none}
+ .toolbar {padding:5px;gap:2px}
+ .toolbar button,.toolbar #stop,.toolbar #photo,.toolbar #photo:disabled {height:55px;white-space:normal;line-height:1.1}
+ .toolbar #stop {display:inline-flex}
+ .toolbar .lucide {width:19px;height:19px}
+ .meeting-info,#camera-choice {font-size:11px;gap:6px}
+ .dock-top {padding:9px 14px}
+ header .wrap {height:54px}
+ header h1 {font-size:24px}
+ header h1 img {width:34px}
+ #filters,#scenes {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .filter {font-size:12px}
+ .filter small {font-size:10px}
+ .dock .panel {padding:12px}
+ .packs {grid-template-columns:repeat(3,minmax(0,1fr))}
+ footer {font-size:11px}
+}
+@media(max-width:470px){
+ .toolbar button,.toolbar #stop,.toolbar #photo,.toolbar #photo:disabled {font-size:10px;min-width:0}
+ #scenes {grid-template-columns:1fr 1fr}
+ .toolbar #calls {flex:1.15}
+}

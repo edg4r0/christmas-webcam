@@ -1,8 +1,8 @@
 # JollyCam 🎄
 
-Turn your webcam into a Christmas photo booth. Try 30 gesture-controlled looks, make movie-themed Christmas cards or bring your own artwork into a video call.
+Turn your webcam into a Christmas photo booth. Try 30 gesture-controlled looks, loop a video behind you or bring your own artwork into a video call.
 
-![JollyCam showing the snowy village and the Characters collection](docs/jollycam.png)
+![JollyCam showing the snowy village and the Tales collection](docs/jollycam.png)
 
 ## Run from source
 
@@ -48,15 +48,12 @@ Switching collections keeps the same numbered selection if that slot has artwork
 
 Choose **My cast → Add image** to assign your own artwork to one of six gesture slots. Use a transparent PNG or WebP for a cutout, or a JPEG for a rectangular image. Pick a position on your face, above your head or beside you. Adjust size and height, then click **Use character**. The pencil button lets you adjust, replace or remove it. These slots last until you reload or close the page.
 
-### Movie cards
-
-Choose **Movie cards** to freeze the current frame. Choose a Grinch, Buddy the Elf, Kevin McCallister or Jack Skellington theme, then **Save card** to download a 1600 × 900 PNG. Each design pairs a joke and illustrated prop with your picture. **Retake** grabs another frame. You can also choose **Use photo** to make a card without a webcam. These decorations appear only on the card and stay out of the live call feed.
-
-![Four Christmas movie cards with sample photos](docs/movie-cards.png)
-
 ### Camera controls
 
-- Pick **Snowy Village**, **Cozy Cabin**, **Northern Lights** or **Upload** to choose a local JPEG, PNG or WebP. **None** shows your real surroundings when the camera is on.
+- Use the toolbar below the preview to start or stop your camera, take a photo, record or connect to a call. Close the side panel for more preview space.
+- Open **Effects** for looks and gesture controls. **Party** includes costumes, games and recording options.
+- Open **Video** and select **Add photo or video** to choose a local photo or a browser-compatible video such as MP4 or WebM. Videos loop silently. Pause to hold a frame or choose another scene to stop playback. **None** shows your real surroundings.
+- Costumes follow each person's shoulders, elbows and wrists. Short tracking gaps hold the last arm position. Face areas stay clear of sleeves and collars.
 - **M** mirrors the camera, **S** toggles animated snow, **F** toggles full screen and **P** downloads the finished frame as a 1280 × 720 PNG.
 - The speaker button enables short bell sounds on your device. Camera settings let you choose a different webcam.
 - The tracker follows up to three faces and considers up to two hands. Use good lighting, keep fingers in frame, and leave room above your head for hats. Overlapping hands and low contrast can confuse detection or soften the edges of the background mask.
@@ -69,7 +66,7 @@ Choose **Movie cards** to freeze the current frame. Choose a Grinch, Buddy the E
 
 ## Privacy
 
-JollyCam runs face, hand and person detection in a local web worker. Webcam frames, landmarks and imported artwork stay on your device. The worker restricts fetch requests to the app’s origin. The microphone defaults to off. Selecting an audio option and pressing **Record video** requests microphone access. The browser stops the microphone on stop or after 60 seconds. Video, GIF and card exports are local downloads. Stopping the camera releases the input and closes the call output.
+JollyCam runs face, hand and person detection in a local web worker. Webcam frames, landmarks and imported artwork stay on your device. The worker restricts fetch requests to the app’s origin. The microphone defaults to off. Selecting an audio option and pressing **Record** requests microphone access. The browser stops the microphone on stop or after 60 seconds. Video, GIF and card exports are local downloads. Stopping the camera releases the input and closes the call output.
 
 Virtual camera feeds are available to other programs allowed to access that camera. A meeting or streaming app can transmit the feed when you choose it.
 
@@ -81,7 +78,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The first command checks gesture classification, player matching and eyebrow timing. Browser tests use a simulated camera and the production build to check model loading, photo export, local requests, the clean output window, camera release, permission denial, mobile layout, collection shortcuts, custom artwork and four card exports. Set `CHROMIUM_PATH` to use an existing Chromium executable. See the [bridge guide](bridge/README.md) for Python tests.
+The first command checks gesture classification, player matching and eyebrow timing. Browser tests use a simulated camera and the production build to check model loading, photo export, local requests, the clean output window, camera release, permission denial, mobile layout, collection shortcuts, custom artwork and looping video backgrounds. Set `CHROMIUM_PATH` to use an existing Chromium executable. See the [bridge guide](bridge/README.md) for Python tests.
 
 ## Credits
 
@@ -109,7 +106,7 @@ Open [Tales](https://jollycam.edortiz82.chatgpt.site/?pack=tales). Turn on **Cos
 
 Expand **Recording, voice & party effects** below the preview.
 
-- **Record video** captures the 1280 × 720 output for up to one minute. Chrome and Edge normally download WebM. With permission you can include natural speech, Santa, Elf or Ghost echo. These effects apply only to the recording. Video calls use the audio selected in your meeting app.
+- **Record** captures the 1280 × 720 output for up to one minute. Chrome and Edge normally download WebM. With permission you can include natural speech, Santa, Elf or Ghost echo. These effects apply only to the recording. Video calls use the audio selected in your meeting app.
 - **3s GIF** creates a silent 480 × 270 loop. Encoding uses [gifenc](https://github.com/mattdesl/gifenc) in a local worker.
 - **Save card** exports a mugshot, elf employee review, surveillance report or Belsnickel’s tribunal PNG. Captions are random.
 - **Reactions** pauses filter gestures. Clap for a burst, raise both hands for a blizzard, shake your head for ornaments or open wide for candy canes. A smile sends hearts, a furrowed brow adds frost and closed eyes call ghosts. Pinch for mistletoe, point up for the naughty list or cover your nose for a surprise. These are visual cues and can trigger accidentally.

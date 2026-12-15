@@ -20,6 +20,7 @@ test('local tracking, photo export, clean window and camera release', async ({ p
   await expect(page.locator('#photo')).toBeDisabled()
   await page.keyboard.press('2')
   await expect(page.locator('[data-id=reindeer]')).toHaveAttribute('aria-pressed', 'true')
+  await page.click('#video-tab')
   await page.click('[data-scene=cabin]')
   await page.click('#start')
   // Chromium's test-pattern camera contains no face. This message follows
@@ -106,30 +107,25 @@ test('a custom cast member can be fitted, selected by key and removed locally', 
   await expect(tile).toHaveAccessibleName('Add image 3')
 })
 
-test('movie cards freeze a single frame and export four different local PNGs', async ({ page }) => {
-  await page.setViewportSize({width: 375, height: 750})
+test('video background loops silently and can pause or switch scenes',async({page})=>{
   await page.goto('/')
-  await page.click('#movie')
-  await page.setInputFiles('#card-file','public/cabin.png')
-  await expect(page.locator('#card-info')).toContainText('Your picture stays on your device')
-  const readCard = () => page.locator('#card').evaluate(c => (c as HTMLCanvasElement).toDataURL())
-  const original = await readCard()
-  await page.waitForTimeout(100)
-  expect(await readCard() === original).toBe(true)
-  const results = new Set<string>()
-  for (const id of ['grinch','buddy','kevin','jack']) {
-    await page.click('[data-movie=' + id + ']')
-    const file = page.waitForEvent('download')
-    await page.click('#card-download')
-    const download = await file
-    expect(download.suggestedFilename()).toContain(id)
-    const png = await readFile(await download.path())
-    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1600,900])
-    results.add(png.toString('base64'))
-  }
-  expect(results.size).toBe(4)
-  await page.click('#close')
-  await expect(page.locator('#start')).toBeEnabled()
+  await page.click('#video-tab')
+  await page.setInputFiles('#file','tests/loop.webm')
+  const video=page.locator('[data-scene=upload] video')
+  await expect(video).toHaveJSProperty('muted',true)
+  await expect(video).toHaveJSProperty('loop',true)
+  await expect(video).toHaveJSProperty('paused',false)
+  await page.click('#pause-video')
+  await expect(video).toHaveJSProperty('paused',true)
+  await page.click('#pause-video')
+  await page.click('[data-scene=train]')
+  await expect(video).toHaveJSProperty('paused',true)
+  await page.click('[data-scene=upload]')
+  await expect(video).toHaveJSProperty('paused',false)
+  await page.click('#collapse')
+  await expect(page.locator('.dock')).toBeHidden()
+  await page.click('#effects-tab')
+  await expect(page.locator('#filters')).toBeVisible()
 })
 
 test('worker failure shows local preview, camera-only option and retry', async ({ page }) => {
@@ -162,6 +158,7 @@ test('mask shortcuts, gesture hints, hat adjustment and scene exports', async ({
     await expect(tile).toHaveAttribute('aria-pressed','true')
     await expect(tile.locator('small')).toBeVisible()
   }
+  await page.click('#video-tab')
   for (const name of ['london','train','workshop']) {
     const scene = page.locator('[data-scene='+name+']')
     await scene.click()
@@ -172,6 +169,7 @@ test('mask shortcuts, gesture hints, hat adjustment and scene exports', async ({
       return canvas.toDataURL().startsWith('data:image/png')
     })).toBe(true)
   }
+  await page.click('#effects-tab')
   await page.click('#characters')
   await expect(page.locator('#fit-label')).toHaveText('Hat height')
   await expect(page.locator('#height')).toHaveValue('0')
@@ -231,7 +229,9 @@ test('individual looks, costume switch and Chaos round stay separate from verdic
     }
   `}))
   await page.goto('/?pack=legends')
+  await page.click('#video-tab')
   await page.click('[data-scene=none]')
+  await page.click('#party-tab')
   await page.click('#individual')
   await page.click('#outfits')
   await page.click('#start')
@@ -257,9 +257,11 @@ test('party controls fit a narrow phone and respect reduced motion',async({page}
   await page.setViewportSize({width:360,height:740})
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto('/')
+  await page.click('#video-tab')
   await expect(page.locator('#cinema')).toHaveAttribute('aria-pressed','false')
   await page.click('#cinema')
   await expect(page.locator('#cinema')).toHaveAttribute('aria-pressed','true')
+  await page.click('#party-tab')
   await page.click('#individual')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
 })
@@ -286,9 +288,11 @@ test('sleeves follow each wrist independently and exports work locally',async({p
     const image=page.locator('[data-scene='+name+'] img')
     await image.evaluate((i:HTMLImageElement)=>i.decode())
   }
+  await page.click('#video-tab')
   await page.click('#mirror')
   await page.click('#cinema')
   await page.click('#snow')
+  await page.click('#party-tab')
   await page.click('#outfits')
   await page.click('#start')
   await expect(page.locator('#players')).toContainText('1 of 3')
@@ -319,6 +323,7 @@ test('sleeves follow each wrist independently and exports work locally',async({p
 test('extra controls reset on a phone and video defaults to a silent microphone',async({page})=>{
   await page.setViewportSize({width:360,height:780})
   await page.goto('/?pack=tales')
+  await page.click('#party-tab')
   await page.click('summary')
   await expect(page.locator('#voice')).toHaveValue('silent')
   await expect(page.locator('#record')).toBeDisabled()
@@ -327,4 +332,38 @@ test('extra controls reset on a phone and video defaults to a silent microphone'
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   await page.click('#reset')
   for(const id of ['knit','globe','tree','react','outfits'])await expect(page.locator('#'+id)).toHaveAttribute('aria-pressed','false')
+})
+
+test('a raised sleeve leaves the face clear',async({page})=>{
+  await page.route('**/worker-*.js',route=>route.fulfill({contentType:'text/javascript',body:`
+    onmessage=({data})=>{
+      if('base' in data){postMessage('ready');return}
+      data.frame.close()
+      const face={nose:{x:.5,y:.36},chin:{x:.5,y:.44},forehead:{x:.5,y:.23},
+        leftTemple:{x:.45,y:.35},rightTemple:{x:.55,y:.35},leftEye:{x:.477,y:.32},
+        rightEye:{x:.523,y:.32},mouth:{x:.5,y:.39}}
+      const pose={nose:{x:.5,y:.24},left:{x:.38,y:.52},right:{x:.62,y:.52},
+        leftArm:{elbow:{x:.29,y:.52},wrist:{x:.29,y:data.reactions ? .25 : .79}},
+        rightArm:{elbow:{x:.60,y:.49},wrist:{x:.45,y:.24}}}
+      postMessage({players:[{id:1,face,expression:{brow:0,smile:0,jaw:0,blinkL:0,blinkR:0,gazeX:0,gazeY:0}}],
+        mask:new ImageData(2,2),shoulders:[pose]})
+    }
+  `}))
+  await page.goto('/')
+  await page.click('#reset')
+  await page.click('#video-tab')
+  await page.click('#mirror')
+  await page.click('#cinema')
+  await page.click('#snow')
+  await page.click('#start')
+  await expect(page.locator('#players')).toContainText('1 of 3')
+  const sample=()=>page.locator('#output').evaluate((canvas:HTMLCanvasElement)=>{
+    const ctx=canvas.getContext('2d')!
+    return [[640,236],[758,352]].map(([x,y])=>Array.from(ctx.getImageData(x,y,10,10).data))
+  })
+  const before=await sample()
+  await page.click('#party-tab')
+  await page.click('#outfits')
+  await expect.poll(async()=>(await sample())[1]).not.toEqual(before[1])
+  expect((await sample())[0]).toEqual(before[0])
 })

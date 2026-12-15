@@ -5,7 +5,6 @@ import { Studio } from './studio'
 import { byId, button, setup, toast, fullIcon, chime } from './ui'
 import { hasBridge, VirtualCamera } from './bridge'
 import { setupFilters } from './filters'
-import { setupCards } from './cards'
 import { download } from './local-images'
 
 const canvas = byId<HTMLCanvasElement>('output')
@@ -31,7 +30,6 @@ function previewState() {
   button('plain').hidden = !studio.segment
   for (const id of ['photo','popout','bridge']) button(id).disabled = !live || previewOnly
   recording.available(live&&!previewOnly)
-  button('movie').disabled = previewOnly
 }
 
 let live = false, starting = false, tracking = false, gestures = true
@@ -45,7 +43,6 @@ let clean: CanvasRenderingContext2D | null = null
 
 setup()
 const filters = setupFilters(studio, show)
-setupCards(canvas, () => live, show)
 
 function progress(message: string) {
   const activity = byId('activity')
@@ -120,6 +117,9 @@ function controls() {
   byId('welcome').hidden = live
   byId('status').hidden = live || starting
   byId('stop').hidden = !live && !starting
+  button('camera-toggle').hidden=live
+  button('camera-toggle').disabled=starting
+  byId('connection').textContent=live?'Camera on':starting?'Connecting…':'Camera off'
   button('start').disabled = starting
   button('start').querySelector('span')!.textContent = starting ? 'Connecting…' : 'Start camera'
   previewState()
@@ -186,6 +186,23 @@ async function start() {
   }
 }
 
+button('camera-toggle').onclick=start
+button('camera-choice').onclick=()=>button('settings').click()
+const panels=document.querySelectorAll<HTMLButtonElement>('[data-pane]')
+function panel(name:string){
+  const dock=document.querySelector<HTMLElement>('.dock')!
+  dock.hidden=!name
+  document.querySelector('main')!.classList.toggle('wide',!name)
+  for(const tab of panels){
+    const active=tab.dataset.pane===name
+    tab.ariaPressed=String(active)
+    byId(tab.getAttribute('aria-controls')!).hidden=!active
+    if(active)byId('panel-title').textContent=tab.textContent!.trim()
+  }
+  dock.scrollTop=0
+}
+for(const tab of panels)tab.onclick=()=>panel(tab.dataset.pane!)
+button('collapse').onclick=()=>panel('')
 button('start').onclick = start
 button('stop').onclick = stop
 window.addEventListener('pagehide', stop)
@@ -206,42 +223,70 @@ button('gestures').onclick = () => {
 const scenes = document.querySelectorAll<HTMLButtonElement>('[data-scene]')
 const input = byId<HTMLInputElement>('file')
 const upload = document.querySelector<HTMLButtonElement>('[data-scene=upload]')!
+let custom:HTMLImageElement|HTMLVideoElement|undefined
+let selection=0
+const pause=button('pause-video')
 function chooseScene(scene: HTMLButtonElement) {
+  selection++
   for (const item of scenes) item.ariaPressed = String(scene === item)
-  studio.setScene(scene.querySelector('img'))
+  const media=scene===upload?custom:scene.querySelector('img')
+  studio.setScene(media??null)
+  pause.hidden=!(media instanceof HTMLVideoElement)
+  if(media instanceof HTMLVideoElement){
+    pause.textContent='Pause background'
+    void media.play().catch(()=>{if(media===custom)pause.textContent='Play background'})
+  }
   if (failed) trackingError('Tracking is off. Retry to enable effects.')
   else previewState()
   chime(2)
 }
-
-for (const scene of scenes) {
-  scene.onclick = () => {
-    if (scene === upload) input.click()
-    else chooseScene(scene)
-  }
+pause.onclick=async()=>{
+  if(!(custom instanceof HTMLVideoElement))return
+  if(custom.paused){
+    try{await custom.play()}catch{return toast('Video playback failed. Try MP4 or WebM.')}
+  }else custom.pause()
+  pause.textContent=custom.paused?'Play background':'Pause background'
 }
+button('choose-video').onclick=()=>input.click()
+for(const scene of scenes)scene.onclick=()=>scene===upload&&!custom?input.click():chooseScene(scene)
 input.onchange = async () => {
-  const file = input.files?.[0]
-  if (!file) return
-  input.value = ''
-  if (!['image/jpeg', 'image/webp', 'image/png'].includes(file.type) || file.size > 20e6) {
-    return toast('Choose a JPEG, PNG or WebP image under 20 MB.')
+  const file=input.files?.[0]
+  if(!file)return
+  input.value=''
+  const movie=file.type.startsWith('video/')
+  if(!movie&&(!['image/jpeg','image/webp','image/png'].includes(file.type)||file.size>20e6)){
+    return toast('Choose an MP4, WebM or a JPEG, PNG or WebP under 20 MB.')
   }
-  const custom = new Image()
-  custom.src = URL.createObjectURL(file)
-  custom.alt = ''
-  try {
-    await custom.decode()
-  } catch {
-    URL.revokeObjectURL(custom.src)
-    return toast('Couldn’t read that picture. Try a different one.')
+  const request=++selection
+  const media=movie?document.createElement('video'):new Image()
+  const url=URL.createObjectURL(file)
+  try{
+    if(media instanceof HTMLVideoElement){
+      media.muted=media.loop=media.playsInline=true
+      await new Promise<void>((resolve,reject)=>{
+        const timer=window.setTimeout(reject,15000)
+        media.onloadeddata=()=>{clearTimeout(timer);resolve()}
+        media.onerror=()=>{clearTimeout(timer);reject()}
+        media.src=url
+      })
+    }else{
+      media.alt=''
+      media.src=url
+      await media.decode()
+    }
+  }catch{
+    URL.revokeObjectURL(url)
+    if(request===selection)toast('Could not open that file. Try an MP4, WebM or photo.')
+    return
   }
-  const old = upload.querySelector('img')
-  if (old) URL.revokeObjectURL(old.src)
-  const text = document.createElement('span')
-  text.textContent = 'Change photo'
-  upload.replaceChildren(custom, text)
+  if(request!==selection){URL.revokeObjectURL(url);return}
+  const old=custom
+  custom=media
+  const text=document.createElement('span')
+  text.textContent=movie?'My video':'My photo'
+  upload.replaceChildren(media,text)
   chooseScene(upload)
+  if(old)URL.revokeObjectURL(old.src)
 }
 
 button('photo').onclick = () => {

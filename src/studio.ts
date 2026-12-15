@@ -1,3 +1,4 @@
+import { PoseFilter } from './vision/stabilize'
 import { Reactions, globe, evergreen } from './reactions'
 import { Party, dress } from './party'
 import { scenery } from './scenery'
@@ -46,6 +47,8 @@ export class Studio {
   maskFit = 0
   readonly party=new Party()
   private effects=new Reactions()
+  private smoothing=new PoseFilter()
+  private coats=layer()
   private poses=new Map<number,Shoulders>()
   private shoulders:Tracking['shoulders']=[]
   private players: Tracking['players'] = []
@@ -98,7 +101,7 @@ export class Studio {
     }
   }
   private hasMatte = false
-  private scene: HTMLImageElement | null
+  private scene: HTMLImageElement | HTMLVideoElement | null
   private poster: HTMLImageElement
   private sceneLayer = layer()
   private cachedScene?: string
@@ -115,7 +118,8 @@ export class Studio {
 
   get segment() { return Boolean(this.scene) }
 
-  setScene(image: HTMLImageElement | null) {
+  setScene(image: HTMLImageElement | HTMLVideoElement | null) {
+    if(this.scene instanceof HTMLVideoElement && this.scene!==image)this.scene.pause()
     this.scene = image
     if (!image) this.hasMatte = false
     this.sparkle()
@@ -136,13 +140,16 @@ export class Studio {
     const now=performance.now()
     const poses=[...this.shoulders]
     this.poses.clear()
+    if(!data)this.smoothing.clear()
+    this.smoothing.prune(now)
     if(!this.party.reactions||this.party.inGame||!data)this.effects.clear()
     for(const player of this.players){
       const {face,id}=player
       const distance=(p:Shoulders)=>Math.hypot(p.nose.x*width-face.nose.x,p.nose.y*height-face.nose.y)
       poses.sort((a,b)=>distance(a)-distance(b))
       const pose=poses.length&&distance(poses[0])<Math.hypot(face.chin.x-face.forehead.x,face.chin.y-face.forehead.y)*.65?poses.shift():undefined
-      if(pose)this.poses.set(id,pose)
+      const smooth=this.smoothing.update(id,face,pose,now)
+      if(smooth)this.poses.set(id,smooth)
       if(this.party.reactions&&!this.party.inGame)this.effects.update(player,pose,now,data?.hands)
     }
     for(const [id,v] of this.verdicts)if(!data||(!this.players.some(p=>p.id===id)&&v.until<now))this.verdicts.delete(id)
@@ -180,7 +187,11 @@ export class Studio {
     const c = this.output
     const time = ms / 1000
     const backdrop = live ? this.scene : this.scene ?? this.poster
-    if (backdrop?.naturalWidth) {
+    if(backdrop instanceof HTMLVideoElement){
+      c.fillStyle='#14385b'
+      c.fillRect(0,0,width,height)
+      if(backdrop.readyState>=2)cover(c,backdrop)
+    } else if (backdrop?.naturalWidth) {
       if (this.cachedScene !== backdrop.src) {
         this.sceneLayer.fillStyle = '#112940'
         this.sceneLayer.fillRect(0, 0, width, height)
@@ -206,13 +217,28 @@ export class Studio {
       c.save()
       if (this.mirror) c.setTransform(-1, 0, 0, 1, width, 0)
       c.drawImage(person.canvas, 0, 0)
-      if(this.party.coats){
+      if(this.party.coats||this.party.tree){
+        const layer=this.coats
+        layer.clearRect(0,0,width,height)
         for(const {face,id} of this.players){
-          dress(c,face,this.party.look(id,this.filter),this.poses.get(id),this.party.knit)
+          if(this.party.coats)dress(layer,face,this.party.look(id,this.filter),this.poses.get(id),this.party.knit)
+          if(this.party.tree)evergreen(layer,face,this.party.motion?time:0)
         }
+        // Cut out every live face after all bodies, including other people's sleeves.
+        layer.save()
+        layer.globalCompositeOperation='destination-out'
+        for(const {face:f} of this.players){
+          const h=Math.hypot(f.chin.x-f.forehead.x,f.chin.y-f.forehead.y)
+          const w=Math.hypot(f.leftTemple.x-f.rightTemple.x,f.leftTemple.y-f.rightTemple.y)
+          layer.beginPath()
+          layer.ellipse((f.forehead.x+f.chin.x)/2,(f.forehead.y+f.chin.y)/2,
+            Math.max(.44*h,.56*w),.56*h,Math.atan2(f.rightEye.y-f.leftEye.y,f.rightEye.x-f.leftEye.x),0,Math.PI*2)
+          layer.fill()
+        }
+        layer.restore()
+        c.drawImage(layer.canvas,0,0)
       }
       for(const {face,expression,id} of this.players) {
-        if(this.party.tree)evergreen(c,face,this.party.motion?time:0)
         const look=this.effects.surprise(id,ms)??this.party.look(id,this.filter)
         if (typeof look === 'string') drawCostume(c, look, face, this.reducedMotion ? 0 : time, expression, this.hatHeight, this.maskFit)
         else if(look) drawGuest(c, look, face)
