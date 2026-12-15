@@ -14,6 +14,22 @@ const dialog = byId<HTMLDialogElement>('dialog')
 const devices = byId<HTMLSelectElement>('devices')
 const video = document.createElement('video')
 video.muted = video.playsInline = true
+// The fallback preview is separate from the call and photo canvas.
+video.hidden = true
+canvas.after(video)
+let waiting = 0
+let ready = false
+let failed = false
+
+function previewState() {
+  const previewOnly = live && studio.segment && !ready
+  video.hidden = !previewOnly
+  video.style.transform = studio.mirror ? 'scaleX(-1)' : ''
+  byId('recovery').hidden = !failed
+  button('plain').hidden = !studio.segment
+  for (const id of ['photo','popout','bridge']) button(id).disabled = !live || previewOnly
+  button('movie').disabled = previewOnly
+}
 
 let live = false, starting = false, tracking = false, gestures = true
 let stream: MediaStream | null = null
@@ -36,6 +52,11 @@ function progress(message: string) {
 
 function track(result: Tracking) {
   studio.track(result)
+  if (!ready && (!studio.segment || result.mask)) {
+    clearTimeout(waiting)
+    ready = true
+    previewState()
+  }
   const hint = gestures && !dialog.open && studio.chaos.scene !== 'baton' && !studio.chaos.muted
     ? filters.handleGesture(result.gesture, result.trigger, result.progress)
     : ''
@@ -43,11 +64,38 @@ function track(result: Tracking) {
 }
 
 function trackingError(message: string) {
-  tracking = false
+  clearTimeout(waiting)
+  vision.stop()
+  tracking = ready = false
+  failed = true
   studio.track(null)
-  progress('Tracking unavailable')
-  toast(message + ' Stop and restart the camera to retry.')
+  progress(studio.segment ? 'Private camera preview' : '')
+  byId('reason').textContent = message + (studio.segment
+    ? ' Your room is visible only in this preview. Choose camera only to include it in photos and calls.'
+    : ' Camera only is active. Face and hand effects are off.')
+  previewState()
 }
+
+async function startTracking() {
+  const current = session
+  failed = ready = tracking = false
+  previewState()
+  progress('Loading face and hand tracking…')
+  waiting = window.setTimeout(() => trackingError('Tracking took too long to load.'), 25000)
+  try {
+    await vision.start()
+    if (current === session) tracking = true
+  } catch (error) {
+    if (current !== session || failed) return
+    const message = location.protocol === 'file:'
+      ? 'Tracking could not start from this file. Try the localhost launcher in Chrome or Edge.'
+      : (error as Error).message
+    trackingError(message)
+  }
+}
+
+button('retry').onclick = startTracking
+button('plain').onclick = () => document.querySelector<HTMLButtonElement>('[data-scene=none]')!.click()
 
 const vision = new Vision(track, trackingError)
 function render(ms: number) {
@@ -71,12 +119,14 @@ function controls() {
   byId('stop').hidden = !live && !starting
   button('start').disabled = starting
   button('start').querySelector('span')!.textContent = starting ? 'Connecting…' : 'Start camera'
-  for (const id of ['photo','popout','bridge']) button(id).disabled = !live
+  previewState()
   byId('call-hint').hidden = live
 }
 
 function stop() {
   session++
+  clearTimeout(waiting)
+  failed = ready = false
   virtual.stop()
   bridgeState(false)
   if (popout && !popout.closed) popout.close()
@@ -121,13 +171,7 @@ async function start() {
     live = true
     starting = false
     controls()
-    progress('Loading face and hand tracking…')
-    try {
-      await vision.start()
-      if (current === session) tracking = true
-    } catch (error) {
-      if (current === session) trackingError((error as Error).message)
-    }
+    await startTracking()
   } catch (error) {
     if (current !== session) return
     stop()
@@ -144,6 +188,7 @@ window.addEventListener('pagehide', stop)
 
 button('mirror').onclick = () => {
   button('mirror').ariaPressed = String(studio.mirror = !studio.mirror)
+  previewState()
 }
 button('snow').ariaPressed = String(studio.snow)
 button('snow').onclick = () => {
@@ -160,6 +205,8 @@ const upload = document.querySelector<HTMLButtonElement>('[data-scene=upload]')!
 function chooseScene(scene: HTMLButtonElement) {
   for (const item of scenes) item.ariaPressed = String(scene === item)
   studio.setScene(scene.querySelector('img'))
+  if (failed) trackingError('Tracking is off. Retry to enable effects.')
+  else previewState()
   chime(2)
 }
 
@@ -300,7 +347,7 @@ button('bridge').onclick = async () => {
   } catch (e) {
     if ((e as Error).name !== 'AbortError') bridgeState(false, (e as Error).message)
   } finally {
-    button('bridge').disabled = !live
+    previewState()
   }
 }
 controls()
