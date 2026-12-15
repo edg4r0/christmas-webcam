@@ -11,7 +11,7 @@
     "dev": "npm run prepare-assets && vite",
     "build": "npm run prepare-assets && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node src/vision/gestures.test.mjs",
+    "test": "node src/vision/tracking.test.mjs",
     "test:browser": "npm run build && playwright test"
   },
   "dependencies": {

@@ -17,6 +17,7 @@ test('local tracking, photo export, clean window and camera release', async ({ p
     }
   })
   await page.goto('/')
+  expect(await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('/hands/')))).toBe(false)
   await expect(page.locator('#photo')).toBeDisabled()
   await page.keyboard.press('2')
   await expect(page.locator('[data-id=reindeer]')).toHaveAttribute('aria-pressed', 'true')
@@ -24,7 +25,7 @@ test('local tracking, photo export, clean window and camera release', async ({ p
   await page.click('[data-scene=cabin]')
   await page.click('#start')
   // Chromium's test-pattern camera contains no face. This message follows
-  // a real inference pass through all three locally served models.
+  // a real inference pass through the face and segmentation models.
   await expect(page.locator('#activity')).toHaveText('Move your face into view')
   const download = page.waitForEvent('download')
   await page.click('#photo')
@@ -55,9 +56,7 @@ test('permission denial leaves the studio usable on mobile', async ({ page }) =>
   await page.click('#start')
   await expect(page.locator('#toast')).toContainText('browser’s site settings')
   await expect(page.locator('#start')).toBeEnabled()
-  await page.click('#guide')
-  await expect(page.locator('#signs div')).toHaveCount(6)
-  await page.keyboard.press('Escape')
+  await expect(page.locator('#guide,#gestures,#signs')).toHaveCount(0)
   await page.click('#video-tab')
   await page.fill('#idea','A winter cabin')
   await page.evaluate(()=>{window.open=(url)=>{document.title=String(url);return null}})
@@ -72,7 +71,7 @@ test('permission denial leaves the studio usable on mobile', async ({ page }) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
 })
 
-test('character filters reuse the shortcuts and update the gesture guide', async ({ page }) => {
+test('character filters support keyboard shortcuts', async ({ page }) => {
   await page.goto('/?pack=characters')
   await expect(page.locator('#characters')).toHaveAttribute('aria-pressed', 'true')
   const names = ['Grumpy Yeti','Tinker Elf','Scrooge','Nutcracker','Jack Frost','Sugar Plum']
@@ -81,10 +80,6 @@ test('character filters reuse the shortcuts and update the gesture guide', async
     await page.keyboard.press(String(i + 1))
     await expect(page.locator('.filter[aria-pressed=true]')).toHaveAccessibleName(name)
   }
-  await page.click('#guide')
-  await expect(page.locator('#signs div')).toHaveCount(6)
-  await expect(page.locator('#signs div').nth(1)).toHaveText('Tinker ElfPeace sign')
-  await page.click('#close')
   await page.click('#characters')
   await expect(page.locator('[data-id=party]')).toHaveAttribute('aria-pressed','true')
   await page.keyboard.press('0')
@@ -129,18 +124,17 @@ test('worker failure shows local preview, camera-only option and retry', async (
   await expect(page.locator('#recovery')).toBeHidden()
 })
 
-test('mask shortcuts, gesture hints, hat adjustment and scene exports', async ({ page }) => {
+test('mask shortcuts, hat adjustment and scene exports', async ({ page }) => {
   await page.goto('/?pack=masks')
   await expect(page.locator('#masks')).toHaveAttribute('aria-pressed','true')
   await expect(page.locator('.active-set span')).toHaveText(['Santa Claus','Mrs. Claus','E. Scrooge','Nutcracker','Jacob Marley','Yule Spirit'])
-  await expect(page.locator('.active-set small img')).toHaveCount(6)
   await expect(page.locator('#fit-label')).toHaveText('Mask size')
   await page.locator('#height').fill('15')
   await page.click('#reset')
   for (const tile of await page.locator('.active-set').all()) {
     await tile.click()
     await expect(tile).toHaveAttribute('aria-pressed','true')
-    await expect(tile.locator('small')).toBeVisible()
+    await expect(tile.locator('kbd')).toBeVisible()
   }
   await page.click('#video-tab')
   for (const name of ['london','train','workshop']) {
@@ -247,6 +241,8 @@ test('party controls fit a narrow phone and respect reduced motion',async({page}
 test('sleeves follow each wrist independently and exports work locally',async({page})=>{
   test.setTimeout(105000)
   await page.route('**/worker-*.js',route=>route.fulfill({contentType:'text/javascript',body:`
+    let raised=false
+    new BroadcastChannel('arm-test').onmessage=()=>{raised=true}
     onmessage=({data})=>{
       if('base' in data){postMessage('ready');return}
       data.frame.close()
@@ -254,7 +250,7 @@ test('sleeves follow each wrist independently and exports work locally',async({p
         leftTemple:{x:.45,y:.35},rightTemple:{x:.55,y:.35},leftEye:{x:.477,y:.32},
         rightEye:{x:.523,y:.32},mouth:{x:.5,y:.39}}
       const pose={nose:{x:.5,y:.24},left:{x:.38,y:.52},right:{x:.62,y:.52},
-        leftArm:{elbow:{x:.29,y:.52},wrist:{x:.29,y:!data.gestures ? .25 : .79}},
+        leftArm:{elbow:{x:.29,y:.52},wrist:{x:.29,y:raised ? .25 : .79}},
         rightArm:{elbow:{x:.71,y:.52},wrist:{x:.71,y:.25}}}
       postMessage({players:[{id:1,face,expression:{brow:0,smile:0,jaw:0,blinkL:0,blinkR:0,gazeX:0,gazeY:0}}],
         mask:new ImageData(2,2),shoulders:[pose]})
@@ -281,8 +277,7 @@ test('sleeves follow each wrist independently and exports work locally',async({p
     return [.29,.71].map(x=>Array.from(c.getImageData(x*1280,238,8,8).data).join())
   })
   const down=await samples()
-  await page.click('[data-fx=faces]')
-  await page.click('#gestures')
+  await page.evaluate(()=>new BroadcastChannel('arm-test').postMessage('raise'))
   await expect.poll(async()=>(await samples())[0]).not.toBe(down[0])
   expect((await samples())[1]).toBe(down[1])
   await page.click('[data-fx=voices]')
@@ -329,7 +324,7 @@ test('a raised sleeve leaves the face clear',async({page})=>{
         leftTemple:{x:.45,y:.35},rightTemple:{x:.55,y:.35},leftEye:{x:.477,y:.32},
         rightEye:{x:.523,y:.32},mouth:{x:.5,y:.39}}
       const pose={nose:{x:.5,y:.24},left:{x:.38,y:.52},right:{x:.62,y:.52},
-        leftArm:{elbow:{x:.29,y:.52},wrist:{x:.29,y:!data.gestures ? .25 : .79}},
+        leftArm:{elbow:{x:.29,y:.52},wrist:{x:.29,y:.79}},
         rightArm:{elbow:{x:.60,y:.49},wrist:{x:.45,y:.24}}}
       postMessage({players:[{id:1,face,expression:{brow:0,smile:0,jaw:0,blinkL:0,blinkR:0,gazeX:0,gazeY:0}}],
         mask:new ImageData(2,2),shoulders:[pose]})

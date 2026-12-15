@@ -65,7 +65,7 @@
         <button id="characters" aria-pressed="false">Characters</button>
         <button id="masks" aria-pressed="false">Masks</button>
       </div>
-      <small class="scroll-hint">Scroll for more. Pick a look to activate its hand shortcuts.</small>
+      <small class="scroll-hint">Scroll for more. Pick a look to activate its numbered shortcuts.</small>
       <div id="filters"></div>
       <div id="judgement" hidden>
         <strong>Impish or Admirable?</strong>
@@ -75,10 +75,6 @@
       </div>
       <div id="players" aria-live="polite">Up to 3 faces · one shared filter</div>
       <div id="fit" hidden><label id="fit-label" for="height">Hat height</label><input id="height" type="range" min="-25" max="25" value="0"><button type="button" id="center-hat" title="Reset hat height">Reset</button></div>
-      <div class="gestures row">
-        <button id="guide" title="View gesture guide"><i data-i="Hand"></i>Hand gestures<i data-i="CircleHelp"></i></button>
-        <button id="gestures" role="switch" aria-label="Hand gestures" aria-checked="true"></button>
-      </div>
     </section>
     <section id="costumes" class="panel party" hidden>
       <h2>Costumes</h2>
@@ -194,16 +190,9 @@
       <h2>How to use JollyCam</h2>
       <ol>
         <li><strong>Start your camera.</strong> Allow camera access in your browser. The microphone stays off unless you select a mic option and start recording video.</li>
-        <li><strong>Pick a look.</strong> Choose Characters or Masks, then tap a face or use gestures. Press 1–6 for a filter in the highlighted group and 0 to clear it.</li>
+        <li><strong>Pick a look.</strong> Choose Characters or Masks, then tap a face. Press 1–6 for a filter in the highlighted group and 0 to clear it.</li>
         <li><strong>Save or share.</strong> Choose backgrounds, snow and motion in Video. Open Effects for faces, costumes and recording voices. Photo and Record save to your device. Use in calls connects JollyCam to your video app through OBS or a local virtual camera.</li>
       </ol>
-      <button id="open-guide" class="primary">Gesture guide<i data-i="ArrowRight"></i></button>
-    </section>
-    <section id="gesture-help" hidden>
-      <h2>Hand gestures</h2>
-      <p>Hold a sign beside your face for about half a second. Lower your hand, then repeat the same sign to clear its filter.</p>
-      <div id="signs"></div>
-      <p>Switch on Hand gestures under Face filters to use these shortcuts.</p>
     </section>
     <section id="preferences" hidden>
       <h2>Camera settings</h2>

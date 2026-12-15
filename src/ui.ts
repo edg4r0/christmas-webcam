@@ -1,4 +1,4 @@
-import { createIcons, createElement, Video, VideoOff, Volume2, VolumeX, CircleHelp, Settings, Snowflake, Camera, FlipHorizontal, MonitorUp, Maximize, Minimize, RotateCcw, Sparkles, Hand, Image, Ban, Upload, LockKeyhole, ArrowRight, X, ExternalLink, PartyPopper, Download } from 'lucide'
+import { createIcons, createElement, Video, VideoOff, Volume2, VolumeX, CircleHelp, Settings, Snowflake, Camera, FlipHorizontal, MonitorUp, Maximize, Minimize, RotateCcw, Sparkles, Image, Ban, Upload, LockKeyhole, X, ExternalLink, PartyPopper, Download } from 'lucide'
 
 export const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 export const button = (id: string) => byId<HTMLButtonElement>(id)
@@ -21,7 +21,7 @@ function lights() {
 }
 
 export function setup() {
-  createIcons({ nameAttr: 'data-i', icons: { Video, VideoOff, VolumeX, CircleHelp, Settings, Snowflake, Camera, FlipHorizontal, MonitorUp, Maximize, RotateCcw, Sparkles, Hand, Image, Ban, Upload, LockKeyhole, ArrowRight, X, ExternalLink, PartyPopper, Download } })
+  createIcons({ nameAttr: 'data-i', icons: { Video, VideoOff, VolumeX, CircleHelp, Settings, Snowflake, Camera, FlipHorizontal, MonitorUp, Maximize, RotateCcw, Sparkles, Image, Ban, Upload, LockKeyhole, X, ExternalLink, PartyPopper, Download } })
   lights()
 }
 

@@ -1,4 +1,1 @@
-Gesture illustrations from Twemoji v14.0.2 by Twitter and contributors
-https://github.com/twitter/twemoji/tree/v14.0.2
-CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
-Hand icons are reproduced as supplied. The ten backgrounds, four jackets and eighteen mask portraits are AI-generated original illustrations.
+JollyCam uses AI-generated backgrounds, costume artwork, scene props and portrait masks. Some portraits were adapted from supplied references.

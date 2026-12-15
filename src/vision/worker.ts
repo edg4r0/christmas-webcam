@@ -1,7 +1,6 @@
 import { Players } from './players'
-import { PoseLandmarker, FaceLandmarker, FilesetResolver, HandLandmarker, ImageSegmenter } from '@mediapipe/tasks-vision'
-import { classify, GestureHold, type Point } from './gestures'
-import type { Expression, Face, Tracking, VisionRequest } from './index'
+import { PoseLandmarker, FaceLandmarker, FilesetResolver, ImageSegmenter } from '@mediapipe/tasks-vision'
+import type { Point, Expression, Face, Tracking, VisionRequest } from './index'
 
 // Keep this isolated worker's model/WASM requests local, including when a
 // library attempts to send analytics. The page's fetch is unaffected.
@@ -18,9 +17,7 @@ let requested=false
 let lastPose=-Infinity
 let shoulders:Tracking['shoulders']=[]
 let faceModel: FaceLandmarker
-let handModel: HandLandmarker
 let personModel: ImageSegmenter
-const hold = new GestureHold()
 
 async function start(base: string) {
   const files = await FilesetResolver.forVisionTasks(base + 'wasm', true)
@@ -35,9 +32,6 @@ async function start(base: string) {
     ...options('pose_landmarker_lite.task'),numPoses:3,
   })
   faceModel = await FaceLandmarker.createFromOptions(wasm('face'), { ...options('face_landmarker.task'), numFaces: 3, outputFaceBlendshapes: true })
-  handModel = await HandLandmarker.createFromOptions(wasm('hands'), {
-    ...options('hand_landmarker.task'), numHands: 2,
-  })
   personModel = await ImageSegmenter.createFromOptions(wasm('person'), {
     ...options('selfie_segmenter_landscape.tflite'), outputConfidenceMasks: true,
   })
@@ -96,13 +90,6 @@ function detectFaces(frame:ImageBitmap,now:number){
   }),now)
 }
 
-function detectGesture(frame: ImageBitmap, hands:Point[][]) {
-  for (const hand of hands) {
-    const gesture = classify(hand.map(({ x, y }) => ({ x: x * frame.width, y: y * frame.height })))
-    if (gesture) return gesture
-  }
-  return null
-}
 
 function segmentPerson(frame: ImageBitmap, now: number) {
   const result = personModel.segmentForVideo(frame, now)
@@ -128,7 +115,7 @@ self.onmessage = async ({ data }: MessageEvent<VisionRequest>) => {
       postMessage('ready')
       return
     }
-    const { frame, now, gestures, segment } = data
+    const { frame, now, segment } = data
     if(data.costumes && !requested){
       requested=true
       void loadPose().then(model=>{pose=model}).catch(()=>console.warn('Using face-based coat fit'))
@@ -147,10 +134,7 @@ self.onmessage = async ({ data }: MessageEvent<VisionRequest>) => {
           })
       }catch{shoulders=[]}
     }
-    if (!gestures) hold.reset()
-    const hands=gestures?handModel.detectForVideo(frame,now).landmarks:[]
     const tracking: Tracking = {
-      ...hold.update(gestures ? detectGesture(frame, hands) : null, now),
       shoulders,
       players: detectFaces(frame, now),
       mask: segment ? segmentPerson(frame, now) : null,

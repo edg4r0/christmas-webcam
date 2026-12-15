@@ -32,7 +32,7 @@ function previewState() {
   recording.available(live&&!previewOnly)
 }
 
-let live = false, starting = false, tracking = false, gestures = true
+let live = false, starting = false, tracking = false
 let stream: MediaStream | null = null
 let session = 0
 let cameraId = ''
@@ -61,10 +61,7 @@ function track(result: Tracking) {
     ready = true
     previewState()
   }
-  const hint = gestures && !dialog.open
-    ? filters.handleGesture(result.gesture, result.trigger, result.progress)
-    : ''
-  progress(hint || (studio.filter && !result.players.length ? 'Move your face into view' : ''))
+  progress((studio.filter && !result.players.length ? 'Move your face into view' : ''))
 }
 
 function trackingError(message: string) {
@@ -76,7 +73,7 @@ function trackingError(message: string) {
   progress(studio.segment ? 'Private camera preview' : '')
   byId('reason').textContent = message + (studio.segment
     ? ' Your room is visible only in this preview. Choose camera only to include it in photos and calls.'
-    : ' Camera only is active. Face and hand effects are off.')
+    : ' Camera only is active. Face effects are off.')
   previewState()
 }
 
@@ -84,7 +81,7 @@ async function startTracking() {
   const current = session
   failed = ready = tracking = false
   previewState()
-  progress('Loading face and hand tracking…')
+  progress('Loading face tracking…')
   waiting = window.setTimeout(() => trackingError('Tracking took too long to load.'), 25000)
   try {
     await vision.start()
@@ -109,7 +106,7 @@ function render(ms: number) {
   if (live && video.readyState >= 2 && video.currentTime !== lastFrame) {
     lastFrame = video.currentTime
     studio.capture(video)
-    if (tracking) void vision.update(studio.source.canvas, { costumes: studio.party.coats, gestures, segment: studio.segment })
+    if (tracking) void vision.update(studio.source.canvas, { costumes: studio.party.coats, segment: studio.segment })
   }
   studio.paint(live, ms)
   if (popout?.closed) clean = popout = null
@@ -239,10 +236,6 @@ function snowfall(value:number){
 }
 snow.oninput=()=>snowfall(snow.valueAsNumber)
 snowfall(studio.snow)
-button('gestures').onclick = () => {
-  button('gestures').ariaChecked = String(gestures = !gestures)
-  if (gestures && !live) show('gesture-help')
-}
 
 const scenes = document.querySelectorAll<HTMLButtonElement>('[data-scene]')
 const input = byId<HTMLInputElement>('file')
@@ -343,7 +336,6 @@ function show(id: string) {
 }
 button('close').onclick = () => dialog.close()
 button('help').onclick = () => show('instructions')
-button('guide').onclick = button('open-guide').onclick = () => show('gesture-help')
 button('calls').onclick = () => show('connect')
 const discover=button('discover')
 const help=byId('device-help')

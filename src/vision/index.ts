@@ -1,5 +1,4 @@
-import type { GestureHold, Point } from './gestures'
-export type { Gesture, Point } from './gestures'
+export type Point = { x:number, y:number }
 
 /** Normalized positions on the original frame. Left is the viewer's left. */
 export interface Face {
@@ -27,14 +26,13 @@ export interface Expression {
 }
 export interface Arm { elbow: Point, wrist?: Point }
 export interface Shoulders { left: Point, right: Point, nose: Point, leftArm?: Arm, rightArm?: Arm }
-export type Tracking = ReturnType<GestureHold['update']> & {
-  hands?: Point[][]
+export type Tracking = {
   shoulders: Shoulders[]
   players: import('./players').Player[]
   /** Unmirrored person matte in the alpha channel, scaled to the whole frame. */
   mask: ImageData | null
 }
-type Options = { costumes:boolean, gestures: boolean, segment: boolean }
+type Options = { costumes:boolean, segment: boolean }
 export type VisionRequest = { base: string } | (Options & { frame: ImageBitmap, now: number })
 export type VisionReply = 'ready' | Tracking | { error: string }
 

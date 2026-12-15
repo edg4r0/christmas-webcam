@@ -8,8 +8,6 @@ const files = [
     '59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a'],
   ['face_landmarker/face_landmarker/float16/1/face_landmarker.task',
     '64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff'],
-  ['hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
-    'fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1'],
   ['image_segmenter/selfie_segmenter_landscape/float16/1/selfie_segmenter_landscape.tflite',
     '490e9ea734313e0de10fa0cd9e3c6133e36ea4db2b7a49bde9ef019f72796b8e'],
 ]

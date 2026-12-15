@@ -3,7 +3,6 @@ import { isMask, sheet } from './effects/masks'
 import { button, byId, chime } from './ui'
 import { drawIcon, type CostumeId } from './effects'
 import type { Studio } from './studio'
-import type { Gesture } from './vision'
 
 export const sets = {
   cinema:[
@@ -48,11 +47,6 @@ export const sets = {
   ],
 } as const satisfies Record<string, readonly (readonly [CostumeId,string,string])[]>
 
-const gestures = [
-  ['palm','Spread palm'], ['peace','Peace sign'], ['thumb','Thumbs up'],
-  ['fist','Closed fist'], ['point','Index up'], ['rock','Index + pinky'],
-] as const
-
 type Pack = keyof typeof sets
 
 function icon(look: CostumeId) {
@@ -91,6 +85,7 @@ export function setupFilters(studio: Studio) {
     byId('filters').querySelectorAll<HTMLButtonElement>('.filter').forEach((tile) => {
       const active=tile.dataset.pack===pack
       tile.classList.toggle('active-set',active)
+      tile.title=tile.ariaLabel+(active?' · '+(Number(tile.dataset.slot)+1):'')
       tile.ariaPressed=String(active&&Number(tile.dataset.slot)===selected)
     })
     if (i !== null) {
@@ -104,25 +99,10 @@ export function setupFilters(studio: Studio) {
     select(i === selected ? null : i)
   }
 
-  function guide(){
-    const signs=byId('signs')
-    signs.replaceChildren()
-    gestures.forEach(([,gesture],i)=>{
-      if(!sets[pack][i])return
-      const {look,label}=slot(i)
-      const row=document.createElement('div')
-      const hint=document.createElement('span')
-      hint.textContent=gesture
-      row.append(icon(look),label,hint)
-      signs.append(row)
-    })
-  }
   function render(group:Pack[]) {
     const tiles = byId('filters')
     tiles.replaceChildren()
-    for(const keyPack of group)for (const [i, [, gesture]] of gestures.entries()) {
-      if(!sets[keyPack][i])continue
-      const [look,label,color]=sets[keyPack][i]
+    for(const keyPack of group)for(const [i,[look,label,color]] of sets[keyPack].entries()){
       const cell = document.createElement('div')
       cell.className = 'filter-slot'
       const tile = document.createElement('button')
@@ -130,24 +110,16 @@ export function setupFilters(studio: Studio) {
       tile.dataset.id = look
       tile.dataset.pack=keyPack
       tile.dataset.slot=String(i)
-      tile.title = label + ' • ' + gesture + ' or ' + (i + 1)
       tile.ariaLabel = label
       tile.style.setProperty('--tint', color)
       const key = document.createElement('kbd')
       key.textContent = String(i+1)
       const caption = document.createElement('span')
       caption.textContent = label
-      const sign = document.createElement('small')
-      const hand = new Image()
-      hand.src = './hands/' + ['1f590','270c','1f44d','270a','261d','1f918'][i] + '.svg'
-      hand.alt = ''
-      sign.append(hand, gesture)
-      tile.ariaDescription = gesture + ', shortcut ' + (i+1)
-      tile.append(key, icon(look), caption, sign)
+      tile.append(key,icon(look),caption)
       tile.onclick=()=>{
         if(pack===keyPack)return toggle(i)
         pack=keyPack
-        guide()
         select(i)
       }
       cell.append(tile)
@@ -166,7 +138,6 @@ export function setupFilters(studio: Studio) {
       button(id).ariaPressed=String(active)
       if(active)render(group)
     }
-    guide()
     select(selected!==null&&!sets[pack][selected]?0:selected)
     const grid=byId('filters')
     const first=grid.querySelector<HTMLElement>('.active-set')!
@@ -186,13 +157,5 @@ export function setupFilters(studio: Studio) {
   button('reset').onclick = () => {studio.party.reset();select(null)}
   const requested=new URLSearchParams(location.search).get('pack')
   changePack(Object.values(groups).flat().find(key=>key===requested)??'classics')
-  return {
-    toggle,
-    handleGesture(sign: Gesture | null, trigger: Gesture | null, progress: number) {
-      const i = gestures.findIndex(([type]) => type === sign)
-      if (i < 0 || !sets[pack][i]) return ''
-      if (trigger) toggle(i)
-      return progress < 1 ? slot(i).label + ' · ' + Math.floor(progress * 100) + '%' : ''
-    },
-  }
+  return {toggle}
 }
