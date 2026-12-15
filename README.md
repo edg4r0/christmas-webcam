@@ -2,7 +2,7 @@
 
 Turn your webcam into a Christmas photo booth. Try 42 gesture-controlled looks, loop a video behind you or wear a tracked costume in a video call.
 
-![JollyCam showing Home for Christmas and the new Characters page](docs/jollycam.png)
+![JollyCam showing the scrollable Characters gallery](docs/jollycam.png)
 
 ## Run from source
 
@@ -23,7 +23,7 @@ If you have a prebuilt download containing `dist/`, you can skip npm and run `py
 
 ## Choose a filter
 
-Pick **Characters** or **Masks** and choose a numbered range. Each page maps to the same six shortcuts. Each tile shows the matching hand sign. Click a tile, press a number, or hold a sign beside your face for about 0.4 seconds. Lower your hand, then repeat the sign to remove the filter. Use **Reset** or **0** to clear it immediately. Turn off **Hand gestures** for manual control.
+Scroll through **Characters** or **Masks**. Selecting a tile activates the six shortcuts for its group. The active tiles show their numbers and matching hand signs. Click a tile, press a number, or hold a sign beside your face for about 0.4 seconds. Lower your hand, then repeat the sign to remove the filter. Use **Reset** or **0** to clear it immediately. Turn off **Hand gestures** for manual control.
 
 | Key | Gesture | Characters 1–6 | Characters 13–18 | Masks 1–6 | Masks 7–12 | Masks 13–18 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -95,11 +95,21 @@ Tracking uses Google’s [MediaPipe Tasks](https://ai.google.dev/edge/mediapipe/
 
 Turn on **Split cast** to give up to three people different looks. The selectors follow the preview from left to right. Choosing **Shared filter** connects that player to the tiles and gesture controls. When someone leaves the frame or crosses another face, tracking can lose their assignment.
 
-In **Effects → Costumes**, select Santa velvet, Workshop elf, Winter fur, Toy soldier, Ice palace, Gingerbread, Victorian caroler, Candy cane or Ugly sweater. Select the same tile again to take it off. **Match face** chooses a jacket automatically. Enabling a costume loads the [MediaPipe pose model](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) on demand. Show your shoulders for the best fit. The outfits follow the shoulders and fall back to face size if tracking is uncertain. Each sleeve follows the shoulder, elbow and wrist independently. Step back so all six joints are visible. A hidden wrist uses an estimated position. A hidden elbow leaves that sleeve in its resting pose. **Scene motion** controls the twelve built-in scenes and the selected overlay. It starts off when the device requests reduced motion.
+In **Effects → Costumes**, select Santa velvet, Workshop elf, Winter fur, Toy soldier, Ice palace, Gingerbread, Victorian caroler, Candy cane or Ugly sweater. Select the same tile again to take it off. **Match face** chooses a jacket automatically. Enabling a costume loads the [MediaPipe pose model](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) on demand. Show your shoulders for the best fit. The outfits follow the shoulders and fall back to face size if tracking is uncertain. Each sleeve follows the shoulder, elbow and wrist independently. Step back so all six joints are visible. A hidden wrist uses an estimated position. A hidden elbow leaves that sleeve in its resting pose. **Scene motion** controls all sixteen built-in scenes and the selected overlay. It starts off when the device requests reduced motion.
 
-### Background effects
+### Scenes and background effects
 
-In **Video**, try Home for Christmas for a decorated brick mansion or Christmas Eve Rooftop for a downtown skyline. The scenes are original interpretations inspired by Home Alone and Die Hard. Choose Golden sparkles, Holiday confetti, Floating embers or Fairy lights to animate the background behind you. Turn off **Scene motion** to pause these effects. Snowfall and Snow globe have separate controls.
+The scrollable **Video** gallery includes sixteen scenes. Scene motion starts on unless the device requests reduced motion. Extra particle effects are optional.
+
+| Scene | Action |
+| --- | --- |
+| Santa’s Toy Floor | A toy train rolls past the department store throne. |
+| Midnight High-Rise | A helicopter sweeps its light across the skyline beside a burning tower. |
+| Curlicue Village | A gift sled races down a twisting street. |
+| Felt North Pole | A herd bounds past a miniature workshop in stop motion. |
+| Puppet Carol | Two carolers sing from their songbooks. |
+
+Choose Golden sparkles, Holiday confetti, Floating embers or Fairy lights to animate the background behind you. Turn off **Scene motion** to pause these effects. Snowfall and Snow globe have separate controls.
 
 ### Generate a background
 

@@ -65,7 +65,7 @@
         <button id="characters" aria-pressed="false">Characters</button>
         <button id="masks" aria-pressed="false">Masks</button>
       </div>
-      <div id="pages" aria-label="More looks"></div>
+      <small class="scroll-hint">Scroll for more. Pick a look to activate its six hand shortcuts.</small>
       <div id="filters"></div>
       <div id="judgement" hidden>
         <strong>Impish or Admirable?</strong>
@@ -133,33 +133,16 @@
     </div>
     <section class="panel backgrounds" id="video-panel" hidden aria-labelledby="bg-title">
       <button id="video-camera">Choose camera</button>
-      <h2 id="bg-title"><i data-i="Image"></i>Video backgrounds</h2>
-      <p class="note">Choose a scene or loop a video from your device. Videos play muted.</p>
+      <h2 id="bg-title">Scenes</h2>
       <div class="video-tools">        <button id="mirror" aria-pressed="true" title="Mirror camera (M)"><i data-i="FlipHorizontal"></i>Mirror</button>                  <button id="cinema" aria-pressed="true">Scene motion</button></div>
-    <section id="snowfall" class="party">
-      <h2><i data-i="Snowflake"></i>Background effects</h2>
-      <select id="atmosphere" aria-label="Background animation">
-        <option value="">No extra effects</option><option value="gold">Golden sparkles</option>
-        <option value="ribbon">Holiday confetti</option><option value="embers">Floating embers</option>
-        <option value="bokeh">Fairy lights</option>
-      </select>
-      <label for="snow">Snowfall <output id="amount" for="snow"></output></label>
-      <input type="range" id="snow" min="0" max="100" value="35">
-      <small>Scene motion animates the scenery and extra effects. Snowfall is independent.</small>
-      <button id="globe" aria-pressed="false">Snow globe</button>
-    </section>
-      <form id="ai">
-        <label for="idea">Create a background with AI</label>
-        <input id="idea" maxlength="350" required placeholder="A gingerbread ski lodge at dusk">
-        <button>Generate in ChatGPT ↗</button>
-        <small>Send the prompt in ChatGPT, copy the resulting image, then paste here with Ctrl/⌘ + V. Only your prompt goes to ChatGPT.</small>
-      </form>
-      <button id="choose-video"><i data-i="Upload"></i>Add video</button>
-      <button id="pause-video" hidden>Pause background</button>
       <div id="scenes">
         <button data-scene="none" aria-pressed="false"><i data-i="Ban"></i>None</button>
+        <button data-scene="mall" aria-pressed="false"><img src="./mall.png" alt=""><span>Santa’s Toy Floor</span></button>
+        <button data-scene="curl" aria-pressed="false"><img src="./curl.png" alt=""><span>Curlicue Village</span></button>
+        <button data-scene="felt" aria-pressed="false"><img src="./felt.png" alt=""><span>Felt North Pole</span></button>
+        <button data-scene="carol" aria-pressed="false"><img src="./carol.png" alt=""><span>Puppet Carol</span></button>
         <button data-scene="mansion" aria-pressed="false"><img src="./mansion.png" alt=""><span>Home for Christmas</span></button>
-        <button data-scene="tower" aria-pressed="false"><img src="./tower.png" alt=""><span>Christmas Eve Rooftop</span></button>
+        <button data-scene="tower" aria-pressed="false"><img src="./highrise.png" alt=""><span>Midnight High-Rise</span></button>
         <button data-scene="village" aria-pressed="true"><img src="./village.png" alt=""><span>Snowy Village</span></button>
         <button data-scene="cabin" aria-pressed="false"><img src="./cabin.png" alt=""><span>Cozy Cabin</span></button>
         <button data-scene="lights" aria-pressed="false"><img src="./lights.png" alt=""><span>Northern Lights</span></button>
@@ -172,6 +155,28 @@
         <button data-scene="office" aria-pressed="false"><img src="./office.webp" alt=""><span>Office Party</span></button>
         <button data-scene="upload" aria-pressed="false" hidden><i data-i="Upload"></i><span>Upload</span></button>
       </div>
+    <section id="snowfall" class="party">
+      <h2><i data-i="Snowflake"></i>Background effects</h2>
+      <select id="atmosphere" aria-label="Background animation">
+        <option value="">No extra effects</option><option value="gold">Golden sparkles</option>
+        <option value="ribbon">Holiday confetti</option><option value="embers">Floating embers</option>
+        <option value="bokeh">Fairy lights</option>
+      </select>
+      <label for="snow">Snowfall <output id="amount" for="snow"></output></label>
+      <input type="range" id="snow" min="0" max="100" value="35">
+      <small>Scene motion animates the scenery and extra effects. Snowfall is independent.</small>
+      <button id="globe" aria-pressed="false">Snow globe</button>
+    </section>
+      <h2>Custom background</h2>
+      <small class="scroll-hint">Your video loops silently on this device.</small>
+      <button id="choose-video"><i data-i="Upload"></i>Add video</button>
+      <button id="pause-video" hidden>Pause background</button>
+      <form id="ai">
+        <label for="idea">Create a background with AI</label>
+        <input id="idea" maxlength="350" required placeholder="A gingerbread ski lodge at dusk">
+        <button>Generate in ChatGPT ↗</button>
+        <small>Send the prompt in ChatGPT, copy the resulting image, then paste here with Ctrl/⌘ + V. Only your prompt goes to ChatGPT.</small>
+      </form>
       <input id="file" type="file" accept="video/mp4,video/webm,video/quicktime" hidden>
     </section>
       </aside>
@@ -184,7 +189,7 @@
       <h2>How to use JollyCam</h2>
       <ol>
         <li><strong>Start your camera.</strong> Allow camera access in your browser. The microphone stays off unless you select a mic option and start recording video.</li>
-        <li><strong>Pick a look.</strong> Choose Characters or Masks, then tap a face or use gestures. Press 1–6 for a filter in the active set and 0 to clear it.</li>
+        <li><strong>Pick a look.</strong> Choose Characters or Masks, then tap a face or use gestures. Press 1–6 for a filter in the highlighted group and 0 to clear it.</li>
         <li><strong>Save or share.</strong> Choose backgrounds, snow and motion in Video. Open Effects for faces, costumes and recording voices. Photo and Record save to your device. Use in calls connects JollyCam to your video app through OBS or a local virtual camera.</li>
       </ol>
       <button id="open-guide" class="primary">Gesture guide<i data-i="ArrowRight"></i></button>

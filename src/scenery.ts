@@ -1,3 +1,4 @@
+import { action } from './action'
 type C=CanvasRenderingContext2D
 const fir=new Path2D('M0 0L-13 36L-7 34L-24 63L-12 60L-33 91L-20 87L-42 122H42L20 87L33 91L12 60L24 63L7 34L13 36Z')
 const star=new Path2D('M0 -9Q1 -1 7 0Q1 1 0 9Q-1 1 -7 0Q-1 -1 0 -9')
@@ -53,7 +54,8 @@ export function scenery(c:C,scene:string|undefined,t:number){
   if(!scene||scene==='upload')return
   details(c,scene,t)
   c.save()
-  if(scene==='workshop')toyTrain(c,t)
+  if(['workshop','mall','cabin','morning'].includes(scene))toyTrain(c,t)
+  action(c,scene,t)
   if(scene==='sleigh'||scene==='airport'){
     c.save()
     if(scene==='airport'){c.beginPath();c.rect(230,0,790,410);c.clip()}
@@ -142,13 +144,12 @@ function details(c:C,scene:string,t:number){
       glow(c,x+36*Math.sin(i*19),65+i*7,13,.85*Math.max(0,Math.sin(i*7+t*3))**4)
     }
   }else if(scene==='tower'){
-    glow(c,1000,21,34,.95*Math.max(0,Math.cos(t*3))**8)
+    glow(c,922,11,34,.95*Math.max(0,Math.cos(t*3))**8)
     for(let i=0;i<12;i++){
       const f=(t*.12+i*.0833)%1
       glow(c,155-46*Math.sin(f*3.6),469+53*f,6,.95)
     }
-    const x=(t*38)%1050-130
-    if(x<790)glow(c,x,210-x*.14,8,.5+.48*Math.cos(t*5))
+    glow(c,972,285,145,.44+.12*Math.sin(t*13)+.09*Math.cos(t*21))
   }else if(['village','lights','sleigh','airport'].includes(scene)){
     const f=(t/11)%1
     if(f<.25){

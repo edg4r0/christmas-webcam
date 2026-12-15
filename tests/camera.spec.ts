@@ -132,12 +132,12 @@ test('worker failure shows local preview, camera-only option and retry', async (
 test('mask shortcuts, gesture hints, hat adjustment and scene exports', async ({ page }) => {
   await page.goto('/?pack=masks')
   await expect(page.locator('#masks')).toHaveAttribute('aria-pressed','true')
-  await expect(page.locator('.filter span')).toHaveText(['Santa Claus','Mrs. Claus','E. Scrooge','Nutcracker','Jacob Marley','Yule Spirit'])
-  await expect(page.locator('.filter small img')).toHaveCount(6)
+  await expect(page.locator('.active-set span')).toHaveText(['Santa Claus','Mrs. Claus','E. Scrooge','Nutcracker','Jacob Marley','Yule Spirit'])
+  await expect(page.locator('.active-set small img')).toHaveCount(6)
   await expect(page.locator('#fit-label')).toHaveText('Mask size')
   await page.locator('#height').fill('15')
   await page.click('#reset')
-  for (const tile of await page.locator('.filter').all()) {
+  for (const tile of await page.locator('.active-set').all()) {
     await tile.click()
     await expect(tile).toHaveAttribute('aria-pressed','true')
     await expect(tile.locator('small')).toBeVisible()
@@ -155,7 +155,7 @@ test('mask shortcuts, gesture hints, hat adjustment and scene exports', async ({
   }
   await page.click('#effects-tab')
   await page.click('#characters')
-  await page.locator('#pages button').nth(2).click()
+  await page.click('[data-id=fairy]')
   await expect(page.locator('#fit-label')).toHaveText('Hat height')
   await expect(page.locator('#height')).toHaveValue('0')
   await page.locator('#height').fill('10')
@@ -177,7 +177,7 @@ test('mask sizing keeps a separate setting from hats', async ({ page }) => {
 
 test('Legends has six loaded portrait tiles with matching shortcuts', async ({page})=>{
   await page.goto('/?pack=legends')
-  await expect(page.locator('.filter span')).toHaveText(['Belsnickel','Snow Queen','Toymaker Elf','St. Nicholas','Sugar Plum','Old Man Winter'])
+  await expect(page.locator('.active-set span')).toHaveText(['Belsnickel','Snow Queen','Toymaker Elf','St. Nicholas','Sugar Plum','Old Man Winter'])
   await expect.poll(()=>page.locator('.filter canvas').evaluateAll(tiles=>tiles.every(tile=>
     (tile as HTMLCanvasElement).getContext('2d')!.getImageData(100,100,1,1).data[3]>0
   ))).toBe(true)
@@ -263,7 +263,7 @@ test('sleeves follow each wrist independently and exports work locally',async({p
     }
   `}))
   await page.goto('/?pack=tales')
-  await expect(page.locator('.filter span')).toHaveText(['Krampus','Father Christmas','Christmas Past','Caroler','Haunted Toy','Mall Santa'])
+  await expect(page.locator('.active-set span')).toHaveText(['Krampus','Father Christmas','Christmas Past','Caroler','Haunted Toy','Mall Santa'])
   for(const name of ['sleigh','airport','office','morning']){
     const image=page.locator('[data-scene='+name+'] img')
     await image.evaluate((i:HTMLImageElement)=>i.decode())
@@ -394,14 +394,15 @@ test('browse 42 looks and switch outfits independently',async({page})=>{
   const looks=new Set<string>()
   for(const name of ['characters','masks']){
     await page.click('#'+name)
-    const pages=page.locator('#pages button')
-    for(let i=0;i<await pages.count();i++){
-      await pages.nth(i).click()
-      for(const value of await page.locator('.filter').evaluateAll(items=>items.map(el=>el.getAttribute('data-id')!)))looks.add(value)
+    const tiles=page.locator('.filter')
+    for(const value of await tiles.evaluateAll(items=>items.map(el=>el.getAttribute('data-id')!)))looks.add(value)
+    for(let i=0;i<await tiles.count();i+=6){
+      await tiles.nth(i).click()
       await page.keyboard.press('3')
-      await expect(page.locator('.filter').nth(2)).toHaveAttribute('aria-pressed','true')
+      await expect(tiles.nth(i+2)).toHaveAttribute('aria-pressed','true')
       await page.keyboard.press('1')
     }
+    expect(await page.locator('#filters').evaluate(el=>el.scrollTop)).toBeGreaterThan(0)
   }
   expect(looks.size).toBe(42)
   await page.click('[data-fx=costumes]')
@@ -423,7 +424,7 @@ test('Video contains the snow controls, scene motion and four overlays',async({p
   await page.click('#video-tab')
   await expect(page.locator('#snow')).toBeVisible()
   await page.fill('#snow','0')
-  for(const scene of ['mansion','tower']){
+  for(const scene of ['mansion','tower','curl','felt','mall','carol']){
     const tile=page.locator('[data-scene='+scene+']')
     await tile.locator('img').evaluate((img:HTMLImageElement)=>img.decode())
     await tile.click()

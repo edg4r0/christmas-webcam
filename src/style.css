@@ -529,3 +529,20 @@ dialog {color:#173730}
 #snowfall {background:#eff4fa;border-radius:14px;margin:12px 0;padding:12px;grid-template-columns:minmax(0,1fr)}
 #snowfall select {width:100%;background:white}
 #pages button {padding:6px 2px}
+.scroll-hint {display:block;color:#50637a;font-size:12px;line-height:1.4;margin:9px 0}
+#filters,#wardrobe,#scenes {overflow-y:auto;scrollbar-width:thin;scrollbar-color:#97acca #e9eff5;padding:6px;align-content:start;grid-auto-rows:max-content;flex:none;scroll-padding:6px}
+#filters {max-height:clamp(220px,42dvh,530px);margin:6px -5px 10px}
+#wardrobe {max-height:clamp(240px,47dvh,520px)}
+#scenes {max-height:clamp(220px,38dvh,450px);margin:10px -5px}
+#scenes span {padding:0 5px;text-align:center}
+#scenes button {min-width:0}
+#filters .filter:not(.active-set) kbd,#filters .filter:not(.active-set) small {visibility:hidden}
+#filters .filter:not(.active-set) {position:relative}
+#filters .filter:not(.active-set)::after {content:"Select look";position:absolute;bottom:6px;font-size:11px;color:#586478}
+#filters .filter {width:100%}
+#video-panel .video-tools {margin-top:8px}
+#video-panel #ai {margin-top:12px}
+#video-panel #cinema[aria-pressed=true]::before {content:"✓"}
+@media(max-width:700px){
+ #filters,#wardrobe,#scenes {max-height:clamp(205px,33dvh,350px)}
+}

@@ -82,7 +82,9 @@ export function setupFilters(studio: Studio) {
     height.value = String(Math.round(100*(mask ? studio.maskFit : studio.hatHeight)))
     button('center-hat').title = mask ? 'Reset mask size' : 'Reset hat height'
     byId('filters').querySelectorAll<HTMLButtonElement>('.filter').forEach((tile, n) => {
-      tile.ariaPressed = String(n === selected)
+      const active=tile.dataset.pack===pack
+      tile.classList.toggle('active-set',active)
+      tile.ariaPressed=String(active&&n%6===selected)
     })
     if (i !== null) {
       studio.sparkle()
@@ -94,17 +96,29 @@ export function setupFilters(studio: Studio) {
     select(i === selected ? null : i)
   }
 
-  function render() {
-    const tiles = byId('filters'), signs = byId('signs')
-    tiles.replaceChildren()
+  function guide(){
+    const signs=byId('signs')
     signs.replaceChildren()
-    for (const [i, [, gesture]] of gestures.entries()) {
-      const { look, label, color } = slot(i)
+    gestures.forEach(([,gesture],i)=>{
+      const {look,label}=slot(i)
+      const row=document.createElement('div')
+      const hint=document.createElement('span')
+      hint.textContent=gesture
+      row.append(icon(look),label,hint)
+      signs.append(row)
+    })
+  }
+  function render(group:Pack[]) {
+    const tiles = byId('filters')
+    tiles.replaceChildren()
+    for(const keyPack of group)for (const [i, [, gesture]] of gestures.entries()) {
+      const [look,label,color]=sets[keyPack][i]
       const cell = document.createElement('div')
       cell.className = 'filter-slot'
       const tile = document.createElement('button')
       tile.className = 'filter'
       tile.dataset.id = look
+      tile.dataset.pack=keyPack
       tile.title = label + ' • ' + gesture + ' or ' + (i + 1)
       tile.ariaLabel = label
       tile.style.setProperty('--tint', color)
@@ -119,14 +133,14 @@ export function setupFilters(studio: Studio) {
       sign.append(hand, gesture)
       tile.ariaDescription = gesture + ', shortcut ' + (i+1)
       tile.append(key, icon(look), caption, sign)
-      tile.onclick = () => toggle(i)
+      tile.onclick=()=>{
+        if(pack===keyPack)return toggle(i)
+        pack=keyPack
+        guide()
+        select(i)
+      }
       cell.append(tile)
       tiles.append(cell)
-      const row = document.createElement('div')
-      const hint = document.createElement('span')
-      hint.textContent = gesture
-      row.append(icon(look), label, hint)
-      signs.append(row)
     }
   }
 
@@ -136,23 +150,16 @@ export function setupFilters(studio: Studio) {
   }
   function changePack(next:Pack){
     pack=next
-    const pages=byId('pages')
-    pages.replaceChildren()
     for(const [id,group] of Object.entries(groups)){
       const active=group.includes(pack)
       button(id).ariaPressed=String(active)
-      if(!active||group.length===1)continue
-      group.forEach((key,i)=>{
-        const page=document.createElement('button')
-        page.textContent=(i*6+1)+'–'+(i+1)*6
-        page.ariaLabel='Looks '+page.textContent
-        page.ariaPressed=String(key===pack)
-        page.onclick=()=>changePack(key)
-        pages.append(page)
-      })
+      if(active)render(group)
     }
-    render()
-    select(selected!==null&&slot(selected).look?selected:null)
+    guide()
+    select(selected)
+    const grid=byId('filters')
+    const first=grid.querySelector<HTMLElement>('.active-set')!
+    grid.scrollTop=first.getBoundingClientRect().top-grid.getBoundingClientRect().top-5
   }
   for(const [id,group] of Object.entries(groups))button(id).onclick=()=>changePack(group[0])
   const height = byId<HTMLInputElement>('height')
