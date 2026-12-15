@@ -1,9 +1,11 @@
-import type { Face, Point } from '../vision'
+import { maskIcons, drawMask, isMask } from './masks'
+import type { Face, Point, Expression } from '../vision'
 import { drawFable, scrooge, nutcracker, frost } from './fables'
 import { drawMagic, yeti, tinker, fairy } from './magic'
 import * as art from './art'
 
 const icons = {
+  ...maskIcons,
   santa: art.santa,
   reindeer: art.reindeer,
   elf: art.elf,
@@ -28,7 +30,9 @@ export function drawIcon(c: CanvasRenderingContext2D, id: CostumeId, size: numbe
 }
 
 /** Face points are in canvas pixels, prior to mirroring. */
-export function drawCostume(c: CanvasRenderingContext2D, id: CostumeId, face: Face, timeSeconds: number) {
+export function drawCostume(c: CanvasRenderingContext2D, id: CostumeId, face: Face, timeSeconds: number, expression: Expression | null = null, lift = 0) {
+  if (isMask(id)) return drawMask(c,id,face,expression)
+
   const { leftEye, rightEye, leftTemple, rightTemple, forehead, chin, nose, mouth } = face
   const angle = Math.atan2(rightEye.y - leftEye.y, rightEye.x - leftEye.x)
   const eyes = midpoint(leftEye, rightEye)
@@ -46,7 +50,12 @@ export function drawCostume(c: CanvasRenderingContext2D, id: CostumeId, face: Fa
     const delta = (temples.x - point.x) * x + (temples.y - point.y) * y
     return { x: point.x + weight * x * delta, y: point.y + weight * y * delta }
   }
-  const crown = centered(midpoint(forehead, eyes))
+  // Landmark 10 estimates the hairline. Follow the forehead-to-chin axis
+  // for pitch and roll rather than shifting features in screen space.
+  const crown = centered({
+    x: forehead.x + (forehead.x-chin.x)*(.045+lift),
+    y: forehead.y + (forehead.y-chin.y)*(.045+lift),
+  })
 
   function anchor(point: Point, draw: () => void) {
     c.save()
@@ -60,16 +69,16 @@ export function drawCostume(c: CanvasRenderingContext2D, id: CostumeId, face: Fa
 
   switch (id) {
     case 'yeti': case 'tinker': case 'fairy':
-      return drawMagic(c, id, face, timeSeconds)
+      return drawMagic(c, id, face, timeSeconds, crown)
     case 'scrooge': case 'nutcracker': case 'frost':
-      return drawFable(c, id, face, timeSeconds)
+      return drawFable(c, id, face, timeSeconds, crown)
     case 'santa':
       anchor(crown, () => art.place(c, 0, 5, 1.09, 1.16, () => art.santaHat(c)))
       anchor(centered(mouth, .5), () => art.place(c, 0, -17, 1, 1.12, () => art.beard(c)))
       anchor(midpoint(nose, mouth), () => art.place(c, 0, -10, .91, .87, () => art.whiskers(c)))
       break
     case 'reindeer':
-      anchor(centered(forehead, .9), () => {
+      anchor(crown, () => {
         for (const side of [-1, 1]) {
           art.place(c, side * 2, 14, side, 1, () => art.antler(c))
           art.place(c, side * 6, 12, side, 1, () => art.deerEar(c))

@@ -361,41 +361,25 @@ dialog select { width: 100%; margin: 8px 0; padding: 12px; border-radius: 12px; 
   #cast-adjust { font-size: 14px }
   .actions { gap: 8px }
 }
-.packs { display:grid;grid-template-columns:1fr 1.24fr 1.11fr 1fr;gap:2px }
-.packs button { padding:8px 0;font-size:13px;white-space:nowrap }
-#c1 { color:#6840cd }
-#c1[aria-pressed=true],.chaos #gestures[aria-checked=true]{background:#6142d6;color:white}
-.chaos { --green:#593bc7; background:linear-gradient(150deg,#eeeafd,#fcf8ef 75%) }
-.chaos h1 { color:#402482 }
-.chaos h1 span { color:#7956f8 }
-.chaos .filter > svg { color:#5638ac;stroke-width:2.5;padding:8px;filter:drop-shadow(0 3px 0 #fff) }
-.chaos .filter[data-id=grant] > svg {color:#088257}
-.chaos .filter[data-id=deny] > svg {color:#c72448}
-.chaos .filter[data-id=admin] > svg {color:#945600;fill:#ffcf45}
-.chaos .filter[data-id=revoke] > svg {color:#b34c20}
-.chaos .filter[data-id=jit] > svg {color:#ce3563}
-#chaos-controls { grid-column:1/-1; padding:18px 23px; background:#251945;color:white;border:none }
-#chaos-controls h2 b { color:#32186d;background:#c6ff85;border-radius:10px;padding:4px 9px }
-#cheer { padding:10px 18px;color:white;background:#cf1b42;border-radius:12px }
-#cheer:hover { background:#ed254e }
-#cheer[aria-pressed=true] { background:#116947 }
-#modes { display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 10px }
-#modes button { flex:1 1 auto;background:#42326d;padding:12px;color:#fff;border-radius:12px }
-#modes button:hover {background:#5e468e}
-#modes [aria-pressed=true],#modes [aria-pressed=true]:hover {background:#c6ff85;color:#251945}
-#chaos-controls p {font-size:14px;font-weight:700;color:#d6c9fa}
-.no-cheer #welcome,.no-cheer header,.no-cheer .filter,.no-cheer .backgrounds {filter:grayscale(1)}
-@media(min-width:961px) and (max-width:1180px){.packs button{font-size:11px}}
-@media(max-width:750px){#chaos-controls {padding:14px}#chaos-controls .row{flex-wrap:wrap;gap:12px}#modes button,#cheer {font-size:13px;padding:10px}.packs button{font-size:12px}}
-.chaos .filter > svg {width:clamp(46px,5vw,66px);height:clamp(46px,5vw,66px);padding:6px}
-.chaos .filter[data-id=grant] > svg {fill:#a8f4ca}
-.chaos .filter[data-id=deny] > svg {fill:#ffb9c7}
-.chaos .filter[data-id=jit] > svg {fill:#ffc4d0}
-.chaos .filter[data-id=revoke] > svg {fill:#ffcf93}
-.chaos .filter[data-id=least] > svg {color:#395edd}
 
 #recovery { display:flex; flex-wrap:wrap; align-items:center; gap:10px; background:#fff0cf; padding:12px; border-radius:14px; font-weight:700 }
 #reason { flex:1 1 100%; font-size:14px }
 #recovery button { padding:8px 12px; background:white; border-radius:10px }
 #retry { color:var(--green) }
 #stage video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none }
+
+.filter small { display:flex; align-items:center; justify-content:center; gap:4px; font:700 12px/1.1 Nunito,sans-serif; color:#366854 }
+.filter small img { width:20px; height:20px }
+.filter { gap:2px; padding:4px 0 }
+.filter canvas { width:54px; height:54px }
+.packs button { font-size:13px; padding:7px 3px }
+#fit:not([hidden]) { display:flex; align-items:center; grid-column:1/-1; gap:8px; font-size:13px; margin:8px 0; font-weight:800 }
+#height { min-width:0; flex:1; accent-color:var(--green) }
+#center-hat { color:var(--green); font-weight:800; padding:4px }
+#scenes { grid-template-columns:repeat(4,minmax(0,1fr)) }
+footer a { color:inherit }
+@media(max-width:750px) {
+  #scenes { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  #scenes [data-scene=none], #scenes [data-scene=upload] { grid-row:3 }
+  .filter small { font-size:11px }
+}

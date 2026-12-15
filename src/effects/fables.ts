@@ -203,16 +203,13 @@ const mid = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
 
 /** Unmirrored landmarks in canvas pixels. */
-export function drawFable(c: Context, id: Fable, face: Face, timeSeconds: number) {
+export function drawFable(c: Context, id: Fable, face: Face, timeSeconds: number, crown: Point) {
   const { leftEye, rightEye, leftTemple, rightTemple, forehead, chin, nose, mouth } = face
   const eyes = mid(leftEye, rightEye)
   const temples = mid(leftTemple, rightTemple)
   const angle = Math.atan2(rightEye.y - leftEye.y, rightEye.x - leftEye.x)
   const scale = Math.max(distance(leftTemple, rightTemple), distance(forehead, chin) * .68) / 64
   if (!scale) return
-  const crown = mid(eyes, forehead)
-  const capOffset = ((temples.x - crown.x) * Math.cos(angle) + (temples.y - crown.y) * Math.sin(angle)) / scale
-
   function anchor(point: Point, draw: () => void) {
     c.save()
     c.lineJoin = c.lineCap = 'round'
@@ -225,16 +222,16 @@ export function drawFable(c: Context, id: Fable, face: Face, timeSeconds: number
 
   if (id === 'scrooge') {
     anchor(temples, () => pair(c, () => place(c, 4, 0, 1, 1, () => whisker(c))))
-    anchor(crown, () => place(c, capOffset, 0, 1.12, 1.1, () => stovepipe(c)))
+    anchor(crown, () => place(c, 0, 0, 1.12, 1.1, () => stovepipe(c)))
     anchor(eyes, () => pair(c, () => brow(c)))
     anchor(rightEye, () => monocle(c, timeSeconds))
     anchor(mouth, () => frown(c))
   } else if (id === 'nutcracker') {
-    anchor(crown, () => place(c, capOffset, -1, 1.2, 1.06, () => shako(c)))
+    anchor(crown, () => place(c, 0, -1, 1.2, 1.06, () => shako(c)))
     anchor(mouth, () => place(c, 0, 3, 1.05, 1.08, () => jaw(c)))
     anchor(mid(nose, mouth), () => handlebar(c))
   } else {
-    anchor(crown, () => place(c, capOffset, -3, 1.14, 1.08, () => icicles(c, timeSeconds)))
+    anchor(crown, () => place(c, 0, -3, 1.14, 1.08, () => icicles(c, timeSeconds)))
     for (const [eye, temple, side] of [[leftEye, leftTemple, -1], [rightEye, rightTemple, 1]] as const) {
       anchor(mid(eye, temple), () => {
         place(c, 0, 12, 1, 1, () => flake(c, .73))

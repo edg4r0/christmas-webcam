@@ -13,8 +13,17 @@ export interface Face {
   rightEye: Point
 }
 
+export interface Expression {
+  blinkL: number
+  blinkR: number
+  gazeX: number
+  gazeY: number
+  jaw: number
+  smile: number
+  brow: number
+}
 export type Tracking = ReturnType<GestureHold['update']> & {
-  hand: Point | null
+  expression: Expression | null
   face: Face | null
   /** Unmirrored person matte in the alpha channel, scaled to the whole frame. */
   mask: ImageData | null

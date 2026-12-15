@@ -1,6 +1,6 @@
 # JollyCam 🎄
 
-Turn your webcam into a Christmas photo booth. Try twelve gesture-controlled looks, make movie-themed Christmas cards or bring your own artwork into a video call.
+Turn your webcam into a Christmas photo booth. Try eighteen gesture-controlled looks, make movie-themed Christmas cards or bring your own artwork into a video call.
 
 ![JollyCam showing the snowy village and the Characters collection](docs/jollycam.png)
 
@@ -23,16 +23,20 @@ If you have a prebuilt download containing `dist/`, you can skip npm and run `py
 
 ## Choose a filter
 
-Pick **Classics** or **Characters**. Click a tile, press a number, or hold a sign beside your face for about 0.4 seconds. Lower your hand, then repeat the sign to remove the filter. Use **Reset** or **0** to clear it immediately. Turn off **Hand gestures** for manual control.
+Pick **Classics**, **Characters** or **Masks**. Each tile shows the matching hand sign. Click a tile, press a number, or hold a sign beside your face for about 0.4 seconds. Lower your hand, then repeat the sign to remove the filter. Use **Reset** or **0** to clear it immediately. Turn off **Hand gestures** for manual control.
 
-| Key | Gesture | Classics | Characters |
-| --- | --- | --- | --- |
-| 1 | Spread palm | Santa | Grumpy Yeti |
-| 2 | Peace sign | Reindeer | Tinker Elf |
-| 3 | Thumbs up | Elf | Scrooge |
-| 4 | Closed fist | Snowman | Nutcracker |
-| 5 | Index finger up | Gingerbread | Jack Frost |
-| 6 | Index and pinky up | Party Specs | Sugar Plum Fairy |
+| Key | Gesture | Classics | Characters | Masks |
+| --- | --- | --- | --- | --- |
+| 1 | Spread palm | Santa | Grumpy Yeti | Cheshire Cat |
+| 2 | Peace sign | Reindeer | Tinker Elf | Dracula |
+| 3 | Thumbs up | Elf | Scrooge | Frankenstein |
+| 4 | Closed fist | Snowman | Nutcracker | Pinocchio |
+| 5 | Index finger up | Gingerbread | Jack Frost | Disco Alien |
+| 6 | Index and pinky up | Party Specs | Sugar Plum Fairy | Big Bad Wolf |
+
+Open [Masks](https://jollycam.edortiz82.chatgpt.site/?pack=masks) and try blinking, glancing sideways, lifting your eyebrows, smiling and opening your mouth. The masks follow your nose and move with your head. Tracking runs on your device. These are visual effects and cannot guarantee anonymity.
+
+Use **Hat height** to adjust headwear. Drag right to raise it or use the adjacent Reset button to restore the default. Try **Cow Patrol**, **Pizza Planet** or **Donut Rodeo** for a new backdrop. See [art credits](public/credits.txt) for Twemoji and NASA imagery.
 
 Switching collections keeps the same numbered selection if that slot has artwork. The gesture guide updates with the collection. Add `?pack=characters` to the app URL to open directly in Characters.
 
@@ -52,25 +56,6 @@ Choose **Movie cards** to freeze the current frame. Choose a Grinch, Buddy the E
 - **M** mirrors the camera, **S** toggles animated snow, **F** toggles full screen and **P** downloads the finished frame as a 1280 × 720 PNG.
 - The speaker button enables short bell sounds on your device. Camera settings let you choose a different webcam.
 - The tracker follows one face and considers up to two hands. Use good lighting, keep fingers in frame, and leave room above your head for hats. Overlapping hands and low contrast can confuse detection or soften the edges of the background mask.
-
-## C1 Chaos
-
-Open **C1 Chaos** under Face filters or add `?pack=c1` to the URL. This is an unofficial ConductorOne holiday parody. Every ticket, decision and score is fictional. The app has no connection to your identity system and never changes access.
-
-| Key | Gesture | Reaction |
-| --- | --- | --- |
-| 1 | Spread palm | Revoke permissions in a puff of smoke |
-| 2 | Peace sign | JIT Santa for 30 seconds |
-| 3 | Thumbs up | Grant access with confetti |
-| 4 | Fist | Deny access with a red border and optional buzzer |
-| 5 | Index up | Least privilege shrinks your video |
-| 6 | Index and pinky | Super admin crown, glowing eyes and 9,999 permissions |
-
-Choose **Review apocalypse**, **Baton mode**, **Demo gods**, **Sales engineering** or **SOC 2 Santa** below the camera. Baton mode tracks your fingertip even when gesture shortcuts are off. Move left to approve, right to deny, then back to center for the next request. Switch on the speaker for sound effects.
-
-**Revoke all holiday cheer** turns the feed grayscale and silences effects. Click **Restore holiday cheer** to bring the color back. The overlays appear in photos and the clean call feed, so everyone on the call can enjoy the joke.
-
-![C1 Chaos gallery](docs/c1-chaos.png)
 
 ## Video calls
 

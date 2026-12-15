@@ -1,5 +1,4 @@
-import { reactions } from './chaos'
-import { createElement, ImagePlus, Pencil, ShieldOff, Timer, BadgeCheck, OctagonX, Shrink, Crown } from 'lucide'
+import { createElement, ImagePlus, Pencil } from 'lucide'
 import { button, byId, chime } from './ui'
 import { editCast } from './cast-editor'
 import { drawIcon, type CostumeId } from './effects'
@@ -8,6 +7,11 @@ import type { Studio } from './studio'
 import type { Gesture } from './vision'
 
 const sets = {
+  masks: [
+    ['cheshire','Cheshire Cat','#f4e6ff'], ['dracula','Dracula','#eeeaff'],
+    ['monster','Frankenstein','#ddf6e7'], ['pinocchio','Pinocchio','#fff0d8'],
+    ['alien','Disco Alien','#dbf5ff'], ['wolf','Big Bad Wolf','#ffe6ec'],
+  ],
   classics: [
     ['santa','Santa','#ffefe9'], ['reindeer','Reindeer','#fff3dc'],
     ['elf','Elf','#e9f7e9'], ['snowman','Snowman','#e8f4ff'],
@@ -25,7 +29,7 @@ const gestures = [
   ['fist','Closed fist'], ['point','Index up'], ['rock','Index + pinky'],
 ] as const
 
-type Pack = keyof typeof sets | 'cast' | 'c1'
+type Pack = keyof typeof sets | 'cast'
 
 function icon(look: Studio['filter']) {
   if (!look) return createElement(ImagePlus)
@@ -49,10 +53,6 @@ export function setupFilters(studio: Studio, show: (page:string) => void) {
   let selected: number | null = 0
 
   function slot(i: number) {
-    if (pack === 'c1') {
-      const [,label,color] = reactions[i]
-      return { look: null, label, color }
-    }
     if (pack === 'cast') {
       return { look: cast[i], label: cast[i]?.name ?? 'Add image', color: '#eef7ef' }
     }
@@ -62,14 +62,14 @@ export function setupFilters(studio: Studio, show: (page:string) => void) {
 
   function select(i: number | null) {
     selected = i
-    if(pack==='c1')studio.chaos.trigger(i===null?null:reactions[i][0])
     studio.filter = i === null ? null : slot(i).look
+    byId('fit').hidden = typeof studio.filter !== 'string' || !['santa','reindeer','elf','snowman','yeti','fairy','scrooge','tinker','nutcracker','frost'].includes(studio.filter)
     byId('filters').querySelectorAll<HTMLButtonElement>('.filter').forEach((tile, n) => {
       tile.ariaPressed = String(n === selected)
     })
     if (i !== null) {
       studio.sparkle()
-      chime(pack==='c1' && (i===3 || i===0)?6:i)
+      chime(i)
     }
   }
 
@@ -83,7 +83,7 @@ export function setupFilters(studio: Studio, show: (page:string) => void) {
   }
 
   function toggle(i: number) {
-    if (pack==='cast' && !slot(i).look) return edit(i)
+    if (!slot(i).look) return edit(i)
     select(i === selected ? null : i)
   }
 
@@ -93,22 +93,25 @@ export function setupFilters(studio: Studio, show: (page:string) => void) {
     signs.replaceChildren()
     for (const [i, [, gesture]] of gestures.entries()) {
       const { look, label, color } = slot(i)
-      const picture = () => pack==='c1'
-        ? createElement([ShieldOff,Timer,BadgeCheck,OctagonX,Shrink,Crown][i])
-        : icon(look)
       const cell = document.createElement('div')
       cell.className = 'filter-slot'
       const tile = document.createElement('button')
       tile.className = 'filter'
-      tile.dataset.id = pack==='c1' ? reactions[i][0] : typeof look === 'string' ? look : 'guest-' + (i + 1)
+      tile.dataset.id = typeof look === 'string' ? look : 'guest-' + (i + 1)
       tile.title = label + ' • ' + gesture + ' or ' + (i + 1)
-      tile.ariaLabel = look || pack==='c1' ? label : 'Add image ' + (i + 1)
+      tile.ariaLabel = look ? label : 'Add image ' + (i + 1)
       tile.style.setProperty('--tint', color)
       const key = document.createElement('kbd')
       key.textContent = String(i+1)
       const caption = document.createElement('span')
       caption.textContent = label
-      tile.append(key, picture(), caption)
+      const sign = document.createElement('small')
+      const hand = new Image()
+      hand.src = './hands/' + ['1f590','270c','1f44d','270a','261d','1f918'][i] + '.svg'
+      hand.alt = ''
+      sign.append(hand, gesture)
+      tile.ariaDescription = gesture + ', shortcut ' + (i+1)
+      tile.append(key, icon(look), caption, sign)
       tile.onclick = () => toggle(i)
       cell.append(tile)
       if (pack === 'cast' && look) {
@@ -123,32 +126,34 @@ export function setupFilters(studio: Studio, show: (page:string) => void) {
       const row = document.createElement('div')
       const hint = document.createElement('span')
       hint.textContent = gesture
-      row.append(picture(), look || pack==='c1' ? label : 'Empty slot ' + (i + 1), hint)
+      row.append(icon(look), look ? label : 'Empty slot ' + (i + 1), hint)
       signs.append(row)
     }
   }
 
-  const packs = ['classics','characters','c1','cast'] as const
+  const packs = ['classics','characters','masks','cast'] as const
   function changePack(next: Pack) {
     if (pack === next) return
     pack = next
-    studio.chaos.enable(pack==='c1',()=>select(null))
     for (const id of packs) button(id).ariaPressed = String(id === pack)
     render()
-    select(pack==='c1' ? null : selected !== null && slot(selected).look ? selected : null)
+    select(selected !== null && slot(selected).look ? selected : null)
   }
 
   for (const id of packs) button(id).onclick = () => changePack(id)
+  const height = byId<HTMLInputElement>('height')
+  height.oninput = () => { studio.hatHeight = Number(height.value)/100 }
+  button('center-hat').onclick = () => { height.value='0'; studio.hatHeight=0 }
   button('reset').onclick = () => select(null)
   render()
   select(0)
-  const requested = new URLSearchParams(location.search).get('pack')
-  if (requested==='characters'||requested==='c1') changePack(requested)
+  if (new URLSearchParams(location.search).get('pack') === 'characters') changePack('characters')
+  if (new URLSearchParams(location.search).get('pack') === 'masks') changePack('masks')
   return {
     toggle,
     handleGesture(sign: Gesture | null, trigger: Gesture | null, progress: number) {
       const i = gestures.findIndex(([type]) => type === sign)
-      if (i < 0 || (pack==='cast' && !slot(i).look)) return ''
+      if (i < 0 || !slot(i).look) return ''
       if (trigger) toggle(i)
       return progress < 1 ? slot(i).label + ' · ' + Math.floor(progress * 100) + '%' : ''
     },

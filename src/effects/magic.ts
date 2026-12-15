@@ -223,7 +223,7 @@ export function fairy(c: Context) {
   place(c, 0, -4, 1, 1, () => stars(c, 0))
 }
 
-export function drawMagic(c: Context, id: Look, face: Face, timeSeconds: number) {
+export function drawMagic(c: Context, id: Look, face: Face, timeSeconds: number, crown: Point) {
   const { leftEye, rightEye, leftTemple, rightTemple, forehead, nose, mouth, chin } = face
   const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
   const midpoint = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
@@ -233,13 +233,6 @@ export function drawMagic(c: Context, id: Look, face: Face, timeSeconds: number)
   const eyes = midpoint(leftEye, rightEye)
   const temples = midpoint(leftTemple, rightTemple)
   const eyeScale = Math.max(.55, distance(leftEye, rightEye) / (28 * scale))
-  const crown = midpoint(forehead, eyes)
-  // Adjust hats for head turns without pulling them down toward the eyes.
-  const dx = Math.cos(angle), dy = Math.sin(angle)
-  const offset = (temples.x - crown.x) * dx + (temples.y - crown.y) * dy
-  crown.x += offset * dx * .8
-  crown.y += offset * dy * .8
-
   function anchor(p: Point, draw: () => void) {
     c.save()
     c.translate(p.x, p.y)
@@ -265,7 +258,7 @@ export function drawMagic(c: Context, id: Look, face: Face, timeSeconds: number)
       anchor(eyes, () => place(c, 0, 0, eyeScale, 1, () => goggles(c, timeSeconds)))
       break
     case 'fairy':
-      anchor(crown, () => place(c, 0, 0, 1.03, 1.08, () => tiara(c, timeSeconds)))
+      anchor(crown, () => place(c, 0, -3, 1.03, 1.08, () => tiara(c, timeSeconds)))
       anchor(eyes, () => {
         pair(c, () => place(c, 14 * eyeScale + 7, -4, 1.18, 1, () => wing(c)))
         stars(c, timeSeconds)

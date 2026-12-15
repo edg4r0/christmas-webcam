@@ -132,30 +132,6 @@ test('movie cards freeze a single frame and export four different local PNGs', a
   await expect(page.locator('#start')).toBeEnabled()
 })
 
-test('C1 Chaos keeps mock requests local and restores Christmas', async ({page,baseURL,context})=>{
-  const external:string[]=[]
-  context.on('request',r=>{ if(new URL(r.url()).origin!==baseURL) external.push(r.url()) })
-  await page.goto('/?pack=c1')
-  await expect(page.locator('#chaos-controls')).toBeVisible()
-  await page.waitForTimeout(850)
-  await page.screenshot({path:'/tmp/c1-chaos.png',fullPage:true})
-  for(const [i,id] of ['revoke','jit','grant','deny','least','admin'].entries()){
-    await page.keyboard.press(String(i+1))
-    await expect(page.locator('[data-id='+id+']')).toHaveAttribute('aria-pressed','true')
-  }
-  for (const scene of ['baton','review','demo','sales','audit']){
-    const mode=page.locator('#mode-'+scene)
-    await mode.click()
-    await expect(mode).toHaveAttribute('aria-pressed','true')
-  }
-  await page.click('#cheer')
-  await expect(page.locator('#cheer')).toHaveText('Restore holiday cheer')
-  await page.click('#cheer')
-  await page.click('#classics')
-  await expect(page.locator('#chaos-controls')).toBeHidden()
-  expect(external).toEqual([])
-})
-
 test('worker failure shows local preview, camera-only option and retry', async ({ page }) => {
   await page.route('**/worker-*.js', route => route.abort())
   await page.goto('/')
@@ -171,4 +147,31 @@ test('worker failure shows local preview, camera-only option and retry', async (
   await expect(page.locator('#activity')).toHaveText('Move your face into view')
   await page.click('#stop')
   await expect(page.locator('#recovery')).toBeHidden()
+})
+
+test('mask shortcuts, gesture hints, hat adjustment and scene exports', async ({ page }) => {
+  await page.goto('/?pack=masks')
+  await expect(page.locator('#masks')).toHaveAttribute('aria-pressed','true')
+  await expect(page.locator('.filter small img')).toHaveCount(6)
+  await page.click("#reset")
+  for (const tile of await page.locator('.filter').all()) {
+    await tile.click()
+    await expect(tile).toHaveAttribute('aria-pressed','true')
+    await expect(tile.locator('small')).toBeVisible()
+  }
+  for (const name of ['pizza','donut','ufo']) {
+    const scene = page.locator('[data-scene='+name+']')
+    await scene.click()
+    expect(await scene.locator('img').evaluate(async (img: HTMLImageElement) => {
+      await img.decode()
+      const canvas = document.createElement('canvas')
+      canvas.getContext('2d')!.drawImage(img,0,0)
+      return canvas.toDataURL().startsWith('data:image/png')
+    })).toBe(true)
+  }
+  await page.click('#characters')
+  await expect(page.locator('#height')).toBeVisible()
+  await page.locator('#height').fill('10')
+  await page.click('#center-hat')
+  await expect(page.locator('#height')).toHaveValue('0')
 })

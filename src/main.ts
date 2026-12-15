@@ -57,10 +57,10 @@ function track(result: Tracking) {
     ready = true
     previewState()
   }
-  const hint = gestures && !dialog.open && studio.chaos.scene !== 'baton' && !studio.chaos.muted
+  const hint = gestures && !dialog.open
     ? filters.handleGesture(result.gesture, result.trigger, result.progress)
     : ''
-  progress(hint || ((studio.filter || studio.chaos.santa || studio.chaos.tiny || studio.chaos.reaction === 'admin') && !result.face ? 'Move your face into view' : ''))
+  progress(hint || (studio.filter && !result.face ? 'Move your face into view' : ''))
 }
 
 function trackingError(message: string) {
@@ -105,7 +105,7 @@ function render(ms: number) {
   if (live && video.readyState >= 2 && video.currentTime !== lastFrame) {
     lastFrame = video.currentTime
     studio.capture(video)
-    if (tracking) void vision.update(studio.source.canvas, { gestures: gestures || studio.chaos.scene === 'baton', segment: studio.segment })
+    if (tracking) void vision.update(studio.source.canvas, { gestures, segment: studio.segment })
   }
   studio.paint(live, ms)
   if (popout?.closed) clean = popout = null
