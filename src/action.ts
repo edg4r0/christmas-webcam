@@ -1,3 +1,4 @@
+import {story} from './stories'
 type C=CanvasRenderingContext2D
 const props=new Image(),people=new Image()
 props.src='./props.png'
@@ -63,9 +64,9 @@ function helicopter(c:C,t:number){
     pool(c,928+i*31%130+112*p*p,304-191*p+18*Math.sin(i+p*5),2,4,'rgba(255,150,40,'+(1-p)+')')
   }
 }
-function train(c:C,t:number,small:boolean){
-  const w=small?128:189,x=t*(small?113:159)%1840-180
-  c.save();c.translate(x,small?704:675)
+function train(c:C,t:number){
+  const w=189,x=t*159%1840-180
+  c.save();c.translate(x,675)
   pool(c,0,0,w*.66,11,'#27160fc9')
   draw(c,'engine',-w/2,-w*.73,w)
   for(let i=0;i<10;i++){
@@ -111,7 +112,7 @@ export function action(c:C,scene:string,t:number){
   switch(scene){
     case 'tower':helicopter(c,t);break
     case 'carol':stage(c,t);break
-    case 'mall':case 'workshop':case 'morning':train(c,t,scene==='morning');break
+    case 'mall':train(c,t);break
     case 'train':break // Moving pines are clipped to the carriage window in scenery.ts.
     case 'airport':{
       c.clip(new Path2D('M232 0H1200V342H232Z'))
@@ -121,12 +122,8 @@ export function action(c:C,scene:string,t:number){
       if(Math.sin(t*6)>.7)pool(c,-98,-30,7,7,'#fe5858')
       break
     }
-    case 'mansion':case 'london':{
-      const street=scene==='london'
-      const p=t*(street?.079:.132)%1
-      const x=street?569+535*p*p:1780*p-320
-      const w=street?42+290*p*p:283,y=street?487+243*p*p:690
-      if(street)c.globalAlpha=Math.min(1,p*12,(1-p)*12)
+    case 'mansion':{
+      const p=t*.132%1,x=1780*p-320,w=283,y=690
       pool(c,x,y,w*.72,14,'#161327b0')
       pool(c,x+w*.55,y-22,68,20,'#ffe5af91')
       draw(c,'van',x-w/2,y-w*.71+1.4*Math.sin(t*13),w)
@@ -145,7 +142,8 @@ export function action(c:C,scene:string,t:number){
       c.clip(new Path2D('M411 56H808V434H411Z'))
       draw(c,'deer',230+t*90%650,282+6*Math.sin(t*8),107)
       break
-    default:flight(c,t,scene)
+    case 'sleigh':case 'felt':flight(c,t,scene);break
+    default:story(c,scene,t)
   }
   c.restore()
 }

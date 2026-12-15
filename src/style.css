@@ -545,3 +545,7 @@ dialog {color:#173730}
 @media(max-width:700px){
  #filters,#wardrobe,#scenes {max-height:clamp(205px,33dvh,350px)}
 }
+#sizing {display:grid;grid-template-columns:auto minmax(0,1fr) 42px;align-items:center;gap:8px;font-size:13px;font-weight:750}
+#sizing input {width:100%;min-width:0;accent-color:#2064cb}
+#sizing output {text-align:right;color:#205cbb;font-variant-numeric:tabular-nums}
+#effects-panel #sizing button {grid-column:1/-1;justify-self:end;padding:3px 6px;background:transparent;border:0;color:#205cbb;font-size:12px}

@@ -134,3 +134,19 @@ test('costumes smooth small movements, follow a wave and retain brief joint loss
   assert.equal(filter.update(2,face,undefined,131),undefined)
   assert.equal(filter.update(1,face,undefined,501),undefined)
 })
+
+import {Garment} from './garment.ts'
+test('jacket eases through lost joints and keeps sleeve caps on the shoulder line',()=>{
+  const garment=new Garment()
+  const face={forehead:{x:640,y:55},chin:{x:640,y:205}}
+  const pose={left:{x:.38,y:.35},right:{x:.62,y:.36},leftArm:{elbow:{x:.32,y:.50},wrist:{x:.30,y:.25}}}
+  const a=garment.sample(1,face,pose,0)
+  const b=garment.sample(1,face,undefined,16)
+  assert.ok(b.left.wrist.y>a.left.wrist.y && b.left.wrist.y-a.left.wrist.y<60)
+  const c=garment.sample(1,face,pose,32)
+  assert.ok(c.left.wrist.y<b.left.wrist.y)
+  assert.ok(Math.abs(Math.hypot(c.left.shoulder.x-c.x,c.left.shoulder.y-c.y)-c.w*.29)<.01)
+  const d=garment.sample(2,face,pose,32,1.2,.1)
+  assert.ok(d.w>a.w&&d.y<a.y)
+  assert.deepEqual(garment.sample(3,face,{...pose,left:pose.right,right:pose.left},32),garment.sample(4,face,undefined,32))
+})

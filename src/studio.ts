@@ -1,3 +1,4 @@
+import { Garment } from './vision/garment'
 import { PoseFilter } from './vision/stabilize'
 import { globe } from './globe'
 import { Party, dress } from './party'
@@ -46,6 +47,8 @@ export class Studio {
   hatHeight = 0
   maskFit = 0
   readonly party=new Party()
+  private garment=new Garment()
+  private lastFace=0
   private smoothing=new PoseFilter()
   private coats=layer()
   private poses=new Map<number,Shoulders>()
@@ -126,7 +129,11 @@ export class Studio {
   }
 
   track(data: Tracking | null) {
-    this.players=(data?.players??[]).map(p=>({...p,face:toPixels(p.face)}))
+    // A single missed face frame should not make a jacket flash off.
+    if(data?.players.length)this.lastFace=performance.now()
+    if(!data)this.garment.clear()
+    if(!data||data.players.length||!this.party.coats||performance.now()-this.lastFace>145)
+      this.players=(data?.players??[]).map(p=>({...p,face:toPixels(p.face)}))
       .sort((a,b)=>Math.abs(a.face.chin.y-a.face.forehead.y)-Math.abs(b.face.chin.y-b.face.forehead.y))
     this.shoulders=data?.shoulders??[]
     this.party.update(this.players,this.mirror)
@@ -220,7 +227,7 @@ export class Studio {
         const layer=this.coats
         layer.clearRect(0,0,width,height)
         for(const {face,id} of this.players){
-          if(this.party.coats)dress(layer,face,this.party.look(id,this.filter),this.poses.get(id),this.party.knit,this.party.style)
+          dress(layer,this.garment.sample(id,face,this.poses.get(id),ms,this.party.size,this.party.lift),this.party.look(id,this.filter),this.party.knit,this.party.style)
         }
         // Cut out every live face after all bodies, including other people's sleeves.
         layer.save()

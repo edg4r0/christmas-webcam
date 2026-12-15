@@ -405,6 +405,13 @@ test('browse 50 looks and switch outfits independently',async({page})=>{
   }
   expect(looks.size).toBe(50)
   await page.click('[data-fx=costumes]')
+  await page.fill('#coat-size','110')
+  await page.fill('#coat-lift','-12')
+  await expect(page.locator('#coat-value')).toHaveText('110%')
+  await expect(page.locator('#lift-value')).toHaveText('-12')
+  await page.click('#restore-fit')
+  await expect(page.locator('#coat-size')).toHaveValue('100')
+  await expect(page.locator('#coat-lift')).toHaveValue('0')
   for(const tile of await page.locator('[data-coat]').all()){
     await tile.click()
     await expect(tile).toHaveAttribute('aria-pressed','true')

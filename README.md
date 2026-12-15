@@ -97,7 +97,7 @@ Tracking uses Google’s [MediaPipe Tasks](https://ai.google.dev/edge/mediapipe/
 
 Turn on **Split cast** to give up to three people different looks. The selectors follow the preview from left to right. Choosing **Shared filter** connects that player to the tiles and gesture controls. When someone leaves the frame or crosses another face, tracking can lose their assignment.
 
-In **Effects → Costumes**, select Santa velvet, Workshop elf, Winter fur, Toy soldier, Ice palace, Gingerbread, Victorian caroler, Candy cane or Ugly sweater. Select the same tile again to take it off. **Match face** chooses a jacket automatically. Enabling a costume loads the [MediaPipe pose model](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) on demand. Show your shoulders for the best fit. The outfits follow the shoulders and fall back to face size if tracking is uncertain. Each sleeve follows the shoulder, elbow and wrist independently. Step back so all six joints are visible. A hidden wrist uses an estimated position. A hidden elbow leaves that sleeve in its resting pose.
+In **Effects → Costumes**, select Santa velvet, Workshop elf, Winter fur, Toy soldier, Ice palace, Gingerbread, Victorian caroler, Candy cane or Ugly sweater. Select the same tile again to take it off. **Match face** chooses a jacket automatically. Enabling a costume loads the [MediaPipe pose model](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) on demand. Show your shoulders for the best fit. The outfits follow the shoulders and fall back to face size if tracking is uncertain. Each sleeve follows the shoulder, elbow and wrist independently. Step back so all six joints are visible. The renderer eases between measurements and returns a hidden arm to a resting pose after a short hold. Use **Jacket size** to adjust the width and **Collar height** to move the neckline. **Reset fit** restores both sliders.
 
 ### Scenes and background effects
 
@@ -110,6 +110,11 @@ The scrollable **Video** gallery includes sixteen scenes. All built-in scenes st
 | Curlicue Village | A gift sled races down a twisting street. |
 | Felt North Pole | A herd bounds past a miniature workshop in stop motion. |
 | Puppet Carol | Two animal puppets sing from their songbooks. |
+| Christmas Morning | A puppy pushes open a wrapped present and peeks out. |
+| Toy Workshop | A clockwork robot rolls around the workroom. |
+| Dickens’ London | A horse-drawn carriage pauses on the snowy street. |
+| Northern Lights | A snowy owl swoops across the aurora. |
+| Snowy Village | Fireworks rise above the rooftops. |
 | Office Party | Coworkers dance and toast while paper tumbles from the copier. |
 | Home for Christmas | A delivery van carries a Christmas tree past the house. |
 | Snowed In | A passenger jet takes off outside the terminal windows. |

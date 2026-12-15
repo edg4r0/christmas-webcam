@@ -83,6 +83,11 @@
     <section id="costumes" class="panel party" hidden>
       <h2>Costumes</h2>
       <small>Pick any outfit or match your face filter. Keep your shoulders in view for moving sleeves.</small>
+      <div id="sizing">
+        <label for="coat-size">Jacket size</label><input type="range" id="coat-size" min="80" max="120" value="100"><output id="coat-value" for="coat-size">100%</output>
+        <label for="coat-lift">Collar height</label><input type="range" id="coat-lift" min="-20" max="20" value="0"><output id="lift-value" for="coat-lift">0</output>
+        <button id="restore-fit">Reset fit</button>
+      </div>
       <div id="wardrobe">
         <button id="outfits" aria-pressed="false">Match face</button>
         <button id="knit" aria-pressed="false">Ugly sweater</button>

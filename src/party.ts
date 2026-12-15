@@ -2,7 +2,9 @@ import { sets } from './filters'
 import { button, byId } from './ui'
 import type { CostumeId } from './effects'
 
-import type { Tracking, Face, Shoulders } from './vision'
+import type { Tracking } from './vision'
+
+import type { Fit } from './vision/garment'
 
 type Player=Tracking['players'][number]
 type Look=CostumeId|null
@@ -12,6 +14,8 @@ extra.src='./wardrobe.png'
 original.src='./coats.png'
 const looks=Object.values(sets).flat()
 export class Party {
+  size=1
+  lift=0
   coats=false
   style:number|null=null
   knit=false
@@ -26,6 +30,15 @@ export class Party {
       const el=button(id)
       el.onclick=()=>{el.ariaPressed=String(el.ariaPressed!=='true');action(el.ariaPressed==='true')}
     }
+    const size=byId<HTMLInputElement>('coat-size'),lift=byId<HTMLInputElement>('coat-lift')
+    const adjust=()=>{
+      this.size=size.valueAsNumber/100
+      this.lift=lift.valueAsNumber/100
+      byId('coat-value').textContent=size.value+'%'
+      byId('lift-value').textContent=lift.value
+    }
+    size.oninput=lift.oninput=adjust
+    button('restore-fit').onclick=()=>{size.value='100';lift.value='0';adjust()}
     toggle('globe',v=>this.globe=v)
     const choices=document.querySelectorAll<HTMLButtonElement>('#wardrobe button')
     for(const choice of choices)choice.onclick=()=>{
@@ -81,35 +94,20 @@ export class Party {
   }
 }
 
-export function dress(c:C,face:Face,look:Look,pose?:Shoulders,knit=false,override:number|null=null){
-
-  const {chin,forehead}=face
-  const h=Math.hypot(chin.x-forehead.x,chin.y-forehead.y)
+export function dress(c:C,fit:Fit,look:Look,knit=false,override:number|null=null){
+  const {x,y,w,roll,left,right}=fit
   const id=typeof look==='string'?look:''
   const choice=override??(id==='sweater'?7:id==='neighbor'?6:id==='helper'?1:id==='mitten'||id==='grouch'?2:id==='queen'||id==='frost'?4:id==='gingerbread'?5:id==='carol'?6:id==='beanie'?7:['father','maker','tinker','elf','fairy','plum','present'].includes(id)?1:
     ['krampus','belsnickel','ebenezer','scrooge','marley','yeti','reindeer'].includes(id)?2:
     ['haunted','past','nutcracker','soldier','queen','winter','frost'].includes(id)?3:0)
   const coats=choice>=4?extra:original,style=choice%4
   if(!coats.naturalWidth)return
-  let x=chin.x,y=chin.y+.31*h,w=3.35*h,roll=0
-  if(pose){
-    const dx=(pose.right.x-pose.left.x)*1280,dy=(pose.right.y-pose.left.y)*720
-    x=(pose.left.x+pose.right.x)*640
-    y=(pose.left.y+pose.right.y)*360
-    w=Math.min(4.3*h,Math.max(h*2.7,Math.hypot(dx,dy)*1.67))
-    roll=Math.max(-.42,Math.min(.42,Math.atan2(dy,Math.abs(dx))))
-  }
   c.save()
   const ox=style%2*627+2, oy=Math.floor(style/2)*627+2
   c.translate(x,y);c.rotate(roll);c.scale(w/623,w/623)
   c.translate(-311.5,-118)
-  // Keep an untracked side intact. Remove only the sleeves we can articulate.
-  const left=pose?.leftArm, right=pose?.rightArm
-  const seam=(side:number)=>side===1?'L478 80L460 224L448 369L488 623':'L145 80L163 224L175 369L135 623'
-  c.beginPath()
-  const body=new Path2D('M0 0H623'+(right?seam(1):'V623')+
-    (left?'H135L175 369L163 224L145 80':'H0')+'Z')
-  c.clip(body)
+  // The shoulder caps overlap this inset armhole, even when both arms lift.
+  c.clip(new Path2D('M146 0H477L484 115L458 235L458 386L490 623H133L165 386L165 235L139 115Z'))
   c.drawImage(coats,ox,oy,623,623,0,0,623,623)
   if(knit){
     c.save()
@@ -123,34 +121,19 @@ export function dress(c:C,face:Face,look:Look,pose?:Shoulders,knit=false,overrid
     c.restore()
   }
   c.restore()
-  if(!pose)return
   for(const side of [-1,1]){
-    const arm=side<0?left:right
-    if(!arm)continue
-    const a=side<0?pose.left:pose.right
-    const shoulder={x:a.x*1280,y:a.y*720}
-    const elbow={x:arm.elbow.x*1280,y:arm.elbow.y*720}
-    const wrist=arm.wrist?{x:arm.wrist.x*1280,y:arm.wrist.y*720}:
-      {x:elbow.x+(elbow.x-shoulder.x)*.65,y:elbow.y+w*.32}
+    const {shoulder,elbow,wrist}=side<0?left:right
     function segment(start:typeof shoulder,end:typeof shoulder,lower:boolean){
       const dx=end.x-start.x,dy=end.y-start.y
-      const length=Math.max(w*.065,Math.hypot(dx,dy)),radius=w*(lower ? .091 : .101)
+      const length=Math.max(1,Math.hypot(dx,dy)),radius=w*(lower ? .088 : .105)
       c.save()
       c.translate(start.x,start.y)
       c.rotate(Math.atan2(dy,dx)-Math.PI/2)
       c.beginPath()
       c.roundRect(-radius,-radius,2*radius,length+radius+(lower?3:radius*.72),[radius,radius,lower?8:radius,lower?8:radius])
       c.clip()
-      // Rectify the slant in the photographed sleeve before rotating it onto the bone.
-      const from=lower?270:66,to=lower?572:355
       const total=length+radius+(lower?3:radius*.72)
-      for(let j=0;j<24;j++){
-        const t=j/24
-        const inset=lower?101-40*t:157-56*t
-        const mid=side<0?inset:623-inset
-        c.drawImage(coats,ox+mid-50,oy+from+(to-from)*t,100,(to-from)/24+1,
-          -radius,-radius+total*t,radius*2,total/24+1.2)
-      }
+      c.drawImage(sleeve(coats,choice,ox,oy,side,lower),-radius,-radius,2*radius,total)
       const shade=c.createLinearGradient(-radius,0,radius,0)
       shade.addColorStop(0,'#10040766');shade.addColorStop(.37,'#ffffff0a');shade.addColorStop(1,'#10040777')
       c.fillStyle=shade;c.fillRect(-radius,-radius,2*radius,total)
@@ -159,4 +142,25 @@ export function dress(c:C,face:Face,look:Look,pose?:Shoulders,knit=false,overrid
     segment(shoulder,elbow,false)
     segment(elbow,wrist,true)
   }
+}
+
+// Straighten each photographed sleeve once. Scaling one continuous texture
+// prevents fine seams between strips when the elbow rotates.
+const sleeves=new Map<string,HTMLCanvasElement>()
+function sleeve(image:HTMLImageElement,id:number,ox:number,oy:number,side:number,lower:boolean){
+  const key=[id,side,lower].join('/')
+  const cached=sleeves.get(key)
+  if(cached)return cached
+  const canvas=document.createElement('canvas')
+  const from=lower?298:102,to=lower?595:344
+  canvas.width=76;canvas.height=to-from
+  const c=canvas.getContext('2d')!
+  for(let row=0;row<canvas.height;row++){
+    const t=row/canvas.height
+    const inset=lower?113-43*t:151-40*t
+    const mid=side<0?inset:623-inset
+    c.drawImage(image,ox+mid-38,oy+from+row,76,1,0,row,76,1)
+  }
+  sleeves.set(key,canvas)
+  return canvas
 }
