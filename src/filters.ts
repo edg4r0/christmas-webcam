@@ -1,3 +1,4 @@
+import {winterFace} from './effects/winter'
 import { isMask, portraits } from './effects/masks'
 import { createElement, ImagePlus, Pencil } from 'lucide'
 import { button, byId, chime } from './ui'
@@ -8,6 +9,14 @@ import type { Studio } from './studio'
 import type { Gesture } from './vision'
 
 export const sets = {
+  festive:[
+    ['beanie','Cocoa Beanie','#ffe9df'],['wreath','Holly Wreath','#e2f5dc'],['lights','Tree Lights','#f0e8fe'],
+    ['parcel','Gift Box','#ffe3e8'],['candles','Candle Crown','#fff3ce'],['bells','Jingle Bells','#fcf0dd'],
+  ],
+  friends:[
+    ['polar','Polar Bear','#dfedff'],['fox','Holly Fox','#ffebdf'],['penguin','Snow Penguin','#dff7fa'],
+    ['mouse','Christmas Mouse','#fde9fe'],['owl','Winter Owl','#ffeecf'],['pup','Santa Paws','#ffdfdf'],
+  ],
   tales: [
     ['krampus','Krampus','#f2e5de'], ['father','Father Christmas','#e7f5e4'],
     ['past','Christmas Past','#eaf6ff'], ['carol','Caroler','#ffeddb'],
@@ -153,18 +162,33 @@ export function setupFilters(studio: Studio, show: (page:string) => void) {
     }
   }
 
-  const packs = ['classics','characters','legends','masks','tales','cast'] as const
-  function changePack(next: Pack) {
-    if (pack === next) return
-    pack = next
-    for (const id of packs) button(id).ariaPressed = String(id === pack)
-    render()
-    select(selected !== null && slot(selected).look ? selected : null)
+  const groups:Record<string,Pack[]>={
+    classics:['classics','festive'],characters:['characters','friends'],
+    masks:['masks','legends','tales'],cast:['cast']
   }
-
-  for (const id of packs) button(id).onclick = () => changePack(id)
+  function changePack(next:Pack){
+    pack=next
+    const pages=byId('pages')
+    pages.replaceChildren()
+    for(const [id,group] of Object.entries(groups)){
+      const active=group.includes(pack)
+      button(id).ariaPressed=String(active)
+      if(!active||group.length===1)continue
+      group.forEach((key,i)=>{
+        const page=document.createElement('button')
+        page.textContent=(i*6+1)+'–'+(i+1)*6
+        page.ariaLabel='Looks '+page.textContent
+        page.ariaPressed=String(key===pack)
+        page.onclick=()=>changePack(key)
+        pages.append(page)
+      })
+    }
+    render()
+    select(selected!==null&&slot(selected).look?selected:null)
+  }
+  for(const [id,group] of Object.entries(groups))button(id).onclick=()=>changePack(group[0])
   const height = byId<HTMLInputElement>('height')
-  function usesMaskSize() { return pack === 'tales' || pack === 'legends' || pack === 'masks' || studio.filter === 'gingerbread' }
+  function usesMaskSize() { return pack==='friends'||(typeof studio.filter==='string'&&winterFace(studio.filter))||pack === 'tales' || pack === 'legends' || pack === 'masks' || studio.filter === 'gingerbread' }
   function adjustFit() {
     if (usesMaskSize()) studio.maskFit = Number(height.value)/100
     else studio.hatHeight = Number(height.value)/100
@@ -174,12 +198,8 @@ export function setupFilters(studio: Studio, show: (page:string) => void) {
   button('judge').onclick = () => studio.judge()
   button('clear-verdict').onclick = () => studio.resetGame()
   button('reset').onclick = () => {studio.party.reset();select(null)}
-  render()
-  select(0)
-  if (new URLSearchParams(location.search).get('pack') === 'tales') changePack('tales')
-  if (new URLSearchParams(location.search).get('pack') === 'characters') changePack('characters')
-  if (new URLSearchParams(location.search).get('pack') === 'legends') changePack('legends')
-  if (new URLSearchParams(location.search).get('pack') === 'masks') changePack('masks')
+  const requested=new URLSearchParams(location.search).get('pack')
+  changePack(Object.values(groups).flat().find(key=>key===requested)??'classics')
   return {
     toggle,
     handleGesture(sign: Gesture | null, trigger: Gesture | null, progress: number) {

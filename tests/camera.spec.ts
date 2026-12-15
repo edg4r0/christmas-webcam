@@ -340,7 +340,7 @@ test('extra controls reset on a phone and video defaults to a silent microphone'
   await page.fill('#snow','74')
   await expect(page.locator('#amount')).toHaveText('74%')
   await page.click('#globe')
-  await expect(page.locator('#outfits')).toHaveAttribute('aria-pressed','true')
+  await expect(page.locator('#knit')).toHaveAttribute('aria-pressed','true')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   await page.click('#reset')
   for(const id of ['knit','globe','outfits'])await expect(page.locator('#'+id)).toHaveAttribute('aria-pressed','false')
@@ -379,4 +379,62 @@ test('a raised sleeve leaves the face clear',async({page})=>{
   await page.click('#outfits')
   await expect.poll(async()=>(await sample())[1]).not.toEqual(before[1])
   expect((await sample())[0]).toEqual(before[0])
+})
+
+test('camera access unlocks names, releases probe and selects the exact camera',async({page})=>{
+  await page.addInitScript(()=>{
+    const media=navigator.mediaDevices
+    const get=media.getUserMedia.bind(media)
+    let allowed=false
+    media.enumerateDevices=async()=>['Integrated','Tiny 2 Virtual'].map((label,i)=>({
+      kind:'videoinput',label:allowed?label:'',deviceId:allowed?'cam'+i:''
+    } as MediaDeviceInfo))
+    media.getUserMedia=async options=>{
+      const stream=await get({video:true})
+      if(!allowed)Object.assign(window,{probe:stream})
+      allowed=true
+      Object.assign(window,{constraints:options})
+      return stream
+    }
+  })
+  await page.goto('/')
+  await page.click('#video-tab')
+  await page.click('#video-camera')
+  await page.click('#discover')
+  await expect(page.locator('#devices option')).toHaveText(['Browser default','Integrated','Tiny 2 Virtual'])
+  expect(await page.evaluate(()=>(window as any).probe.active)).toBe(false)
+  await page.selectOption('#devices','cam1')
+  await page.click('#apply')
+  await expect(page.locator('#connection')).toHaveText('Camera on')
+  expect(await page.evaluate(()=>(window as any).constraints.video.deviceId.exact)).toBe('cam1')
+  await page.click('#stop')
+  await page.click('#camera-choice')
+  await expect(page.locator('#devices')).toHaveValue('cam1')
+})
+
+test('browse 42 looks and switch outfits independently',async({page})=>{
+  await page.setViewportSize({width:360,height:780})
+  await page.goto('/')
+  const looks=new Set<string>()
+  for(const name of ['classics','characters','masks']){
+    await page.click('#'+name)
+    const pages=page.locator('#pages button')
+    for(let i=0;i<await pages.count();i++){
+      await pages.nth(i).click()
+      for(const value of await page.locator('.filter').evaluateAll(items=>items.map(el=>el.getAttribute('data-id')!)))looks.add(value)
+      await page.keyboard.press('3')
+      await expect(page.locator('.filter').nth(2)).toHaveAttribute('aria-pressed','true')
+      await page.keyboard.press('1')
+    }
+  }
+  expect(looks.size).toBe(42)
+  await page.click('[data-fx=costumes]')
+  for(const tile of await page.locator('[data-coat]').all()){
+    await tile.click()
+    await expect(tile).toHaveAttribute('aria-pressed','true')
+    await expect(page.locator('#wardrobe [aria-pressed=true]')).toHaveCount(1)
+  }
+  await page.click('#reset')
+  await expect(page.locator('#wardrobe [aria-pressed=true]')).toHaveCount(0)
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(360)
 })

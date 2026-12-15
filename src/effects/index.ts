@@ -1,3 +1,4 @@
+import { winterIcons,winterFace,winterLook } from './winter'
 import { maskIcons, drawMask, isMask } from './masks'
 import type { Face, Point, Expression } from '../vision'
 import { drawFable, scrooge, nutcracker, frost } from './fables'
@@ -5,7 +6,7 @@ import { drawMagic, yeti, tinker, fairy } from './magic'
 import * as art from './art'
 
 const icons = {
-  ...maskIcons,
+  ...maskIcons, ...winterIcons,
   santa: art.santa,
   reindeer: art.reindeer,
   elf: art.elf,
@@ -67,6 +68,14 @@ export function drawCostume(c: CanvasRenderingContext2D, id: CostumeId, face: Fa
     c.restore()
   }
 
+  if(id in winterIcons){
+    const pet=winterFace(id)
+    anchor(pet?midpoint(forehead,chin):crown,()=>{
+      if(pet)c.scale(1+maskFit,(1+maskFit)*height/(64*scale))
+      winterLook(c,id,expression?(expression.blinkL+expression.blinkR)/2:0,expression?.jaw??0)
+    })
+    return
+  }
   switch (id) {
     case 'yeti': case 'tinker': case 'fairy':
       return drawMagic(c, id, face, timeSeconds, crown)

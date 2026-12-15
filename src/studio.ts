@@ -218,7 +218,7 @@ export class Studio {
         const layer=this.coats
         layer.clearRect(0,0,width,height)
         for(const {face,id} of this.players){
-          if(this.party.coats)dress(layer,face,this.party.look(id,this.filter),this.poses.get(id),this.party.knit)
+          if(this.party.coats)dress(layer,face,this.party.look(id,this.filter),this.poses.get(id),this.party.knit,this.party.style)
         }
         // Cut out every live face after all bodies, including other people's sleeves.
         layer.save()

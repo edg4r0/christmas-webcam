@@ -36,6 +36,10 @@ let live = false, starting = false, tracking = false, gestures = true
 let stream: MediaStream | null = null
 let session = 0
 let cameraId = ''
+const cameraName=()=>stream?.getVideoTracks()[0]?.label || (cameraId ? devices.selectedOptions[0]?.text : '') || 'Choose camera'
+function cameraLabel(){
+  for(const id of ['camera-choice','video-camera'])button(id).textContent=cameraName()+' ▾'
+}
 let lastFrame = -1
 let lastDraw = -Infinity
 let popout: Window | null = null
@@ -139,6 +143,7 @@ function stop() {
   tracking = live = starting = false
   stream?.getTracks().forEach(t => t.stop())
   stream = video.srcObject = null
+  cameraLabel()
   lastFrame = -1
   studio.clear()
   progress('')
@@ -172,6 +177,7 @@ async function start() {
     video.srcObject = feed
     await video.play()
     if (current !== session) return
+    cameraLabel()
     live = true
     starting = false
     controls()
@@ -335,27 +341,63 @@ button('close').onclick = () => dialog.close()
 button('help').onclick = () => show('instructions')
 button('guide').onclick = button('open-guide').onclick = () => show('gesture-help')
 button('calls').onclick = () => show('connect')
-button('settings').onclick = async () => {
-  show('preferences')
-  const help = byId('device-help')
-  devices.replaceChildren(new Option('Default camera', ''))
+const discover=button('discover')
+const help=byId('device-help')
+let scan=0
+async function listCameras(request=false, preferred=cameraId){
+  const token=++scan
+  discover.disabled=devices.disabled=button('apply').disabled=true
+  help.textContent=request?'Allow video in your browser to list cameras.':'Checking cameras…'
+  let probe:MediaStream|undefined
+  let issue=''
   try {
-    const list = await navigator.mediaDevices.enumerateDevices()
-    const cameras = list.filter(d => d.kind === 'videoinput' && d.deviceId)
-    for (const device of cameras) {
-      devices.add(new Option(device.label || 'Camera ' + devices.length, device.deviceId))
+    if(!navigator.mediaDevices?.enumerateDevices)throw new Error()
+    if(request&&!stream){
+      try{probe=await navigator.mediaDevices.getUserMedia({video:true,audio:false})}
+      catch(error){
+        issue=(error as Error).name==='NotAllowedError'
+          ?'Allow camera access in your browser’s site settings. If you are in an embedded preview, open JollyCam directly in Chrome or Edge.'
+          :'Could not open the default camera. Close other camera apps or select another device.'
+      }
     }
-    devices.value = cameraId
-    help.textContent = cameras.length ? 'Changing your camera will stop any active call output.' : 'Start the camera to see all available devices.'
-  } catch {
-    help.textContent = 'Your browser does not allow access to the camera list.'
+    const list=await navigator.mediaDevices.enumerateDevices()
+    if(token!==scan)return
+    const cameras=list.filter(d=>d.kind==='videoinput'&&d.deviceId)
+    devices.replaceChildren(new Option('Browser default',''))
+    cameras.forEach((d,i)=>devices.add(new Option(d.label||'Camera '+(i+1),d.deviceId)))
+    devices.value=cameras.some(d=>d.deviceId===preferred)?preferred:''
+    const named=cameras.some(d=>d.label)
+    discover.textContent=named||stream?'Refresh cameras':'Allow camera access'
+    help.textContent=issue||(preferred&&!devices.value?'Previous camera unavailable. Choose a camera.':
+      named?'Choose a camera and press Use camera. Switching stops any recording and call output.':
+      request?'No named cameras found. Check browser permissions and connect your webcam.':
+      'Allow access to see camera names. This briefly opens the default camera without audio.')
+    devices.disabled=!cameras.length
+    button('apply').disabled=false
+  }catch{
+    if(token===scan)help.textContent='Camera list unavailable. Open the HTTPS site directly in Chrome or Edge.'
+  }finally{
+    probe?.getTracks().forEach(track=>track.stop())
+    if(token===scan)discover.disabled=false
   }
 }
-button('apply').onclick = () => {
+button('settings').onclick=()=>{
+  show('preferences')
+  button('apply').textContent=live?'Use camera':'Use camera & start'
+  void listCameras()
+}
+button('video-camera').onclick=()=>button('settings').click()
+discover.onclick=()=>void listCameras(true,devices.value)
+navigator.mediaDevices?.addEventListener?.('devicechange',()=>{
+  if(dialog.open&&!byId('preferences').hidden&&!discover.disabled)void listCameras(false,devices.value)
+})
+button('apply').onclick=()=>{
   dialog.close()
-  if (cameraId === devices.value) return
-  cameraId = devices.value
-  if (live || starting) { stop(); void start() }
+  if(cameraId===devices.value&&live)return
+  cameraId=devices.value
+  if(live||starting)stop()
+  cameraLabel()
+  void start()
 }
 
 function onFullScreen() {

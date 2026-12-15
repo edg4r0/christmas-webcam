@@ -525,3 +525,18 @@ dialog {color:#173730}
 #ai input,#ai button {font:inherit;font-size:14px;padding:10px;min-width:0;border-radius:9px;border:1px solid #ccd7e8}
 #ai button {background:#215fcb;color:white}
 #ai small {color:#485e79;font-weight:600;line-height:1.4}
+#preferences {width:min(350px,70vw)}
+#discover,#video-camera {background:#e1edff;color:#13549e;padding:11px;border-radius:10px;width:100%}
+#video-camera {margin-bottom:16px}
+#camera-choice,#video-camera {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block}
+#camera-choice {max-width:49%}
+#wardrobe,.packs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#wardrobe button {display:flex;flex-direction:column;gap:6px;font-size:13px}
+#wardrobe [data-coat]::before {content:"";width:84px;height:84px;background:url('/coats.png') 0 0/200% 200%}
+#wardrobe [data-coat="1"]::before {background-position:100% 0}
+#wardrobe [data-coat="2"]::before {background-position:0 100%}
+#wardrobe [data-coat="3"]::before {background-position:100% 100%}
+#pages {display:flex;gap:5px;margin-top:9px}
+#pages:empty {display:none}
+#pages button {font-size:13px;color:#46586b;flex:1;padding:6px;border-radius:8px;border:1px solid #d2ddeb}
+#pages button[aria-pressed=true] {background:#e1edff;color:#124f98;border-color:#84ace7}

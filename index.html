@@ -46,7 +46,7 @@
         <button id="record" disabled>Record</button>
                 <button id="calls" title="Connect to OBS or a virtual camera"><i data-i="MonitorUp"></i><span>Use in calls</span></button>
       </div>
-      <div class="meeting-info"><span id="connection">Camera off</span><span id="record-note"></span><button id="camera-choice">Camera settings</button></div>
+      <div class="meeting-info"><span id="connection">Camera off</span><span id="record-note"></span><button id="camera-choice">Choose camera</button></div>
     </section>
     <aside class="dock">
       <div class="dock-top"><strong id="panel-title">Effects</strong>        <button id="reset" title="Clear filter (0)"><i data-i="RotateCcw"></i>Reset</button><button id="collapse" aria-label="Close panel"><i data-i="X"></i></button></div>
@@ -65,11 +65,10 @@
       <div class="packs" role="group" aria-label="Filter collection">
         <button id="classics" aria-pressed="true">Classics</button>
         <button id="characters" aria-pressed="false">Characters</button>
-        <button id="legends" aria-pressed="false">Legends</button>
         <button id="masks" aria-pressed="false">Masks</button>
-        <button id="tales" aria-pressed="false">Tales</button>
         <button id="cast" aria-pressed="false">My cast</button>
       </div>
+      <div id="pages" aria-label="More looks"></div>
       <div id="filters"></div>
       <div id="judgement" hidden>
         <strong>Impish or Admirable?</strong>
@@ -86,8 +85,14 @@
     </section>
     <section id="costumes" class="panel party" hidden>
       <h2>Costumes</h2>
-      <small>Choose a character in Faces to match their outfit. Keep your shoulders in view for moving sleeves.</small>
-      <div class="party-line"><button id="knit" aria-pressed="false">Ugly sweater</button><button id="outfits" aria-pressed="false">Character outfit</button>
+      <small>Pick any outfit or match your face filter. Keep your shoulders in view for moving sleeves.</small>
+      <div id="wardrobe">
+        <button id="outfits" aria-pressed="false">Match face</button>
+        <button id="knit" aria-pressed="false">Ugly sweater</button>
+        <button data-coat="0" aria-pressed="false">Santa velvet</button>
+        <button data-coat="1" aria-pressed="false">Workshop elf</button>
+        <button data-coat="2" aria-pressed="false">Winter fur</button>
+        <button data-coat="3" aria-pressed="false">Toy soldier</button>
 
           </div><h2>Group looks</h2><div class="party-line"><button id="individual" aria-pressed="false">Split cast</button>
         </div>
@@ -133,6 +138,7 @@
         </section>
     </div>
     <section class="panel backgrounds" id="video-panel" hidden aria-labelledby="bg-title">
+      <button id="video-camera">Choose camera</button>
       <h2 id="bg-title"><i data-i="Image"></i>Video backgrounds</h2>
       <p class="note">Choose a scene or loop a video from your device. Videos play muted.</p>
       <div class="video-tools">        <button id="mirror" aria-pressed="true" title="Mirror camera (M)"><i data-i="FlipHorizontal"></i>Mirror</button>                  <button id="cinema" aria-pressed="true">Scene motion</button></div>
@@ -209,8 +215,9 @@
       <h2>Camera settings</h2>
       <label for="devices">Camera</label>
       <select id="devices"><option value="">Default camera</option></select>
-      <p id="device-help">Start the camera to see all available devices.</p>
-      <button class="primary" id="apply">Apply settings</button>
+      <button id="discover">Allow camera access</button>
+      <p id="device-help" role="status">Checking cameras…</p>
+      <button class="primary" id="apply">Use camera</button>
     </section>
     <section id="connect" hidden>
       <h2>Use in video calls</h2>

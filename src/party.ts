@@ -12,6 +12,7 @@ coats.src='./coats.png'
 const looks=Object.values(sets).flat()
 export class Party {
   coats=false
+  style:number|null=null
   knit=false
   globe=false
   motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -25,14 +26,13 @@ export class Party {
       el.onclick=()=>{el.ariaPressed=String(el.ariaPressed!=='true');action(el.ariaPressed==='true')}
     }
     toggle('globe',v=>this.globe=v)
-    toggle('knit',v=>{
-      this.knit=v
-      if(v&&!this.coats)button('outfits').click()
-    })
-    toggle('outfits',v=>{
-      this.coats=v
-      if(!v&&this.knit)button('knit').click()
-    })
+    const choices=document.querySelectorAll<HTMLButtonElement>('#wardrobe button')
+    for(const choice of choices)choice.onclick=()=>{
+      this.coats=choice.ariaPressed!=='true'
+      this.knit=this.coats&&choice.id==='knit'
+      this.style=this.coats&&choice.dataset.coat!==undefined?Number(choice.dataset.coat):null
+      choices.forEach(b=>b.ariaPressed=String(this.coats&&choice===b))
+    }
     button('cinema').ariaPressed=String(this.motion)
     toggle('cinema',v=>this.motion=v)
     toggle('individual',v=>{
@@ -45,7 +45,7 @@ export class Party {
   }
   reset(){
     if(this.split)button('individual').click()
-    if(this.coats)button('outfits').click()
+    document.querySelector<HTMLButtonElement>('#wardrobe [aria-pressed=true]')?.click()
     if(this.globe)button('globe').click()
   }
   private roster(ids:number[]){
@@ -82,14 +82,14 @@ export class Party {
   }
 }
 
-export function dress(c:C,face:Face,look:Look,pose?:Shoulders,knit=false){
+export function dress(c:C,face:Face,look:Look,pose?:Shoulders,knit=false,override:number|null=null){
   if(!coats.naturalWidth)return
   const {chin,forehead}=face
   const h=Math.hypot(chin.x-forehead.x,chin.y-forehead.y)
   const id=typeof look==='string'?look:''
-  const style=['father','maker','tinker','elf','fairy','plum','present'].includes(id)?1:
+  const style=override??(['father','maker','tinker','elf','fairy','plum','present'].includes(id)?1:
     ['krampus','belsnickel','ebenezer','scrooge','marley','yeti','reindeer'].includes(id)?2:
-    ['haunted','past','nutcracker','soldier','queen','winter','frost'].includes(id)?3:0
+    ['haunted','past','nutcracker','soldier','queen','winter','frost'].includes(id)?3:0)
   let x=chin.x,y=chin.y+.31*h,w=3.35*h,roll=0
   if(pose){
     const dx=(pose.right.x-pose.left.x)*1280,dy=(pose.right.y-pose.left.y)*720
