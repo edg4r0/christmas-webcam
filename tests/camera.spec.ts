@@ -202,3 +202,16 @@ test('Legends has six loaded portrait tiles with matching shortcuts', async ({pa
   await expect(page.locator('.filter[aria-pressed=true]')).toHaveAccessibleName('Old Man Winter')
   await expect(page.locator('#fit-label')).toHaveText('Mask size')
 })
+
+test('Belsnickel game is scoped to the selected filter and needs a player',async({page})=>{
+  await page.goto('/?pack=legends')
+  await expect(page.locator('#judgement')).toBeVisible()
+  await expect(page.locator('#judge')).toBeDisabled()
+  await expect(page.locator('#players')).toContainText('3 faces')
+  await page.keyboard.press('2')
+  await expect(page.locator('#judgement')).toBeHidden()
+  await page.keyboard.press('1')
+  await expect(page.locator('#judgement')).toBeVisible()
+  await page.click('#reset')
+  await expect(page.locator('#judgement')).toBeHidden()
+})

@@ -21,10 +21,11 @@ export interface Expression {
   jaw: number
   smile: number
   brow: number
+  turn?: number
+  tilt?: number
 }
 export type Tracking = ReturnType<GestureHold['update']> & {
-  expression: Expression | null
-  face: Face | null
+  players: import('./players').Player[]
   /** Unmirrored person matte in the alpha channel, scaled to the whole frame. */
   mask: ImageData | null
 }

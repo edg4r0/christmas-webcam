@@ -79,3 +79,43 @@ test('an interrupted camera feed cannot complete a hold', () => {
   hold.update('thumb', 0)
   assert.equal(hold.update('thumb', 3000).trigger, null)
 })
+
+import { Players, Verdict } from './players.ts'
+
+test('separate face tracks survive detection order changes and expire',()=>{
+  const players=new Players()
+  const face=x=>({face:{nose:{x,y:.5},forehead:{x,y:.3},chin:{x,y:.7}},expression:{}})
+  const order=(xs,t)=>players.update(xs.map(face),t).map(p=>p.id)
+  assert.deepEqual(order([.2,.5,.8],0),[1,2,3])
+  assert.deepEqual(order([.8,.19,.51],90),[3,1,2])
+  assert.deepEqual(order([.49,.8],150),[2,3])
+  assert.deepEqual(order([.21],200),[1])
+  order([],300)
+  assert.deepEqual(order([.21],600),[4])
+})
+
+test('verdict requires a deliberate brow raise and does not repeat while held',()=>{
+  const game=new Verdict()
+  game.update(.8,0)
+  game.update(.8,200)
+  assert.equal(game.label,'')
+  game.update(.1,250)
+  game.update(.8,300)
+  game.update(.8,460)
+  assert.equal(game.until,4960)
+  game.update(.9,5000)
+  game.update(.9,5300)
+  assert.equal(game.until,4960)
+  game.play(5400,.4)
+  assert.equal(game.label,'IMPISH')
+  game.play(5500,.8)
+  assert.equal(game.label,'ADMIRABLE')
+})
+
+test('slow consecutive frames retain verdict ownership',()=>{
+  const players=new Players()
+  const person=()=>({face:{nose:{x:.5,y:.5},forehead:{x:.5,y:.3},chin:{x:.5,y:.7}},expression:{}})
+  const [first]=players.update([person()],0)
+  const [second]=players.update([person()],800)
+  assert.equal(second.id,first.id)
+})

@@ -1,3 +1,4 @@
+import { Verdict } from './vision/players'
 import { drawGuest, type Guest } from './effects/guest'
 import { drawCostume, type CostumeId } from './effects'
 import type { Face, Tracking } from './vision'
@@ -40,8 +41,55 @@ export class Studio {
   readonly source = layer()
   hatHeight = 0
   maskFit = 0
-  private expression: Tracking['expression'] = null
-  private face: Face | null = null
+  private players: Tracking['players'] = []
+  private verdicts = new Map<number,Verdict>()
+  private status = document.getElementById('players')!
+  private judgeButton = document.getElementById('judge') as HTMLButtonElement
+  private clearButton = document.getElementById('clear-verdict')!
+
+  resetGame(){
+    this.verdicts.clear()
+    this.clearButton.hidden=true
+    this.judgeButton.disabled = !this.players.length
+  }
+
+  judge(){
+    for(const p of this.players){
+      const verdict=new Verdict()
+      verdict.play(performance.now())
+      this.verdicts.set(p.id,verdict)
+      this.clearButton.hidden=false
+    }
+    this.sparkle()
+  }
+
+  private badges(c:CanvasRenderingContext2D){
+    const drawn:{x:number,y:number}[]=[]
+    for(const {face,id} of this.players){
+      const result=this.verdicts.get(id)
+      if(!result?.label)continue
+      const x=Math.max(112,Math.min(width-112,this.mirror?width-face.nose.x:face.nose.x))
+      const h=Math.hypot(face.forehead.x-face.chin.x,face.forehead.y-face.chin.y)
+      let y=Math.min(height-36,face.chin.y+h*.55)
+      while(drawn.some(p=>Math.abs(x-p.x)<220&&Math.abs(y-p.y)<60))y-=62
+      y=Math.max(35,y)
+      drawn.push({x,y})
+      c.save()
+      c.translate(x,y)
+      c.beginPath()
+      c.roundRect(-105,-26,210,52,22)
+      c.fillStyle=result.label==='IMPISH'?'#9d142b':'#07563d'
+      c.fill()
+      c.strokeStyle='#ffdc8b'
+      c.lineWidth=3
+      c.stroke()
+      c.fillStyle='#fff8df'
+      c.font='900 24px Nunito, sans-serif'
+      c.textAlign='center'
+      c.fillText(result.label,0,9)
+      c.restore()
+    }
+  }
   private hasMatte = false
   private scene: HTMLImageElement | null
   private poster: HTMLImageElement
@@ -67,8 +115,20 @@ export class Studio {
   }
 
   track(data: Tracking | null) {
-    this.expression = data?.expression ?? null
-    this.face = data?.face ? toPixels(data.face) : null
+    this.players=(data?.players??[]).map(p=>({...p,face:toPixels(p.face)}))
+      .sort((a,b)=>Math.abs(a.face.chin.y-a.face.forehead.y)-Math.abs(b.face.chin.y-b.face.forehead.y))
+    const count=this.players.length
+    const text=count ? count+' of 3 faces · one shared filter' : 'Up to 3 faces · one shared filter'
+    if(this.status.textContent!==text)this.status.textContent=text
+    this.judgeButton.disabled=!count
+    const now=performance.now()
+    for(const [id,v] of this.verdicts)if(!data||(!this.players.some(p=>p.id===id)&&v.until<now))this.verdicts.delete(id)
+    if(this.filter==='belsnickel')for(const p of this.players){
+      const v=this.verdicts.get(p.id)??new Verdict()
+      v.update(p.expression.brow,now)
+      this.verdicts.set(p.id,v)
+      if(v.label)this.clearButton.hidden=false
+    }
     const mask = data?.mask
     this.hasMatte = !!mask
     if (mask) {
@@ -121,11 +181,12 @@ export class Studio {
       c.save()
       if (this.mirror) c.setTransform(-1, 0, 0, 1, width, 0)
       c.drawImage(person.canvas, 0, 0)
-      if (this.filter && this.face) {
-        if (typeof this.filter === 'string') drawCostume(c, this.filter, this.face, this.reducedMotion ? 0 : time, this.expression, this.hatHeight, this.maskFit)
-        else drawGuest(c, this.filter, this.face)
+      if (this.filter) for(const {face,expression} of this.players) {
+        if (typeof this.filter === 'string') drawCostume(c, this.filter, face, this.reducedMotion ? 0 : time, expression, this.hatHeight, this.maskFit)
+        else drawGuest(c, this.filter, face)
       }
       c.restore()
+      if(this.filter==='belsnickel')this.badges(c)
     }
     if (this.snow) {
       c.fillStyle = '#fff'

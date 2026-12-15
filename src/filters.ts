@@ -73,6 +73,8 @@ export function setupFilters(studio: Studio, show: (page:string) => void) {
   function select(i: number | null) {
     selected = i
     studio.filter = i === null ? null : slot(i).look
+    byId('judgement').hidden = studio.filter !== 'belsnickel'
+    studio.resetGame()
     const mask = usesMaskSize()
     byId('fit').hidden = typeof studio.filter !== 'string' || studio.filter === 'party'
     byId('fit-label').textContent = mask ? 'Mask size' : 'Hat height'
@@ -164,6 +166,8 @@ export function setupFilters(studio: Studio, show: (page:string) => void) {
   }
   height.oninput = adjustFit
   button('center-hat').onclick = () => { height.value='0'; adjustFit() }
+  button('judge').onclick = () => studio.judge()
+  button('clear-verdict').onclick = () => studio.resetGame()
   button('reset').onclick = () => select(null)
   render()
   select(0)

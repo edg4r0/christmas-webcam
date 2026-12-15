@@ -59,6 +59,13 @@
         <button id="cast" aria-pressed="false">My cast</button>
       </div>
       <div id="filters"></div>
+      <div id="judgement" hidden>
+        <strong>Impish or Admirable?</strong>
+        <span>Raise your eyebrows for a random verdict, or judge everyone at once.</span>
+        <button id="judge" disabled>Judge everyone</button>
+        <button id="clear-verdict" hidden>Clear verdicts</button>
+      </div>
+      <div id="players" aria-live="polite">Up to 3 faces · one shared filter</div>
       <div id="fit" hidden><label id="fit-label" for="height">Hat height</label><input id="height" type="range" min="-25" max="25" value="0"><button type="button" id="center-hat" title="Reset hat height">Reset</button></div>
       <div class="gestures row">
         <button id="guide" title="View gesture guide"><i data-i="Hand"></i>Hand gestures<i data-i="CircleHelp"></i></button>

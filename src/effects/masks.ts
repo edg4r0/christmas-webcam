@@ -47,6 +47,8 @@ function load(id:Mask){
   }
   active=id
 }
+// Each tracked frame supplies a fresh Face. Reuse the raster on faster display frames.
+const renders: {face:Face,key:string,image:HTMLCanvasElement}[]=[]
 function animate(id:Mask,e:Expression,yaw:number,pitch:number){
   if(active!==id)load(id)
   const [,left,right,eyes,mx,my,w]=rigs[id]
@@ -102,6 +104,17 @@ function animate(id:Mask,e:Expression,yaw:number,pitch:number){
     pixels[i]=sx<0||sx>=size||sy<0||sy>=size?0:texture[sy*size+sx]
   }
   brush.putImageData(frame,0,0)
+  // A soft key light follows the turn while preserving transparent hair edges.
+  const key=brush.createLinearGradient(0,0,size,0)
+  const strength=Math.min(.26,Math.abs(yaw)*.011)
+  key.addColorStop(yaw>0?0:1,'rgba(28,15,23,'+strength+')')
+  key.addColorStop(.5,'rgba(0,0,0,0)')
+  key.addColorStop(yaw>0?1:0,'rgba(255,230,186,'+strength*.46+')')
+  brush.save()
+  brush.globalCompositeOperation='source-atop'
+  brush.fillStyle=key
+  brush.fillRect(0,0,size,size)
+  brush.restore()
 }
 const clamp=(x:number,limit:number)=>Math.max(-limit,Math.min(limit,x))
 const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y)
@@ -119,13 +132,23 @@ export function drawMask(c:C,id:Mask,face:Face,expression:Expression|null,fit=0)
   const width=Math.max(h*.84,distance(face.leftTemple,face.rightTemple))
   const sx=Math.max(width/179,Math.min(span/(right-left),width/141))*(1+fit)
   const sy=Math.max(h/182,Math.min(distance({x:cx,y:cy},mouth)/(lip-eyes),h/142))*(1+fit)
-  const yaw=clamp(((nose.x-cx)*cos+(nose.y-cy)*sin)/sx,22)
+  const yaw=clamp(((nose.x-cx)*cos+(nose.y-cy)*sin)/sx+(expression?.turn??0)*9,26)
   const pitch=clamp((-(nose.x-cx)*sin+(nose.y-cy)*cos-h*.17)/sy,12)
-  animate(id,expression??neutral,yaw,pitch)
+  const key=id+':'+fit
+  let render=renders.find(entry=>entry.face===face)
+  if(!render||render.key!==key){
+    animate(id,expression??neutral,yaw,pitch+clamp((expression?.tilt??0)*4,3))
+    const image=(renders.length>=3 ? renders.shift()?.image : null)??document.createElement('canvas')
+    if(image.width!==size)image.width=image.height=size
+    else image.getContext('2d')!.clearRect(0,0,size,size)
+    image.getContext('2d')!.drawImage(surface,0,0)
+    render={key,image,face}
+    renders.push(render)
+  }
   c.save()
   c.translate(cx,cy)
   c.rotate(angle)
   c.scale(sx,sy)
-  c.drawImage(surface,-(left+right)/2-yaw*.88,-eyes-pitch*.88)
+  c.drawImage(render.image,-(left+right)/2-yaw*.88,-eyes-pitch*.88)
   c.restore()
 }

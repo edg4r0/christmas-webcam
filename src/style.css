@@ -386,3 +386,10 @@ footer a { color:inherit }
 .packs { flex-wrap:wrap }
 .packs button { flex:1 0 27% }
 @media(min-width:560px) and (max-width:960px){ .packs button { flex-basis:16% } }
+#players { grid-column:1/-1; color:#416857; font-size:13px; font-weight:750; margin:7px 0; text-align:center }
+#judgement { grid-column:1/-1; border-radius:14px; color:#fff7dd; background:linear-gradient(120deg,#114c3f,#09312d); padding:12px 14px; margin-top:9px }
+#judgement strong { font-size:17px }
+#judgement span { display:block; font-size:13px; margin:4px 0 9px }
+#judge { background:#ffda89; color:#193c31; font-weight:850; border-radius:9px; padding:7px 12px; width:100% }
+#judge:disabled { opacity:.65 }
+#clear-verdict { color:#fff8e2; font-weight:800; text-decoration:underline; width:100%; padding-top:8px }

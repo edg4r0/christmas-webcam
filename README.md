@@ -59,7 +59,7 @@ Choose **Movie cards** to freeze the current frame. Choose a Grinch, Buddy the E
 - Pick **Snowy Village**, **Cozy Cabin**, **Northern Lights** or **Upload** to choose a local JPEG, PNG or WebP. **None** shows your real surroundings when the camera is on.
 - **M** mirrors the camera, **S** toggles animated snow, **F** toggles full screen and **P** downloads the finished frame as a 1280 × 720 PNG.
 - The speaker button enables short bell sounds on your device. Camera settings let you choose a different webcam.
-- The tracker follows one face and considers up to two hands. Use good lighting, keep fingers in frame, and leave room above your head for hats. Overlapping hands and low contrast can confuse detection or soften the edges of the background mask.
+- The tracker follows up to three faces and considers up to two hands. Use good lighting, keep fingers in frame, and leave room above your head for hats. Overlapping hands and low contrast can confuse detection or soften the edges of the background mask.
 
 ## Video calls
 
@@ -81,10 +81,18 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The first command checks gesture classification and timing. Browser tests use a simulated camera and the production build to check model loading, photo export, local requests, the clean output window, camera release, permission denial, mobile layout, collection shortcuts, custom artwork and four card exports. Set `CHROMIUM_PATH` to use an existing Chromium executable. See the [bridge guide](bridge/README.md) for Python tests.
+The first command checks gesture classification, player matching and eyebrow timing. Browser tests use a simulated camera and the production build to check model loading, photo export, local requests, the clean output window, camera release, permission denial, mobile layout, collection shortcuts, custom artwork and four card exports. Set `CHROMIUM_PATH` to use an existing Chromium executable. See the [bridge guide](bridge/README.md) for Python tests.
 
 ## Credits
 
 The idea for gesture-controlled webcam effects came from [Nicovic17/webcam_memes](https://github.com/Nicovic17/webcam_memes). JollyCam is an independent implementation with original Canvas costumes, six AI-generated scenes and twelve AI-generated character portraits, and synthesized sound effects. It includes no files from the reference project.
 
 Tracking uses Google’s [MediaPipe Tasks](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) and the official [hand](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) and [selfie segmentation](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter) models. Icons come from Lucide. Nunito, Fredoka One and Lobster Two are bundled via Fontsource. The build places third-party notices in `dist/licenses/`.
+
+## Belsnickel’s verdict
+
+Open [Legends](https://jollycam.edortiz82.chatgpt.site/?pack=legends) and start the camera. Up to three people share the selected look. Each face has independent expression tracking. Keep faces separated and well lit. Players who overlap or leave the frame can lose their verdicts.
+
+Select Belsnickel with **1** or a spread palm. Relax your eyebrows, then raise them for a moment to draw a random **Impish** or **Admirable** badge. Lower them before trying again after the 4.5-second cooldown. **Judge everyone** immediately deals a new result to everyone in view. The badges stay in photos and call output until cleared, replaced or the filter changes. Results are random and make no assessment of the people on camera.
+
+The masks use landmark depth to adjust the portrait and its lighting as each head turns. They are textured effects, so strong side profiles and occlusions can still break the illusion.

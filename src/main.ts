@@ -60,7 +60,7 @@ function track(result: Tracking) {
   const hint = gestures && !dialog.open
     ? filters.handleGesture(result.gesture, result.trigger, result.progress)
     : ''
-  progress(hint || (studio.filter && !result.face ? 'Move your face into view' : ''))
+  progress(hint || (studio.filter && !result.players.length ? 'Move your face into view' : ''))
 }
 
 function trackingError(message: string) {
