@@ -1,14 +1,15 @@
 import { sets } from './filters'
 import { button, byId } from './ui'
 import type { CostumeId } from './effects'
-import type { Guest } from './effects/guest'
+
 import type { Tracking, Face, Shoulders } from './vision'
 
 type Player=Tracking['players'][number]
-type Look=CostumeId|Guest|null
+type Look=CostumeId|null
 type C=CanvasRenderingContext2D
-const coats=new Image()
-coats.src='./coats.png'
+const original=new Image(),extra=new Image()
+extra.src='./wardrobe.png'
+original.src='./coats.png'
 const looks=Object.values(sets).flat()
 export class Party {
   coats=false
@@ -83,13 +84,15 @@ export class Party {
 }
 
 export function dress(c:C,face:Face,look:Look,pose?:Shoulders,knit=false,override:number|null=null){
-  if(!coats.naturalWidth)return
+
   const {chin,forehead}=face
   const h=Math.hypot(chin.x-forehead.x,chin.y-forehead.y)
   const id=typeof look==='string'?look:''
-  const style=override??(['father','maker','tinker','elf','fairy','plum','present'].includes(id)?1:
+  const choice=override??(id==='queen'||id==='frost'?4:id==='gingerbread'?5:id==='carol'?6:id==='beanie'?7:['father','maker','tinker','elf','fairy','plum','present'].includes(id)?1:
     ['krampus','belsnickel','ebenezer','scrooge','marley','yeti','reindeer'].includes(id)?2:
     ['haunted','past','nutcracker','soldier','queen','winter','frost'].includes(id)?3:0)
+  const coats=choice>=4?extra:original,style=choice%4
+  if(!coats.naturalWidth)return
   let x=chin.x,y=chin.y+.31*h,w=3.35*h,roll=0
   if(pose){
     const dx=(pose.right.x-pose.left.x)*1280,dy=(pose.right.y-pose.left.y)*720

@@ -85,35 +85,10 @@ test('character filters reuse the shortcuts and update the gesture guide', async
   await expect(page.locator('#signs div')).toHaveCount(6)
   await expect(page.locator('#signs div').nth(1)).toHaveText('Tinker ElfPeace sign')
   await page.click('#close')
-  await page.click('#classics')
+  await page.click('#characters')
   await expect(page.locator('[data-id=party]')).toHaveAttribute('aria-pressed','true')
   await page.keyboard.press('0')
   await expect(page.locator('.filter[aria-pressed=true]')).toHaveCount(0)
-})
-
-test('a custom cast member can be fitted, selected by key and removed locally', async ({ page }) => {
-  await page.goto('/')
-  await page.click('#cast')
-  await page.keyboard.press('3')
-  await page.setInputFiles('#cast-file', 'public/village.png')
-  await page.fill('#cast-name', 'North Star')
-  await page.selectOption('#cast-place','side')
-  await page.locator('#cast-size').fill('65')
-  await page.locator('#cast-lift').fill('12')
-  await page.click('#cast-save')
-  const tile = page.locator('[data-id=guest-3]')
-  await expect(tile).toHaveAccessibleName('North Star')
-  await expect(tile).toHaveAttribute('aria-pressed','true')
-  await page.keyboard.press('3')
-  await expect(tile).toHaveAttribute('aria-pressed','false')
-  await page.click('#characters')
-  await page.click('#cast')
-  await page.getByRole('button',{ name:'Edit North Star' }).click()
-  await expect(page.locator('#cast-place')).toHaveValue('side')
-  await expect(page.locator('#cast-size')).toHaveValue('65')
-  await expect(page.locator('#cast-lift')).toHaveValue('12')
-  await page.click('#cast-remove')
-  await expect(tile).toHaveAccessibleName('Add image 3')
 })
 
 test('video background loops silently and can pause or switch scenes',async({page})=>{
@@ -180,6 +155,7 @@ test('mask shortcuts, gesture hints, hat adjustment and scene exports', async ({
   }
   await page.click('#effects-tab')
   await page.click('#characters')
+  await page.locator('#pages button').nth(2).click()
   await expect(page.locator('#fit-label')).toHaveText('Hat height')
   await expect(page.locator('#height')).toHaveValue('0')
   await page.locator('#height').fill('10')
@@ -190,12 +166,12 @@ test('mask shortcuts, gesture hints, hat adjustment and scene exports', async ({
 test('mask sizing keeps a separate setting from hats', async ({ page }) => {
   await page.goto('/?pack=masks')
   await page.locator('#height').fill('12')
-  await page.click('#classics')
+  await page.click('#characters')
   await page.locator('#height').fill('8')
   await page.click('#masks')
   await expect(page.locator('#height')).toHaveValue('12')
   await page.click('#center-hat')
-  await page.click('#classics')
+  await page.click('#characters')
   await expect(page.locator('#height')).toHaveValue('8')
 })
 
@@ -336,7 +312,7 @@ test('extra controls reset on a phone and video defaults to a silent microphone'
   await expect(page.locator('#record')).toBeDisabled()
   await page.click('[data-fx=costumes]')
   await page.click('#knit')
-  await page.click('[data-fx=snowfall]')
+  await page.click('#video-tab')
   await page.fill('#snow','74')
   await expect(page.locator('#amount')).toHaveText('74%')
   await page.click('#globe')
@@ -416,7 +392,7 @@ test('browse 42 looks and switch outfits independently',async({page})=>{
   await page.setViewportSize({width:360,height:780})
   await page.goto('/')
   const looks=new Set<string>()
-  for(const name of ['classics','characters','masks']){
+  for(const name of ['characters','masks']){
     await page.click('#'+name)
     const pages=page.locator('#pages button')
     for(let i=0;i<await pages.count();i++){
@@ -437,4 +413,25 @@ test('browse 42 looks and switch outfits independently',async({page})=>{
   await page.click('#reset')
   await expect(page.locator('#wardrobe [aria-pressed=true]')).toHaveCount(0)
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(360)
+})
+
+test('Video contains the snow controls, scene motion and four overlays',async({page})=>{
+  await page.goto('/')
+  await expect(page.locator('.packs button')).toHaveText(['Characters','Masks'])
+  await expect(page.locator('#cast,#edit-cast')).toHaveCount(0)
+  await expect(page.locator('[data-coat]')).toHaveCount(8)
+  await page.click('#video-tab')
+  await expect(page.locator('#snow')).toBeVisible()
+  await page.fill('#snow','0')
+  for(const scene of ['mansion','tower']){
+    const tile=page.locator('[data-scene='+scene+']')
+    await tile.locator('img').evaluate((img:HTMLImageElement)=>img.decode())
+    await tile.click()
+    await expect(tile).toHaveAttribute('aria-pressed','true')
+  }
+  for(const overlay of ['gold','ribbon','embers','bokeh']){
+    await page.selectOption('#atmosphere',overlay)
+    await expect(page.locator('#cinema')).toHaveAttribute('aria-pressed','true')
+    await page.click('#cinema')
+  }
 })

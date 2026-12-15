@@ -46,7 +46,7 @@ let popout: Window | null = null
 let clean: CanvasRenderingContext2D | null = null
 
 setup()
-const filters = setupFilters(studio, show)
+const filters = setupFilters(studio)
 
 function progress(message: string) {
   const activity = byId('activity')
@@ -225,6 +225,11 @@ for(const tab of document.querySelectorAll<HTMLButtonElement>('[data-fx]')){
     }
     document.querySelector('.dock')!.scrollTop=0
   }
+}
+const atmosphere=byId<HTMLSelectElement>('atmosphere')
+atmosphere.onchange=()=>{
+  studio.atmosphere=atmosphere.value
+  if(atmosphere.value&&!studio.party.motion)button('cinema').click()
 }
 const snow=byId<HTMLInputElement>('snow')
 let lastSnow=35

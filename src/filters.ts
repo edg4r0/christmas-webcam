@@ -1,10 +1,7 @@
 import {winterFace} from './effects/winter'
 import { isMask, portraits } from './effects/masks'
-import { createElement, ImagePlus, Pencil } from 'lucide'
 import { button, byId, chime } from './ui'
-import { editCast } from './cast-editor'
 import { drawIcon, type CostumeId } from './effects'
-import type { Guest } from './effects/guest'
 import type { Studio } from './studio'
 import type { Gesture } from './vision'
 
@@ -49,10 +46,9 @@ const gestures = [
   ['fist','Closed fist'], ['point','Index up'], ['rock','Index + pinky'],
 ] as const
 
-type Pack = keyof typeof sets | 'cast'
+type Pack = keyof typeof sets
 
-function icon(look: Studio['filter']) {
-  if (!look) return createElement(ImagePlus)
+function icon(look: CostumeId) {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 200
   const ctx = canvas.getContext('2d')!
@@ -62,24 +58,14 @@ function icon(look: Studio['filter']) {
     if (isMask(look) && !portraits.complete) portraits.addEventListener('load', paint, { once:true })
     else paint()
   }
-  else {
-    const { image } = look
-    const ratio = 192 / Math.max(image.width, image.height)
-    ctx.scale(ratio, ratio)
-    ctx.drawImage(image, -image.width / 2, -image.height / 2)
-  }
   return canvas
 }
 
-export function setupFilters(studio: Studio, show: (page:string) => void) {
-  const cast: (Guest | null)[] = gestures.map(() => null)
+export function setupFilters(studio: Studio) {
   let pack: Pack = 'classics'
   let selected: number | null = 0
 
   function slot(i: number) {
-    if (pack === 'cast') {
-      return { look: cast[i], label: cast[i]?.name ?? 'Add image', color: '#eef7ef' }
-    }
     const [look, label, color] = sets[pack][i]
     return { look, label, color }
   }
@@ -104,17 +90,7 @@ export function setupFilters(studio: Studio, show: (page:string) => void) {
     }
   }
 
-  function edit(i: number) {
-    show('edit-cast')
-    editCast(i, cast[i], next => {
-      cast[i] = next
-      render()
-      select(next ? i : selected === i ? null : selected)
-    })
-  }
-
   function toggle(i: number) {
-    if (!slot(i).look) return edit(i)
     select(i === selected ? null : i)
   }
 
@@ -128,9 +104,9 @@ export function setupFilters(studio: Studio, show: (page:string) => void) {
       cell.className = 'filter-slot'
       const tile = document.createElement('button')
       tile.className = 'filter'
-      tile.dataset.id = typeof look === 'string' ? look : 'guest-' + (i + 1)
+      tile.dataset.id = look
       tile.title = label + ' • ' + gesture + ' or ' + (i + 1)
-      tile.ariaLabel = look ? label : 'Add image ' + (i + 1)
+      tile.ariaLabel = label
       tile.style.setProperty('--tint', color)
       const key = document.createElement('kbd')
       key.textContent = String(i+1)
@@ -145,26 +121,18 @@ export function setupFilters(studio: Studio, show: (page:string) => void) {
       tile.append(key, icon(look), caption, sign)
       tile.onclick = () => toggle(i)
       cell.append(tile)
-      if (pack === 'cast' && look) {
-        const change = document.createElement('button')
-        change.className = 'edit-guest'
-        change.ariaLabel = change.title = 'Edit ' + label
-        change.append(createElement(Pencil))
-        change.onclick = () => edit(i)
-        cell.append(change)
-      }
       tiles.append(cell)
       const row = document.createElement('div')
       const hint = document.createElement('span')
       hint.textContent = gesture
-      row.append(icon(look), look ? label : 'Empty slot ' + (i + 1), hint)
+      row.append(icon(look), label, hint)
       signs.append(row)
     }
   }
 
   const groups:Record<string,Pack[]>={
-    classics:['classics','festive'],characters:['characters','friends'],
-    masks:['masks','legends','tales'],cast:['cast']
+    characters:['classics','festive','characters','friends'],
+    masks:['masks','legends','tales']
   }
   function changePack(next:Pack){
     pack=next

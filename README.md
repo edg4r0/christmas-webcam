@@ -1,8 +1,8 @@
 # JollyCam 🎄
 
-Turn your webcam into a Christmas photo booth. Try 42 gesture-controlled looks, loop a video behind you or bring your own artwork into a video call.
+Turn your webcam into a Christmas photo booth. Try 42 gesture-controlled looks, loop a video behind you or wear a tracked costume in a video call.
 
-![JollyCam showing the snowy village and the new Characters page](docs/jollycam.png)
+![JollyCam showing Home for Christmas and the new Characters page](docs/jollycam.png)
 
 ## Run from source
 
@@ -23,9 +23,9 @@ If you have a prebuilt download containing `dist/`, you can skip npm and run `py
 
 ## Choose a filter
 
-Pick **Classics**, **Characters** or **Masks** and choose a numbered range. Each page maps to the same six shortcuts. Each tile shows the matching hand sign. Click a tile, press a number, or hold a sign beside your face for about 0.4 seconds. Lower your hand, then repeat the sign to remove the filter. Use **Reset** or **0** to clear it immediately. Turn off **Hand gestures** for manual control.
+Pick **Characters** or **Masks** and choose a numbered range. Each page maps to the same six shortcuts. Each tile shows the matching hand sign. Click a tile, press a number, or hold a sign beside your face for about 0.4 seconds. Lower your hand, then repeat the sign to remove the filter. Use **Reset** or **0** to clear it immediately. Turn off **Hand gestures** for manual control.
 
-| Key | Gesture | Classics 1–6 | Characters 1–6 | Masks 1–6 | Masks 7–12 | Masks 13–18 |
+| Key | Gesture | Characters 1–6 | Characters 13–18 | Masks 1–6 | Masks 7–12 | Masks 13–18 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Spread palm | Santa | Grumpy Yeti | Santa Claus | Belsnickel | Krampus |
 | 2 | Peace sign | Reindeer | Tinker Elf | Mrs. Claus | Snow Queen | Father Christmas |
@@ -34,7 +34,7 @@ Pick **Classics**, **Characters** or **Masks** and choose a numbered range. Each
 | 5 | Index finger up | Gingerbread | Jack Frost | Jacob Marley | Sugar Plum | Haunted Toy |
 | 6 | Index and pinky up | Party Specs | Sugar Plum Fairy | Ghost of Christmas Present (Yule Spirit) | Old Man Winter | Mall Santa |
 
-| Key | Classics 7–12 | Characters 7–12 |
+| Key | Characters 7–12 | Characters 19–24 |
 | --- | --- | --- |
 | 1 | Cocoa Beanie | Polar Bear |
 | 2 | Holly Wreath | Holly Fox |
@@ -51,16 +51,12 @@ Use **Mask size** to expand the Christmas masks or gingerbread face. Use **Hat h
 
 [See the eighteen Christmas masks blink, smile and turn](docs/mask-expressions.png)
 
-Switching collections keeps the same numbered selection if that slot has artwork. The gesture guide updates with the collection. Add `?pack=characters` to the app URL to open directly in Characters.
-
-### My cast
-
-Choose **My cast → Add image** to assign your own artwork to one of six gesture slots. Use a transparent PNG or WebP for a cutout, or a JPEG for a rectangular image. Pick a position on your face, above your head or beside you. Adjust size and height, then click **Use character**. The pencil button lets you adjust, replace or remove it. These slots last until you reload or close the page.
+Switching collections keeps the same numbered selection. The gesture guide updates with the collection. Add `?pack=characters` to the app URL to open directly in Characters.
 
 ### Camera controls
 
 - Use the toolbar below the preview to start or stop your camera, take a photo, record or connect to a call. Close the side panel for more preview space.
-- Open **Effects** for Faces, Costumes, Snow and Voice. Adjust snowfall from 0 to 100%. Press **S** to toggle your chosen amount.
+- Open **Effects** for Faces, Costumes and Voice. In **Video**, adjust snowfall from 0 to 100%. Press **S** to toggle your chosen amount.
 - Open **Video** and select **Add video** to choose a browser-compatible video such as MP4 or WebM. Videos loop silently. Pause to hold a frame or choose another scene to stop playback. **None** shows your real surroundings.
 - Costumes follow each person's shoulders, elbows and wrists. Short tracking gaps hold the last arm position. Face areas stay clear of sleeves and collars.
 - **M** mirrors the camera, **S** toggles animated snow, **F** toggles full screen and **P** downloads the finished frame as a 1280 × 720 PNG.
@@ -87,7 +83,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The first command checks gesture classification, player matching and eyebrow timing. Browser tests use a simulated camera and the production build to check model loading, photo export, local requests, the clean output window, camera release, permission denial, mobile layout, collection shortcuts, custom artwork and looping video backgrounds. Set `CHROMIUM_PATH` to use an existing Chromium executable. See the [bridge guide](bridge/README.md) for Python tests.
+The first command checks gesture classification, player matching and eyebrow timing. Browser tests use a simulated camera and the production build to check model loading, photo export, local requests, the clean output window, camera release, permission denial, mobile layout, collection shortcuts, background effects and looping video backgrounds. Set `CHROMIUM_PATH` to use an existing Chromium executable. See the [bridge guide](bridge/README.md) for Python tests.
 
 ## Credits
 
@@ -99,7 +95,11 @@ Tracking uses Google’s [MediaPipe Tasks](https://ai.google.dev/edge/mediapipe/
 
 Turn on **Split cast** to give up to three people different looks. The selectors follow the preview from left to right. Choosing **Shared filter** connects that player to the tiles and gesture controls. When someone leaves the frame or crosses another face, tracking can lose their assignment.
 
-In **Effects → Costumes**, select Santa velvet, Workshop elf, Winter fur, Toy soldier or Ugly sweater. Select the same tile again to take it off. **Match face** chooses a jacket automatically. Enabling a costume loads the [MediaPipe pose model](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) on demand. Show your shoulders for the best fit. The four matching jackets follow the shoulders and fall back to face size if tracking is uncertain. Each sleeve follows the shoulder, elbow and wrist independently. Step back so all six joints are visible. A hidden wrist uses an estimated position. A hidden elbow leaves that sleeve in its resting pose. **Scene motion** controls the ten built-in scenes. It starts off when the device requests reduced motion.
+In **Effects → Costumes**, select Santa velvet, Workshop elf, Winter fur, Toy soldier, Ice palace, Gingerbread, Victorian caroler, Candy cane or Ugly sweater. Select the same tile again to take it off. **Match face** chooses a jacket automatically. Enabling a costume loads the [MediaPipe pose model](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) on demand. Show your shoulders for the best fit. The outfits follow the shoulders and fall back to face size if tracking is uncertain. Each sleeve follows the shoulder, elbow and wrist independently. Step back so all six joints are visible. A hidden wrist uses an estimated position. A hidden elbow leaves that sleeve in its resting pose. **Scene motion** controls the twelve built-in scenes and the selected overlay. It starts off when the device requests reduced motion.
+
+### Background effects
+
+In **Video**, try Home for Christmas for a decorated brick mansion or Christmas Eve Rooftop for a downtown skyline. The scenes are original interpretations inspired by Home Alone and Die Hard. Choose Golden sparkles, Holiday confetti, Floating embers or Fairy lights to animate the background behind you. Turn off **Scene motion** to pause these effects. Snowfall and Snow globe have separate controls.
 
 ### Generate a background
 

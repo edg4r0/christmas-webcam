@@ -51,6 +51,7 @@ function toyTrain(c:C,t:number){
 }
 export function scenery(c:C,scene:string|undefined,t:number){
   if(!scene||scene==='upload')return
+  details(c,scene,t)
   c.save()
   if(scene==='workshop')toyTrain(c,t)
   if(scene==='sleigh'||scene==='airport'){
@@ -94,6 +95,74 @@ export function scenery(c:C,scene:string|undefined,t:number){
       const f=Math.max(0,Math.sin(t*1.9+i*17))**8
       c.save();c.translate(213+i*313%890,15+i*i*79%295);c.scale(f,f)
       c.fillStyle='#fff4ce';c.fill(star);c.restore()
+    }
+  }
+  c.restore()
+}
+
+// Extra particles are drawn before the person, in the same space as the backdrop.
+export function ambiance(c:C,kind:string,t:number){
+  c.save()
+  const ribbon=kind==='ribbon',bokeh=kind==='bokeh'
+  for(let i=0;i<(bokeh?32:80);i++){
+    const f=(i*.618+t*(.035+.008*(i%7))*(ribbon?2:1))%1
+    const x=i*353%1320+28*Math.sin(i+t*.65+f*5),y=800*(ribbon?f:1-f)-40
+    c.save()
+    c.translate(x,y)
+    c.globalAlpha=Math.sin(Math.PI*f)
+    if(ribbon){
+      c.rotate(i+t*2)
+      c.fillStyle=['#df2145','#ffcf66','#24b48b','#edfaff'][i%4]
+      c.fillRect(-4,-7,8*Math.cos(i+t*4),14)
+    }else if(bokeh){
+      c.globalAlpha*=.22
+      c.fillStyle=['#ffe6a1','#ff968e','#92efff'][i%3]
+      c.beginPath();c.arc(0,0,12+i%6*6,0,7);c.fill()
+    }else if(kind==='gold'){
+      const r=.15+.8*Math.pow(Math.cos(t*1.5+i),6)
+      c.scale(r,r);glow(c,0,0,26,.55);c.fillStyle='#ffedab';c.fill(star)
+    }else{
+      glow(c,0,0,12,.65)
+      c.fillStyle='#ffad54';c.beginPath();c.arc(0,0,1+i%3,0,7);c.fill()
+    }
+    c.restore()
+  }
+  c.restore()
+}
+
+function details(c:C,scene:string,t:number){
+  c.save()
+  c.globalCompositeOperation='screen'
+  if(scene==='mansion'){
+    for(const x of [286,424,864,998]){
+      glow(c,x,443,68,.2+.12*Math.sin(t*1.8+x))
+    }
+    for(let i=0;i<72;i++){
+      const x=i%2?85:1195
+      glow(c,x+36*Math.sin(i*19),65+i*7,13,.85*Math.max(0,Math.sin(i*7+t*3))**4)
+    }
+  }else if(scene==='tower'){
+    glow(c,1000,21,34,.95*Math.max(0,Math.cos(t*3))**8)
+    for(let i=0;i<12;i++){
+      const f=(t*.12+i*.0833)%1
+      glow(c,155-46*Math.sin(f*3.6),469+53*f,6,.95)
+    }
+    const x=(t*38)%1050-130
+    if(x<790)glow(c,x,210-x*.14,8,.5+.48*Math.cos(t*5))
+  }else if(['village','lights','sleigh','airport'].includes(scene)){
+    const f=(t/11)%1
+    if(f<.25){
+      const x=190+f*3000,y=15+f*510
+      for(let i=0;i<18;i++)glow(c,x-6*i,y-i,5-i*.2,.84-i*.045)
+    }
+  }else if(scene==='train'||scene==='london'){
+    const f=t*(scene==='train'?.26:.12)%1
+    glow(c,1280*f,scene==='train'?245:540,155,Math.sin(f*Math.PI)*.32)
+  }else{
+    // Warm dust in lamplight, confined to the indoor scenes.
+    for(let i=0;i<42;i++){
+      const f=(i*.381+t*.055)%1
+      glow(c,i*337%1280+18*Math.sin(t+i),720*(1-f),4+i%6,.52*Math.sin(f*Math.PI))
     }
   }
   c.restore()

@@ -1,9 +1,9 @@
 import { PoseFilter } from './vision/stabilize'
 import { globe } from './globe'
 import { Party, dress } from './party'
-import { scenery } from './scenery'
+import { scenery, ambiance } from './scenery'
 import { Verdict } from './vision/players'
-import { drawGuest, type Guest } from './effects/guest'
+
 import { drawCostume, type CostumeId } from './effects'
 import type { Face, Tracking, Shoulders } from './vision'
 
@@ -105,9 +105,10 @@ export class Studio {
   private sceneLayer = layer()
   private cachedScene?: string
   private flareStart = -Infinity
-  filter: CostumeId | Guest | null = null
+  filter: CostumeId | null = null
   mirror = true
   readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+  atmosphere=""
   snow = this.reducedMotion ? 0 : 35
 
   constructor(canvas: HTMLCanvasElement, poster: HTMLImageElement) {
@@ -201,6 +202,7 @@ export class Studio {
       c.fillStyle = '#14385b'
       c.fillRect(0, 0, width, height)
     }
+    if(backdrop&&this.party.motion&&this.atmosphere)ambiance(c,this.atmosphere,time)
     // Never expose the unmasked room while waiting for a replacement background.
     if (live && (!backdrop || this.hasMatte)) {
       let person = this.source
@@ -237,7 +239,7 @@ export class Studio {
       for(const {face,expression,id} of this.players) {
         const look=this.party.look(id,this.filter)
         if (typeof look === 'string') drawCostume(c, look, face, this.reducedMotion ? 0 : time, expression, this.hatHeight, this.maskFit)
-        else if(look) drawGuest(c, look, face)
+
       }
       c.restore()
       if(!document.getElementById('judgement')!.hidden)this.badges(c)
