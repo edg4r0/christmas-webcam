@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { classify, GestureHold } from './gestures.ts'
+
+// Pixel coordinates in MediaPipe order, from wrist to each fingertip.
+const straight = [
+  [[65, 114], [59, 78], [54, 54], [50, 31]],
+  [[93, 105], [95, 64], [97, 37], [99, 12]],
+  [[121, 111], [125, 73], [128, 49], [131, 28]],
+  [[145, 125], [158, 100], [165, 83], [172, 67]],
+]
+const curled = [
+  [[65, 114], [66, 92], [72, 114], [78, 135]],
+  [[93, 105], [93, 82], [93, 110], [94, 133]],
+  [[121, 111], [121, 91], [117, 115], [114, 137]],
+  [[145, 125], [147, 109], [140, 129], [135, 145]],
+]
+function hand(fingers, thumb) {
+  const joints = straight.flatMap((finger, i) => fingers[i] ? finger : curled[i])
+  return [[100, 190], ...thumb, ...joints].map(([x, y]) => ({ x, y }))
+}
+
+const tucked = [[61, 165], [46, 139], [68, 126], [89, 124]]
+const spread = [[61, 165], [40, 145], [21, 129], [5, 111]]
+const raised = [[53, 153], [35, 118], [28, 85], [23, 54]]
+for (const [label, points] of [
+  ['palm', hand([1, 1, 1, 1], spread)],
+  ['peace', hand([1, 1, 0, 0], tucked)],
+  ['thumb', hand([0, 0, 0, 0], raised)],
+  ['fist', hand([0, 0, 0, 0], tucked)],
+  ['point', hand([1, 0, 0, 0], tucked)],
+  ['rock', hand([1, 0, 0, 1], tucked)],
+]) {
+  test(`detects ${label} on either hand at different sizes`, () => {
+    assert.equal(classify(points), label)
+    assert.equal(classify(points.map(({ x, y }) => ({ x: 320 - x / 2, y: y / 2 }))), label)
+  })
+}
+
+test('an incomplete hand or an unsupported finger combination has no command', () => {
+  assert.equal(classify(hand([1, 1, 1, 1], spread).slice(0, 15)), null)
+  assert.equal(classify(hand([0, 0, 1, 1], tucked)), null)
+})
+
+test('straight fingers resting close together do not count as a spread palm', () => {
+  const relaxed = hand([1, 1, 1, 1], spread)
+  for (const [i, x] of [66, 92, 117, 145].entries()) relaxed[8 + i * 4].x = x
+  assert.equal(classify(relaxed), null)
+})
+
+test('holding fires once and releasing rearms the same gesture', () => {
+  const hold = new GestureHold()
+  for (let t = 0; t <= 1500; t += 100) {
+    const { trigger, progress } = hold.update(t >= 700 && t < 1000 ? null : 'peace', t)
+    if (t === 200) assert.equal(progress, 0.5)
+    assert.equal(trigger, t === 400 || t === 1400 ? 'peace' : null)
+  }
+})
+
+test('a brief tracking gap neither fires nor cancels a pending sign', () => {
+  const hold = new GestureHold()
+  for (let t = 0; t < 400; t += 100) hold.update('thumb', t)
+  assert.equal(hold.update(null, 400).trigger, null)
+  assert.equal(hold.update('thumb', 500).trigger, 'thumb')
+  hold.update(null, 600)
+  assert.equal(hold.update('thumb', 700).trigger, null)
+})
+
+test('changing signs and resetting both discard partial holds', () => {
+  const hold = new GestureHold()
+  for (let t = 0; t < 300; t += 100) hold.update('palm', t)
+  for (let t = 300; t < 600; t += 100) assert.equal(hold.update('rock', t).trigger, null)
+  hold.reset()
+  for (let t = 600; t < 900; t += 100) assert.equal(hold.update('rock', t).trigger, null)
+})
+
+test('an interrupted camera feed cannot complete a hold', () => {
+  const hold = new GestureHold()
+  hold.update('thumb', 0)
+  assert.equal(hold.update('thumb', 3000).trigger, null)
+})

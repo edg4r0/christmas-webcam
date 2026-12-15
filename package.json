@@ -1,0 +1,30 @@
+{
+  "name": "christmas-webcam",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "prepare-assets": "node scripts/models.mjs && node scripts/wasm.mjs",
+    "dev": "npm run prepare-assets && vite",
+    "build": "npm run prepare-assets && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node src/vision/gestures.test.mjs",
+    "test:browser": "npm run build && playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito": "^5.3.1",
+    "@fontsource/fredoka-one": "^5.3.1",
+    "@fontsource/lobster-two": "^5.3.1",
+    "@mediapipe/tasks-vision": "^1.4.0",
+    "lucide": "^1.92.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  }
+}

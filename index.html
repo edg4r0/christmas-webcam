@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JollyCam • Christmas Webcam</title>
+  <meta name="theme-color" content="#fffaf0">
+  <link rel="icon" href="./logo.svg">
+  <link rel="preload" href="./village.png" as="image">
+</head>
+<body>
+  <header><div class="wrap">
+    <h1><img src="./logo.svg" alt="">Jolly<span>Cam</span></h1>
+    <svg class="lights" viewBox="0 0 500 72" aria-hidden="true"></svg>
+    <nav>
+      <button id="help"><i data-i="CircleHelp"></i><span>How to use</span></button>
+      <button id="audio" class="round" title="Enable sound effects" aria-label="Sound effects" aria-pressed="false"><i data-i="VolumeX"></i></button>
+      <button id="settings" class="round" title="Camera settings" aria-label="Camera settings"><i data-i="Settings"></i></button>
+    </nav>
+  </div></header>
+  <main class="wrap">
+    <section class="studio" aria-label="Webcam">
+      <div class="stage" id="stage">
+        <canvas id="output" width="1280" height="720" aria-label="Webcam preview"></canvas>
+        <div id="welcome">
+          <div class="greeting"><span>Merry</span><br>Christmas!</div>
+          <button id="start"><i data-i="Video"></i><span>Start camera</span></button>
+        </div>
+        <span class="status" id="status"><b></b><span>Camera off</span></span>
+        <button class="status" id="stop" hidden><i data-i="VideoOff"></i>Stop camera</button>
+        <button id="expand" aria-label="Full screen" title="Full screen"><i data-i="Maximize"></i></button>
+        <div id="activity" role="status" hidden></div>
+        <div id="flash"></div>
+      </div>
+      <div class="toolbar">
+        <button id="mirror" aria-pressed="true" title="Mirror camera (M)"><i data-i="FlipHorizontal"></i>Mirror</button>
+        <button id="snow" aria-pressed="true" title="Toggle falling snow (S)"><i data-i="Snowflake"></i>Snowfall</button>
+        <span class="spacer"></span>
+        <button id="photo" title="Take a photo (P)" disabled><i data-i="Camera"></i>Take photo</button>
+        <button id="calls" title="Connect to OBS or a virtual camera"><i data-i="MonitorUp"></i><span>Use in calls</span></button>
+      </div>
+    </section>
+    <section class="panel filters" aria-labelledby="filters-title">
+      <div class="row">
+        <h2 id="filters-title"><i data-i="Sparkles"></i>Face filters</h2>
+        <button id="reset" title="Clear filter (0)"><i data-i="RotateCcw"></i>Reset</button>
+      </div>
+      <div id="filters"></div>
+      <div class="gestures row">
+        <button id="guide" title="View gesture guide"><i data-i="Hand"></i>Hand gestures<i data-i="CircleHelp"></i></button>
+        <button id="gestures" role="switch" aria-label="Hand gestures" aria-checked="true"></button>
+      </div>
+    </section>
+    <section class="panel backgrounds" aria-labelledby="bg-title">
+      <h2 id="bg-title"><i data-i="Image"></i>Backgrounds</h2>
+      <div id="scenes">
+        <button data-scene="none" aria-pressed="false"><i data-i="Ban"></i>None</button>
+        <button data-scene="village" aria-pressed="true"><img src="./village.png" alt=""><span>Snowy Village</span></button>
+        <button data-scene="cabin" aria-pressed="false"><img src="./cabin.png" alt=""><span>Cozy Cabin</span></button>
+        <button data-scene="lights" aria-pressed="false"><img src="./lights.png" alt=""><span>Northern Lights</span></button>
+        <button data-scene="upload" aria-pressed="false" title="Choose your own image"><i data-i="Upload"></i><span>Upload</span></button>
+      </div>
+      <input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+    </section>
+  </main>
+  <footer><i data-i="LockKeyhole"></i>Camera processing stays on your device</footer>
+  <div id="toast" role="status" hidden></div>
+  <dialog id="dialog">
+    <button id="close" aria-label="Close"><i data-i="X"></i></button>
+    <section id="instructions" hidden>
+      <h2>How to use JollyCam</h2>
+      <ol>
+        <li><strong>Start your camera.</strong> Allow camera access in your browser. JollyCam never asks for microphone access.</li>
+        <li><strong>Pick a look.</strong> Choose a filter and a background, or use gestures. Press 1–6 for a filter and 0 to clear it.</li>
+        <li><strong>Save or share.</strong> Take a photo to save a PNG to your device. Use in calls connects JollyCam to your video app through OBS or a local virtual camera.</li>
+      </ol>
+      <button id="open-guide" class="primary">Gesture guide<i data-i="ArrowRight"></i></button>
+    </section>
+    <section id="gesture-help" hidden>
+      <h2>Hand gestures</h2>
+      <p>Hold a sign beside your face for about half a second. Lower your hand, then repeat the same sign to clear its filter.</p>
+      <div id="signs"></div>
+      <p>Switch on Hand gestures under Face filters to use these shortcuts.</p>
+    </section>
+    <section id="preferences" hidden>
+      <h2>Camera settings</h2>
+      <label for="devices">Camera</label>
+      <select id="devices"><option value="">Default camera</option></select>
+      <p id="device-help">Start the camera to see all available devices.</p>
+      <button class="primary" id="apply">Apply settings</button>
+    </section>
+    <section id="connect" hidden>
+      <h2>Use in video calls</h2>
+      <p id="call-hint">Start your camera first, then come back here.</p>
+      <div id="native" hidden>
+        <h3>Local virtual camera</h3>
+        <p id="bridge-state">Start the output, then choose the virtual camera in your call app.</p>
+        <button id="bridge" class="primary">Start virtual camera</button>
+      </div>
+      <h3>OBS Studio</h3>
+      <p>Open a clean view, then add the JollyCam Output window to OBS using Window Capture. Fit it to the canvas, start OBS Virtual Camera and select it in your call.</p>
+      <button id="popout" class="primary"><i data-i="ExternalLink"></i>Open clean view</button>
+      <p>Keep JollyCam visible in a separate window while you’re on the call. Your browser may pause hidden video.</p>
+    </section>
+  </dialog>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

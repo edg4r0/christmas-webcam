@@ -1,1 +1,68 @@
-# christmas-webcam
+# JollyCam 🎄
+
+Turn your webcam into a Christmas photo booth. Hold up a peace sign to grow antlers, put on Santa’s beard with an open palm, or point up to become a gingerbread cookie. Save a photo or take your look into a video call.
+
+![JollyCam showing the snowy village and six illustrated filters](docs/jollycam.png)
+
+## Run from source
+
+Use [Node.js 24 LTS](https://nodejs.org/) and a recent Chrome or Edge browser with WebGL enabled.
+
+```sh
+git clone https://github.com/edg4r0/christmas-webcam.git
+cd christmas-webcam
+npm ci
+npm run dev
+```
+
+Open the localhost link printed in the terminal. Click **Start camera** and allow camera access. The first run downloads three MediaPipe models from Google and checks their SHA-256 digests. The browser loads models, fonts, and artwork from the same server as the app.
+
+For a production build, run `npm run build` followed by `npm run preview`. The resulting `dist/` folder can also be served from a static HTTPS site. Camera access requires localhost or HTTPS. Opening the HTML file directly won’t work.
+
+If you have a prebuilt download containing `dist/`, you can skip npm and run `python start.py` with Python 3.11 or newer. Use `python3` on macOS or Linux, or `py` on Windows.
+
+## Choose a filter
+
+Click a tile, press a number, or hold a sign beside your face for about 0.4 seconds. Lower your hand, then repeat the sign to remove the filter. Use **Reset** or **0** to clear it immediately. Turn off **Hand gestures** for manual control.
+
+| Key | Filter | Gesture |
+| --- | --- | --- |
+| 1 | Santa | Open palm with fingers spread |
+| 2 | Reindeer | Peace sign |
+| 3 | Elf | Thumbs up |
+| 4 | Snowman | Closed fist |
+| 5 | Gingerbread | Index finger up |
+| 6 | Party Specs | Index and pinky up |
+
+- Pick **Snowy Village**, **Cozy Cabin**, **Northern Lights** or **Upload** to choose a local JPEG, PNG or WebP. **None** shows your real surroundings when the camera is on.
+- **M** mirrors the camera, **S** toggles animated snow, **F** toggles full screen and **P** downloads the finished frame as a 1280 × 720 PNG.
+- The speaker button enables short bell sounds on your device. Camera settings let you choose a different webcam.
+- The tracker follows one face and considers up to two hands. Use good lighting, keep fingers in frame, and leave room above your head for hats. Overlapping hands and low contrast can confuse detection or soften the edges of the background mask.
+
+## Video calls
+
+**OBS Studio** works with the browser app. Click **Use in calls → Open clean view**. Add the **JollyCam Output** window as a Window Capture source in OBS. Crop the browser frame if needed, fit the source to the canvas, start OBS Virtual Camera and select that camera in your meeting. Keep JollyCam visible in a separate window to avoid background-tab throttling.
+
+**Direct virtual camera** is an optional [Python bridge](bridge/README.md) for an installed OBS Virtual Camera driver or Linux v4l2loopback. It runs on your computer and sends the rendered frames to the driver. Only one program can drive a virtual camera at a time.
+
+## Privacy
+
+JollyCam runs face, hand and person detection in a local web worker. Webcam frames, landmarks and uploaded backgrounds stay on your device. The worker restricts fetch requests to the app’s origin. No microphone is requested. A photo is saved only when you take one. Stopping the camera releases the input and closes the call output.
+
+Virtual camera feeds are available to other programs allowed to access that camera. A meeting or streaming app can transmit the feed when you choose it.
+
+## Tests
+
+```sh
+npm test
+npx playwright install chromium
+npm run test:browser
+```
+
+The first command checks gesture classification and timing. Browser tests use a simulated camera and the production build to check model loading, photo export, local requests, the clean output window, camera release, permission denial and mobile layout. Set `CHROMIUM_PATH` to use an existing Chromium executable. See the [bridge guide](bridge/README.md) for Python tests.
+
+## Credits
+
+The idea for gesture-controlled webcam effects came from [Nicovic17/webcam_memes](https://github.com/Nicovic17/webcam_memes). JollyCam is an independent implementation with original Canvas costumes, three AI-generated Christmas illustrations, and synthesized sound effects. It includes no files from the reference project.
+
+Tracking uses Google’s [MediaPipe Tasks](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) and the official [hand](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) and [selfie segmentation](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter) models. Icons come from Lucide. Nunito, Fredoka One and Lobster Two are bundled via Fontsource. The build places third-party notices in `dist/licenses/`.
