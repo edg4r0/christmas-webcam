@@ -14,6 +14,7 @@ export interface Face {
 }
 
 export type Tracking = ReturnType<GestureHold['update']> & {
+  hand: Point | null
   face: Face | null
   /** Unmirrored person matte in the alpha channel, scaled to the whole frame. */
   mask: ImageData | null

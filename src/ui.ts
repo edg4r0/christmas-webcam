@@ -42,11 +42,13 @@ export function toast(message: string) {
 
 let sound: AudioContext | undefined
 export function chime(index: number) {
-  if (!sound || button('audio').ariaPressed !== 'true') return
+  if (document.body.classList.contains('no-cheer') || !sound || button('audio').ariaPressed !== 'true') return
   const pitch = [523, 587, 659, 698, 784, 880][index % 6]
-  for (const [step, frequency] of [pitch, pitch * 1.5, pitch * 2].entries()) {
+  const tones = index===6 ? [156,115,85] : index===7 ? [523,659,784,1046] : [pitch,pitch*1.5,pitch*2]
+  for (const [step, frequency] of tones.entries()) {
     const t = sound.currentTime + step * .105
     const note = sound.createOscillator(), gain = sound.createGain()
+    if(index===6)note.type='sawtooth'
     note.frequency.value = frequency
     gain.gain.setValueAtTime(.0001, t)
     gain.gain.exponentialRampToValueAtTime(.065, t + .012)

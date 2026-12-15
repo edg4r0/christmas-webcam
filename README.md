@@ -53,6 +53,25 @@ Choose **Movie cards** to freeze the current frame. Choose a Grinch, Buddy the E
 - The speaker button enables short bell sounds on your device. Camera settings let you choose a different webcam.
 - The tracker follows one face and considers up to two hands. Use good lighting, keep fingers in frame, and leave room above your head for hats. Overlapping hands and low contrast can confuse detection or soften the edges of the background mask.
 
+## C1 Chaos
+
+Open **C1 Chaos** under Face filters or add `?pack=c1` to the URL. This is an unofficial ConductorOne holiday parody. Every ticket, decision and score is fictional. The app has no connection to your identity system and never changes access.
+
+| Key | Gesture | Reaction |
+| --- | --- | --- |
+| 1 | Spread palm | Revoke permissions in a puff of smoke |
+| 2 | Peace sign | JIT Santa for 30 seconds |
+| 3 | Thumbs up | Grant access with confetti |
+| 4 | Fist | Deny access with a red border and optional buzzer |
+| 5 | Index up | Least privilege shrinks your video |
+| 6 | Index and pinky | Super admin crown, glowing eyes and 9,999 permissions |
+
+Choose **Review apocalypse**, **Baton mode**, **Demo gods**, **Sales engineering** or **SOC 2 Santa** below the camera. Baton mode tracks your fingertip even when gesture shortcuts are off. Move left to approve, right to deny, then back to center for the next request. Switch on the speaker for sound effects.
+
+**Revoke all holiday cheer** turns the feed grayscale and silences effects. Click **Restore holiday cheer** to bring the color back. The overlays appear in photos and the clean call feed, so everyone on the call can enjoy the joke.
+
+![C1 Chaos gallery](docs/c1-chaos.png)
+
 ## Video calls
 
 **OBS Studio** works with the browser app. Click **Use in calls → Open clean view**. Add the **JollyCam Output** window as a Window Capture source in OBS. Crop the browser frame if needed, fit the source to the canvas, start OBS Virtual Camera and select that camera in your meeting. Keep JollyCam visible in a separate window to avoid background-tab throttling.

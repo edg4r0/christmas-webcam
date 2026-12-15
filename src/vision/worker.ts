@@ -54,11 +54,13 @@ function detectFace(frame: ImageBitmap, now: number) {
 
 function detectGesture(frame: ImageBitmap, now: number) {
   const hands = handModel.detectForVideo(frame, now).landmarks
+  const point = hands[0]?.[8]
+  const tip = point ? { x: point.x, y: point.y } : null
   for (const hand of hands) {
     const gesture = classify(hand.map(({ x, y }) => ({ x: x * frame.width, y: y * frame.height })))
-    if (gesture) return gesture
+    if (gesture) return { tip, gesture }
   }
-  return null
+  return { tip, gesture: null }
 }
 
 function segmentPerson(frame: ImageBitmap, now: number) {
@@ -87,8 +89,10 @@ self.onmessage = async ({ data }: MessageEvent<VisionRequest>) => {
     }
     const { frame, now, gestures, segment } = data
     if (!gestures) hold.reset()
+    const hand = gestures ? detectGesture(frame, now) : null
     const tracking: Tracking = {
-      ...hold.update(gestures ? detectGesture(frame, now) : null, now),
+      hand: hand?.tip ?? null,
+      ...hold.update(hand?.gesture ?? null, now),
       face: detectFace(frame, now),
       mask: segment ? segmentPerson(frame, now) : null,
     }

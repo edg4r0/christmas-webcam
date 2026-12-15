@@ -49,6 +49,7 @@
       <div class="packs" role="group" aria-label="Filter collection">
         <button id="classics" aria-pressed="true">Classics</button>
         <button id="characters" aria-pressed="false">Characters</button>
+        <button id="c1" aria-pressed="false">C1 Chaos</button>
         <button id="cast" aria-pressed="false">My cast</button>
       </div>
       <div id="filters"></div>
@@ -56,6 +57,11 @@
         <button id="guide" title="View gesture guide"><i data-i="Hand"></i>Hand gestures<i data-i="CircleHelp"></i></button>
         <button id="gestures" role="switch" aria-label="Hand gestures" aria-checked="true"></button>
       </div>
+    </section>
+    <section class="panel" id="chaos-controls" hidden>
+      <div class="row"><h2><b>C1</b> Holiday chaos</h2><button id="cheer">Revoke all holiday cheer</button></div>
+      <div id="modes"></div>
+      <p>Simulated requests only · In Baton mode, wave left to approve or right to deny, then return to center.</p>
     </section>
     <section class="panel backgrounds" aria-labelledby="bg-title">
       <h2 id="bg-title"><i data-i="Image"></i>Backgrounds</h2>
@@ -77,7 +83,7 @@
       <h2>How to use JollyCam</h2>
       <ol>
         <li><strong>Start your camera.</strong> Allow camera access in your browser. JollyCam never asks for microphone access.</li>
-        <li><strong>Pick a look.</strong> Choose Classics or Characters, then tap a face or use gestures. Press 1–6 for a filter in the active set and 0 to clear it. Add your own artwork in My cast.</li>
+        <li><strong>Pick a look.</strong> Choose Classics, Characters or C1 Chaos, then tap a face or use gestures. Press 1–6 for a filter in the active set and 0 to clear it. Add your own artwork in My cast.</li>
         <li><strong>Save or share.</strong> Take a photo for an instant PNG or open Movie cards for a themed snapshot. Use in calls connects JollyCam to your video app through OBS or a local virtual camera.</li>
       </ol>
       <button id="open-guide" class="primary">Gesture guide<i data-i="ArrowRight"></i></button>

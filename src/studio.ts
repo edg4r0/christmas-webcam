@@ -1,3 +1,4 @@
+import { Chaos } from './chaos'
 import { drawGuest, type Guest } from './effects/guest'
 import { drawCostume, type CostumeId } from './effects'
 import type { Face, Tracking } from './vision'
@@ -34,6 +35,7 @@ const flakes = Array.from({ length: 112 }, () => ({
 }))
 
 export class Studio {
+  readonly chaos = new Chaos()
   private readonly output: CanvasRenderingContext2D
   private readonly mask = layer()
   private readonly subject = layer()
@@ -65,6 +67,7 @@ export class Studio {
 
   track(data: Tracking | null) {
     this.face = data?.face ? toPixels(data.face) : null
+    this.chaos.hand = data?.hand ?? null
     const mask = data?.mask
     this.hasMatte = !!mask
     if (mask) {
@@ -104,6 +107,8 @@ export class Studio {
       c.fillStyle = '#14385b'
       c.fillRect(0, 0, width, height)
     }
+    this.chaos.update(ms)
+    if (this.chaos.active) this.chaos.background(c,ms)
     // Never expose the unmasked room while waiting for a replacement background.
     if (live && (!backdrop || this.hasMatte)) {
       let person = this.source
@@ -116,14 +121,21 @@ export class Studio {
       }
       c.save()
       if (this.mirror) c.setTransform(-1, 0, 0, 1, width, 0)
+      if (this.chaos.tiny && this.face) {
+        const {nose} = this.face
+        c.translate(nose.x,nose.y)
+        c.scale(.28,.28)
+        c.translate(-nose.x,-nose.y)
+      }
       c.drawImage(person.canvas, 0, 0)
+      if (this.chaos.santa && this.face) drawCostume(c,'santa',this.face,time)
       if (this.filter && this.face) {
         if (typeof this.filter === 'string') drawCostume(c, this.filter, this.face, this.reducedMotion ? 0 : time)
         else drawGuest(c, this.filter, this.face)
       }
       c.restore()
     }
-    if (this.snow) {
+    if (this.snow && !this.chaos.muted) {
       c.fillStyle = '#fff'
       for (const f of flakes) {
         const x = f.x + Math.sin(time * .85 + f.y) * 16
@@ -135,6 +147,7 @@ export class Studio {
       }
       c.globalAlpha = 1
     }
+    if (this.chaos.active) this.chaos.overlay(c,ms,this.face,this.mirror,this.snow,live)
     const p = (ms - this.flareStart) / 800
     if (p >= 0 && p < 1) {
       c.fillStyle = '#ffe199'

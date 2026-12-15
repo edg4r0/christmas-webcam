@@ -131,3 +131,27 @@ test('movie cards freeze a single frame and export four different local PNGs', a
   await page.click('#close')
   await expect(page.locator('#start')).toBeEnabled()
 })
+
+test('C1 Chaos keeps mock requests local and restores Christmas', async ({page,baseURL,context})=>{
+  const external:string[]=[]
+  context.on('request',r=>{ if(new URL(r.url()).origin!==baseURL) external.push(r.url()) })
+  await page.goto('/?pack=c1')
+  await expect(page.locator('#chaos-controls')).toBeVisible()
+  await page.waitForTimeout(850)
+  await page.screenshot({path:'/tmp/c1-chaos.png',fullPage:true})
+  for(const [i,id] of ['revoke','jit','grant','deny','least','admin'].entries()){
+    await page.keyboard.press(String(i+1))
+    await expect(page.locator('[data-id='+id+']')).toHaveAttribute('aria-pressed','true')
+  }
+  for (const scene of ['baton','review','demo','sales','audit']){
+    const mode=page.locator('#mode-'+scene)
+    await mode.click()
+    await expect(mode).toHaveAttribute('aria-pressed','true')
+  }
+  await page.click('#cheer')
+  await expect(page.locator('#cheer')).toHaveText('Restore holiday cheer')
+  await page.click('#cheer')
+  await page.click('#classics')
+  await expect(page.locator('#chaos-controls')).toBeHidden()
+  expect(external).toEqual([])
+})
