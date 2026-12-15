@@ -58,7 +58,16 @@ test('permission denial leaves the studio usable on mobile', async ({ page }) =>
   await page.click('#guide')
   await expect(page.locator('#signs div')).toHaveCount(6)
   await page.keyboard.press('Escape')
-  await page.setInputFiles('#file', 'public/cabin.png')
+  await page.click('#video-tab')
+  await page.fill('#idea','A winter cabin')
+  await page.evaluate(()=>{window.open=(url)=>{document.title=String(url);return null}})
+  await page.click('#ai button')
+  expect(new URL(await page.title()).searchParams.get('q')).toContain('A winter cabin')
+  await page.evaluate(async()=>{
+    const dt=new DataTransfer()
+    dt.items.add(new File([await (await fetch('./cabin.png')).blob()],'scene.png',{type:'image/png'}))
+    document.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt}))
+  })
   await expect(page.locator('[data-scene=upload]')).toHaveAttribute('aria-pressed','true')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
 })
@@ -214,7 +223,7 @@ test('Belsnickel game is scoped to the selected filter and needs a player',async
   await expect(page.locator('#judgement')).toBeHidden()
 })
 
-test('individual looks, costume switch and Chaos round stay separate from verdicts', async ({page})=>{
+test('individual looks and costumes reset together', async ({page})=>{
   await page.route('**/worker-*.js',route=>route.fulfill({contentType:'text/javascript',body:`
     onmessage=({data})=>{
       if('base' in data){postMessage('ready');return}
@@ -231,25 +240,19 @@ test('individual looks, costume switch and Chaos round stay separate from verdic
   await page.goto('/?pack=legends')
   await page.click('#video-tab')
   await page.click('[data-scene=none]')
-  await page.click('#party-tab')
+  await page.click('#effects-tab')
+  await page.click('[data-fx=costumes]')
   await page.click('#individual')
   await page.click('#outfits')
   await page.click('#start')
   await expect(page.locator('#assignments select')).toHaveCount(3)
   const second=page.locator('#assignments select').nth(1)
   await second.selectOption('claus')
-  await page.click('#play')
-  await expect(page.locator('#game-hint')).toContainText('Next shuffle')
-  await expect(page.locator('#judgement')).toBeHidden()
-  await page.click('#play')
   await expect(second).toHaveValue('claus')
-  await page.selectOption('#mode','laugh')
-  await page.click('#play')
-  await expect(page.locator('#game-hint')).toContainText('P2 cracked')
   await page.click('#reset')
   await expect(page.locator('#assignments')).toBeHidden()
   await expect(page.locator('#outfits')).toHaveAttribute('aria-pressed','false')
-  await expect(page.locator('#play')).toHaveText('Play')
+  await expect(page.locator('#play,#party-tab,#react,#tree')).toHaveCount(0)
   await page.click('#stop')
 })
 
@@ -261,7 +264,8 @@ test('party controls fit a narrow phone and respect reduced motion',async({page}
   await expect(page.locator('#cinema')).toHaveAttribute('aria-pressed','false')
   await page.click('#cinema')
   await expect(page.locator('#cinema')).toHaveAttribute('aria-pressed','true')
-  await page.click('#party-tab')
+  await page.click('#effects-tab')
+  await page.click('[data-fx=costumes]')
   await page.click('#individual')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
 })
@@ -276,7 +280,7 @@ test('sleeves follow each wrist independently and exports work locally',async({p
         leftTemple:{x:.45,y:.35},rightTemple:{x:.55,y:.35},leftEye:{x:.477,y:.32},
         rightEye:{x:.523,y:.32},mouth:{x:.5,y:.39}}
       const pose={nose:{x:.5,y:.24},left:{x:.38,y:.52},right:{x:.62,y:.52},
-        leftArm:{elbow:{x:.29,y:.52},wrist:{x:.29,y:data.reactions ? .25 : .79}},
+        leftArm:{elbow:{x:.29,y:.52},wrist:{x:.29,y:!data.gestures ? .25 : .79}},
         rightArm:{elbow:{x:.71,y:.52},wrist:{x:.71,y:.25}}}
       postMessage({players:[{id:1,face,expression:{brow:0,smile:0,jaw:0,blinkL:0,blinkR:0,gazeX:0,gazeY:0}}],
         mask:new ImageData(2,2),shoulders:[pose]})
@@ -291,8 +295,9 @@ test('sleeves follow each wrist independently and exports work locally',async({p
   await page.click('#video-tab')
   await page.click('#mirror')
   await page.click('#cinema')
-  await page.click('#snow')
-  await page.click('#party-tab')
+  await page.keyboard.press('s')
+  await page.click('#effects-tab')
+  await page.click('[data-fx=costumes]')
   await page.click('#outfits')
   await page.click('#start')
   await expect(page.locator('#players')).toContainText('1 of 3')
@@ -302,11 +307,11 @@ test('sleeves follow each wrist independently and exports work locally',async({p
     return [.29,.71].map(x=>Array.from(c.getImageData(x*1280,238,8,8).data).join())
   })
   const down=await samples()
-  await page.click('summary')
-  await page.click('#react')
+  await page.click('[data-fx=faces]')
+  await page.click('#gestures')
   await expect.poll(async()=>(await samples())[0]).not.toBe(down[0])
   expect((await samples())[1]).toBe(down[1])
-  await page.click('#react')
+  await page.click('[data-fx=voices]')
   const gif=page.waitForEvent('download')
   await page.click('#gif')
   const bytes=await readFile(await (await gif).path())
@@ -323,15 +328,22 @@ test('sleeves follow each wrist independently and exports work locally',async({p
 test('extra controls reset on a phone and video defaults to a silent microphone',async({page})=>{
   await page.setViewportSize({width:360,height:780})
   await page.goto('/?pack=tales')
-  await page.click('#party-tab')
-  await page.click('summary')
+  await page.click('#effects-tab')
+  await page.click('[data-fx=costumes]')
+  await page.click('[data-fx=voices]')
+  await expect(page.locator('#voice option')).toHaveCount(10)
   await expect(page.locator('#voice')).toHaveValue('silent')
   await expect(page.locator('#record')).toBeDisabled()
-  for(const id of ['knit','globe','tree','react'])await page.click('#'+id)
+  await page.click('[data-fx=costumes]')
+  await page.click('#knit')
+  await page.click('[data-fx=snowfall]')
+  await page.fill('#snow','74')
+  await expect(page.locator('#amount')).toHaveText('74%')
+  await page.click('#globe')
   await expect(page.locator('#outfits')).toHaveAttribute('aria-pressed','true')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   await page.click('#reset')
-  for(const id of ['knit','globe','tree','react','outfits'])await expect(page.locator('#'+id)).toHaveAttribute('aria-pressed','false')
+  for(const id of ['knit','globe','outfits'])await expect(page.locator('#'+id)).toHaveAttribute('aria-pressed','false')
 })
 
 test('a raised sleeve leaves the face clear',async({page})=>{
@@ -343,7 +355,7 @@ test('a raised sleeve leaves the face clear',async({page})=>{
         leftTemple:{x:.45,y:.35},rightTemple:{x:.55,y:.35},leftEye:{x:.477,y:.32},
         rightEye:{x:.523,y:.32},mouth:{x:.5,y:.39}}
       const pose={nose:{x:.5,y:.24},left:{x:.38,y:.52},right:{x:.62,y:.52},
-        leftArm:{elbow:{x:.29,y:.52},wrist:{x:.29,y:data.reactions ? .25 : .79}},
+        leftArm:{elbow:{x:.29,y:.52},wrist:{x:.29,y:!data.gestures ? .25 : .79}},
         rightArm:{elbow:{x:.60,y:.49},wrist:{x:.45,y:.24}}}
       postMessage({players:[{id:1,face,expression:{brow:0,smile:0,jaw:0,blinkL:0,blinkR:0,gazeX:0,gazeY:0}}],
         mask:new ImageData(2,2),shoulders:[pose]})
@@ -354,7 +366,7 @@ test('a raised sleeve leaves the face clear',async({page})=>{
   await page.click('#video-tab')
   await page.click('#mirror')
   await page.click('#cinema')
-  await page.click('#snow')
+  await page.keyboard.press('s')
   await page.click('#start')
   await expect(page.locator('#players')).toContainText('1 of 3')
   const sample=()=>page.locator('#output').evaluate((canvas:HTMLCanvasElement)=>{
@@ -362,7 +374,8 @@ test('a raised sleeve leaves the face clear',async({page})=>{
     return [[640,236],[758,352]].map(([x,y])=>Array.from(ctx.getImageData(x,y,10,10).data))
   })
   const before=await sample()
-  await page.click('#party-tab')
+  await page.click('#effects-tab')
+  await page.click('[data-fx=costumes]')
   await page.click('#outfits')
   await expect.poll(async()=>(await sample())[1]).not.toEqual(before[1])
   expect((await sample())[0]).toEqual(before[0])

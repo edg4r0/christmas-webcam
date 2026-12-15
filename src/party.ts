@@ -1,5 +1,5 @@
 import { sets } from './filters'
-import { button, byId, chime } from './ui'
+import { button, byId } from './ui'
 import type { CostumeId } from './effects'
 import type { Guest } from './effects/guest'
 import type { Tracking, Face, Shoulders } from './vision'
@@ -10,47 +10,21 @@ type C=CanvasRenderingContext2D
 const coats=new Image()
 coats.src='./coats.png'
 const looks=Object.values(sets).flat()
-const names=new Map<CostumeId,string>(looks.map(([id,name])=>[id,name]))
-const instructions:Record<string,string>={
-  roulette:'Shuffle looks every 15 seconds. Some show your face. Enable sound for bells.',
-  laugh:'Keep a straight face for 10 seconds. A big smile knocks you out!',
-  express:'Follow the elf’s expression cues. Score a point for each of five challenges.',
-}
-const cues=['Open wide','Smile','Raise your eyebrows','Close both eyes','Make a surprised face']
-function matches(p:Player,i:number){
-  const e=p.expression
-  return [e.jaw>.52,e.smile>.52,e.brow>.58,Math.min(e.blinkL,e.blinkR)>.72,e.brow>.35&&e.jaw>.35][i]
-}
 export class Party {
   coats=false
-  reactions=false
   knit=false
   globe=false
-  tree=false
   motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
-  get inGame(){return this.playing||Boolean(this.message)}
-  get individual(){return this.split||this.shuffled.size>0}
+  get individual(){return this.split}
   private split=false
   private ids:number[]=[]
   private picks=new Map<number,CostumeId|null>()
-  private shuffled=new Map<number,CostumeId>()
-  private scores=new Map<number,number>()
-  private done=new Set<number>()
-  private mode=byId<HTMLSelectElement>('mode')
-  private started=0
-  private round=-1
-  private playing=false
-  private message=''
-  private hint=byId('game-hint')
-  private flash=0
   constructor(){
     const toggle=(id:string,action:(value:boolean)=>void)=>{
       const el=button(id)
       el.onclick=()=>{el.ariaPressed=String(el.ariaPressed!=='true');action(el.ariaPressed==='true')}
     }
-    toggle('react',v=>{this.reactions=v;byId('cue-help').hidden=!v})
     toggle('globe',v=>this.globe=v)
-    toggle('tree',v=>this.tree=v)
     toggle('knit',v=>{
       this.knit=v
       if(v&&!this.coats)button('outfits').click()
@@ -68,36 +42,11 @@ export class Party {
       this.picks.clear()
       this.roster([])
     })
-    this.mode.onchange=()=>this.stop()
-    button('play').onclick=()=>{
-      if(this.playing)return this.stop()
-      this.message=''
-      this.playing=true
-      this.started=0
-      this.round=-1
-      this.scores.clear()
-      this.done.clear()
-      this.mode.disabled=true
-      button('play').textContent='Stop'
-      this.hint.textContent='Start the camera and move into view to play.'
-    }
-  }
-  private stop(){
-    this.playing=false
-    this.mode.disabled=false
-    this.shuffled.clear()
-    this.message=''
-    this.flash=0
-    button('play').textContent='Play'
-    this.hint.textContent=instructions[this.mode.value]
   }
   reset(){
-    this.stop()
     if(this.split)button('individual').click()
     if(this.coats)button('outfits').click()
-    if(this.reactions)button('react').click()
     if(this.globe)button('globe').click()
-    if(this.tree)button('tree').click()
   }
   private roster(ids:number[]){
     const panel=byId('assignments')
@@ -119,9 +68,9 @@ export class Party {
     })
   }
   look(id:number,shared:Look):Look{
-    return this.shuffled.get(id)??this.picks.get(id)??shared
+    return this.picks.get(id)??shared
   }
-  update(players:Player[],mirror:boolean,now:number){
+  update(players:Player[],mirror:boolean){
     const ids=[...players].sort((a,b)=>(a.face.nose.x-b.face.nose.x)*(mirror?-1:1)).map(p=>p.id)
     if(this.split&&ids.join()!==this.ids.join()){
       ids.forEach((id,i)=>{
@@ -130,82 +79,6 @@ export class Party {
       this.roster(ids)
     }
     this.ids=ids
-    if(!this.playing)return
-    if(!players.length){
-      this.started=0
-      this.round=-1
-      this.message=''
-      this.scores.clear()
-      this.hint.textContent='Move into view to start a fresh round.'
-      return
-    }
-    for(const id of this.shuffled.keys())if(!ids.includes(id))this.shuffled.delete(id)
-    if(!this.started)this.started=now
-    const mode=this.mode.value
-    const duration=mode==='roulette'?15000:mode==='laugh'?10000:4000
-    const elapsed=now-this.started
-    const round=Math.floor(elapsed/duration)
-    const seconds=Math.ceil((duration-elapsed%duration)/1000)
-    const ended=(mode==='laugh'&&round>=1)||(mode==='express'&&round>=5)
-    if(ended){
-      const results=ids.map((id,i)=>'P'+(i+1)+' '+(mode==='laugh'?(this.done.has(id)?'cracked!':'held steady!'):(this.scores.get(id)??0)+'/5')).join('   ·   ')
-      this.message=results
-      this.playing=false
-      this.mode.disabled=false
-      button('play').textContent='Replay'
-      this.hint.textContent=results+' · Reset to clear'
-      chime(5)
-      return
-    }
-    if(round!==this.round){
-      this.round=round
-      this.done.clear()
-      this.shuffled.clear()
-      this.flash=now
-      chime(round)
-    }
-    for(const p of players){
-      if(mode==='roulette'&&!this.shuffled.has(p.id)){
-        const choices=looks.filter(([key])=>![...this.shuffled.values()].includes(key))
-        this.shuffled.set(p.id,choices[Math.floor(Math.random()*choices.length)][0])
-      }
-      if(!this.done.has(p.id)&&((mode==='laugh'&&elapsed>650&&p.expression.smile>.64)||
-        (mode==='express'&&matches(p,round)))){
-        this.done.add(p.id)
-        this.scores.set(p.id,1+(this.scores.get(p.id)??0))
-        this.flash=now
-        chime(3)
-      }
-    }
-    const title=mode==='roulette'?'Next shuffle':mode==='laugh'?'Don’t laugh':'Elf says  •  '+cues[round]
-    this.message=title+'   '+seconds+'s'
-    const scores=ids.map((id,i)=>'P'+(i+1)+' '+(mode==='roulette'?names.get(this.shuffled.get(id)!):
-      mode==='laugh'?(this.done.has(id)?'cracked':'steady'):(this.scores.get(id)??0)+'/5')).join(' · ')
-    const hint=this.message+' · '+scores
-    if(this.hint.textContent!==hint)this.hint.textContent=hint
-  }
-  overlay(c:C,ms:number){
-    if(!this.message)return
-    c.save()
-    c.font='900 28px Nunito, sans-serif'
-    c.textAlign='center'
-    const w=Math.min(1000,c.measureText(this.message).width+64)
-    c.beginPath();c.roundRect(640-w/2,18,w,58,25)
-    c.fillStyle='#062e2bea';c.fill()
-    c.strokeStyle='#f9d089';c.lineWidth=2;c.stroke()
-    c.fillStyle='#fff6db';c.fillText(this.message,640,56,w-20)
-    const t=(ms-this.flash)/1600
-    if(this.motion&&this.flash&&t>0&&t<1){
-      for(let i=0;i<65;i++){
-        c.save()
-        c.translate((i*331)%1280,800*t*t-(i*41)%170)
-        c.rotate(i+t*9)
-        c.fillStyle=['#ffd358','#da2141','#6fffcf'][i%3]
-        c.fillRect(-4,-10,8,20)
-        c.restore()
-      }
-    }
-    c.restore()
   }
 }
 

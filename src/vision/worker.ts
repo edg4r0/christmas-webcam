@@ -148,9 +148,8 @@ self.onmessage = async ({ data }: MessageEvent<VisionRequest>) => {
       }catch{shoulders=[]}
     }
     if (!gestures) hold.reset()
-    const hands=gestures||data.reactions?handModel.detectForVideo(frame,now).landmarks:[]
+    const hands=gestures?handModel.detectForVideo(frame,now).landmarks:[]
     const tracking: Tracking = {
-      hands:data.reactions?hands:undefined,
       ...hold.update(gestures ? detectGesture(frame, hands) : null, now),
       shoulders,
       players: detectFaces(frame, now),

@@ -51,8 +51,8 @@ Choose **My cast → Add image** to assign your own artwork to one of six gestur
 ### Camera controls
 
 - Use the toolbar below the preview to start or stop your camera, take a photo, record or connect to a call. Close the side panel for more preview space.
-- Open **Effects** for looks and gesture controls. **Party** includes costumes, games and recording options.
-- Open **Video** and select **Add photo or video** to choose a local photo or a browser-compatible video such as MP4 or WebM. Videos loop silently. Pause to hold a frame or choose another scene to stop playback. **None** shows your real surroundings.
+- Open **Effects** for Faces, Costumes, Snow and Voice. Adjust snowfall from 0 to 100%. Press **S** to toggle your chosen amount.
+- Open **Video** and select **Add video** to choose a browser-compatible video such as MP4 or WebM. Videos loop silently. Pause to hold a frame or choose another scene to stop playback. **None** shows your real surroundings.
 - Costumes follow each person's shoulders, elbows and wrists. Short tracking gaps hold the last arm position. Face areas stay clear of sleeves and collars.
 - **M** mirrors the camera, **S** toggles animated snow, **F** toggles full screen and **P** downloads the finished frame as a 1280 × 720 PNG.
 - The speaker button enables short bell sounds on your device. Camera settings let you choose a different webcam.
@@ -86,31 +86,28 @@ The idea for gesture-controlled webcam effects came from [Nicovic17/webcam_memes
 
 Tracking uses Google’s [MediaPipe Tasks](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) and the official [hand](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) and [selfie segmentation](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter) models. Icons come from Lucide. Nunito, Fredoka One and Lobster Two are bundled via Fontsource. The build places third-party notices in `dist/licenses/`.
 
-## Party studio
+## Costumes and group looks
 
 Turn on **Split cast** to give up to three people different looks. The selectors follow the preview from left to right. Choosing **Shared filter** connects that player to the tiles and gesture controls. When someone leaves the frame or crosses another face, tracking can lose their assignment.
 
-**Costumes** loads the [MediaPipe pose model](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) on demand. Show your shoulders for the best fit. The four matching jackets follow the shoulders and fall back to face size if tracking is uncertain. Each sleeve follows the shoulder, elbow and wrist independently. Step back so all six joints are visible. A hidden wrist uses an estimated position. A hidden elbow leaves that sleeve in its resting pose. **Scene motion** controls the ten built-in scenes and confetti. It starts off when the device requests reduced motion.
+**Costumes** loads the [MediaPipe pose model](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) on demand. Show your shoulders for the best fit. The four matching jackets follow the shoulders and fall back to face size if tracking is uncertain. Each sleeve follows the shoulder, elbow and wrist independently. Step back so all six joints are visible. A hidden wrist uses an estimated position. A hidden elbow leaves that sleeve in its resting pose. **Scene motion** controls the ten built-in scenes. It starts off when the device requests reduced motion.
 
-**Christmas Chaos** works with one to three players. Choose a game and press **Play**. Enable sound in the header to hear the bells locally. The camera output includes the game overlays. Hand shortcuts and Belsnickel verdicts pause during games. **Reset** clears games, costumes, assignments and filters.
+### Generate a background
 
-- **Character roulette** deals distinct looks every 15 seconds until stopped. Some looks expose your face. Stopping restores your selections.
-- **Don’t laugh** challenges you to hold a straight face for 10 seconds. The game uses visible smiles, without listening to your microphone.
-- **Elf says** gives four seconds for each of five expressions. Match the cue once per round to score.
+In **Video**, describe a scene and choose **Generate in ChatGPT**. Send the prepared prompt in the new tab. Copy the generated image and paste it back into JollyCam with Video open. ChatGPT may require sign-in and image generation access. JollyCam sends only the scene prompt to ChatGPT.
 
-### Recording, voice & party effects
+### Recording and voice
 
 Open [Tales](https://jollycam.edortiz82.chatgpt.site/?pack=tales). Turn on **Costumes** and try bending one elbow or waving. Try **Sleigh Ride**, **Christmas Morning**, **Snowed In** and **Office Party** under Backgrounds.
 
 ![Simulated raised and bent sleeves on three characters](docs/sleeves.png)
 
-Expand **Recording, voice & party effects** below the preview.
+Open **Effects → Voice** for recording audio, GIFs and keepsakes.
 
-- **Record** captures the 1280 × 720 output for up to one minute. Chrome and Edge normally download WebM. With permission you can include natural speech, Santa, Elf or Ghost echo. These effects apply only to the recording. Video calls use the audio selected in your meeting app.
+- **Record** captures the 1280 × 720 output for up to one minute. Chrome and Edge normally download WebM. With permission you can include natural speech, Santa, Elf, Ghost echo, Toy robot, North Pole radio, Yeti, Sugarplum mouse or Frosty shiver. These effects apply only to the recording. Video calls use the audio selected in your meeting app.
 - **3s GIF** creates a silent 480 × 270 loop. Encoding uses [gifenc](https://github.com/mattdesl/gifenc) in a local worker.
 - **Save card** exports a mugshot, elf employee review, surveillance report or Belsnickel’s tribunal PNG. Captions are random.
-- **Reactions** pauses filter gestures. Clap for a burst, raise both hands for a blizzard, shake your head for ornaments or open wide for candy canes. A smile sends hearts, a furrowed brow adds frost and closed eyes call ghosts. Pinch for mistletoe, point up for the naughty list or cover your nose for a surprise. These are visual cues and can trigger accidentally.
-- Try **Tree suit**, **Ugly sweater** and **Snow globe** with or without a mask. The classic Santa beard grows with your smile.
+- Try **Ugly sweater** and **Snow globe** with or without a mask. The classic Santa beard grows with your smile.
 
 ## Belsnickel’s verdict
 

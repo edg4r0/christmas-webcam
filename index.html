@@ -42,7 +42,6 @@
                 <button  id="stop" hidden><i data-i="VideoOff"></i>Stop video</button>
         <button data-pane="video" id="video-tab" aria-controls="video-panel" aria-pressed="false"><i data-i="Image"></i>Video</button>
         <button data-pane="effects" id="effects-tab" aria-controls="effects-panel" aria-pressed="true"><i data-i="Sparkles"></i>Effects</button>
-        <button data-pane="party" id="party-tab" aria-controls="party-panel" aria-pressed="false"><i data-i="PartyPopper"></i>Party</button>
         <button id="photo" title="Take a photo (P)" disabled><i data-i="Camera"></i>Photo</button>
         <button id="record" disabled>Record</button>
                 <button id="calls" title="Connect to OBS or a virtual camera"><i data-i="MonitorUp"></i><span>Use in calls</span></button>
@@ -51,7 +50,14 @@
     </section>
     <aside class="dock">
       <div class="dock-top"><strong id="panel-title">Effects</strong>        <button id="reset" title="Clear filter (0)"><i data-i="RotateCcw"></i>Reset</button><button id="collapse" aria-label="Close panel"><i data-i="X"></i></button></div>
-    <section class="panel filters" id="effects-panel" aria-labelledby="filters-title">
+    <div id="effects-panel">
+      <div class="fx-tabs" role="group" aria-label="Effect category">
+        <button data-fx="faces" aria-pressed="true">Faces</button>
+        <button data-fx="costumes" aria-pressed="false">Costumes</button>
+        <button data-fx="snowfall" aria-pressed="false">Snow</button>
+        <button data-fx="voices" aria-pressed="false">Voice</button>
+      </div>
+    <section class="panel filters" id="faces" aria-labelledby="filters-title">
       <div class="row">
         <h2 id="filters-title"><i data-i="Sparkles"></i>Face filters</h2>
 
@@ -78,11 +84,65 @@
         <button id="gestures" role="switch" aria-label="Hand gestures" aria-checked="true"></button>
       </div>
     </section>
+    <section id="costumes" class="panel party" hidden>
+      <h2>Costumes</h2>
+      <small>Choose a character in Faces to match their outfit. Keep your shoulders in view for moving sleeves.</small>
+      <div class="party-line"><button id="knit" aria-pressed="false">Ugly sweater</button><button id="outfits" aria-pressed="false">Character outfit</button>
+
+          </div><h2>Group looks</h2><div class="party-line"><button id="individual" aria-pressed="false">Split cast</button>
+        </div>
+        <div id="roster" hidden>
+          <small>Choose looks in preview order. Each look follows its player.</small>
+          <div id="assignments"></div>
+        </div>
+
+    </section>
+    <section id="snowfall" class="panel party" hidden>
+      <h2><i data-i="Snowflake"></i>Snow effects</h2>
+      <label for="snow">Snowfall <output id="amount" for="snow"></output></label>
+      <input type="range" id="snow" min="0" max="100" value="35">
+      <small>Slide left to turn off or right for a blizzard.</small>
+      <button id="globe" aria-pressed="false">Snow globe</button>
+    </section>
+    <section id="voices" class="panel party" hidden>
+      <h2>Recording voice</h2>
+      <div class="party-line"><select id="voice" aria-label="Recording audio">
+              <option value="silent">Mic off</option><option value="natural">Mic · Natural</option>
+              <option value="santa">Mic · Santa</option><option value="elf">Mic · Elf</option>
+              <option value="ghost">Mic · Ghost echo</option>
+            <option value="robot">Mic · Toy robot</option>
+              <option value="radio">Mic · North Pole radio</option>
+              <option value="yeti">Mic · Yeti</option>
+              <option value="mouse">Mic · Sugarplum mouse</option>
+              <option value="shiver">Mic · Frosty shiver</option></select>
+
+
+          </div>
+          <small id="record-status" role="status">Record up to 60 seconds. Voice effects apply to saved video only.</small>
+          <div class="party-line">
+            </div>
+      <h2>Keepsakes</h2>
+      <button id="gif" disabled>Save 3s GIF</button>
+      <div class="party-line"><select id="souvenir" aria-label="Holiday souvenir">
+              <option value="mug">North Pole mugshot</option><option value="review">Elf employee review</option>
+              <option value="list">Naughty list report</option><option value="tribunal">Belsnickel’s tribunal</option>
+            </select>
+            <button id="print-card" disabled>Save card</button>
+          </div>
+          <small>Made-up holiday charges and ratings are chosen at random.</small>
+        </section>
+    </div>
     <section class="panel backgrounds" id="video-panel" hidden aria-labelledby="bg-title">
       <h2 id="bg-title"><i data-i="Image"></i>Video backgrounds</h2>
       <p class="note">Choose a scene or loop a video from your device. Videos play muted.</p>
-      <div class="video-tools">        <button id="mirror" aria-pressed="true" title="Mirror camera (M)"><i data-i="FlipHorizontal"></i>Mirror</button>        <button id="snow" aria-pressed="true" title="Toggle falling snow (S)"><i data-i="Snowflake"></i>Snowfall</button>          <button id="cinema" aria-pressed="true">Scene motion</button></div>
-      <button id="choose-video"><i data-i="Upload"></i>Add photo or video</button>
+      <div class="video-tools">        <button id="mirror" aria-pressed="true" title="Mirror camera (M)"><i data-i="FlipHorizontal"></i>Mirror</button>                  <button id="cinema" aria-pressed="true">Scene motion</button></div>
+      <form id="ai">
+        <label for="idea">Create a background with AI</label>
+        <input id="idea" maxlength="350" required placeholder="A gingerbread ski lodge at dusk">
+        <button>Generate in ChatGPT ↗</button>
+        <small>Send the prompt in ChatGPT, copy the resulting image, then paste here with Ctrl/⌘ + V. Only your prompt goes to ChatGPT.</small>
+      </form>
+      <button id="choose-video"><i data-i="Upload"></i>Add video</button>
       <button id="pause-video" hidden>Pause background</button>
       <div id="scenes">
         <button data-scene="none" aria-pressed="false"><i data-i="Ban"></i>None</button>
@@ -96,61 +156,11 @@
         <button data-scene="morning" aria-pressed="false"><img src="./morning.webp" alt=""><span>Christmas Morning</span></button>
         <button data-scene="airport" aria-pressed="false"><img src="./airport.webp" alt=""><span>Snowed In</span></button>
         <button data-scene="office" aria-pressed="false"><img src="./office.webp" alt=""><span>Office Party</span></button>
-        <button data-scene="upload" aria-pressed="false" title="Choose a photo or video"><i data-i="Upload"></i><span>Upload</span></button>
+        <button data-scene="upload" aria-pressed="false" hidden><i data-i="Upload"></i><span>Upload</span></button>
       </div>
-      <input id="file" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" hidden>
+      <input id="file" type="file" accept="video/mp4,video/webm,video/quicktime" hidden>
     </section>
-      <section class="party panel" id="party-panel" hidden aria-label="Party studio">
-        <div class="party-line">
-          <strong>Party studio</strong>
-          <button id="outfits" aria-pressed="false">Costumes</button>
-
-          <button id="individual" aria-pressed="false">Split cast</button>
-        </div>
-        <div id="roster" hidden>
-          <small>Choose looks in preview order. Each look follows its player.</small>
-          <div id="assignments"></div>
-        </div>
-        <details class="extras">
-          <summary>Voice, GIFs &amp; party effects</summary>
-          <div class="party-line">
-            <select id="voice" aria-label="Recording audio">
-              <option value="silent">Mic off</option><option value="natural">Mic · Natural</option>
-              <option value="santa">Mic · Santa</option><option value="elf">Mic · Elf</option>
-              <option value="ghost">Mic · Ghost echo</option>
-            </select>
-
-            <button id="gif" disabled>3s GIF</button>
-          </div>
-          <small id="record-status" role="status">Record up to 60 seconds. Voice effects apply to saved video only.</small>
-          <div class="party-line">
-            <button id="react" aria-pressed="false">Reactions</button>
-            <button id="knit" aria-pressed="false">Ugly sweater</button>
-            <button id="globe" aria-pressed="false">Snow globe</button>
-            <button id="tree" aria-pressed="false">Tree suit</button>
-          </div>
-          <small id="cue-help" hidden>Raise both hands for a blizzard, clap for a burst, open wide for candy canes or shake your head to scatter ornaments. Smile for hearts, frown for frost or close your eyes for ghosts. Pinch for mistletoe, point up for the naughty list or cover your nose for a surprise mask. Reactions pause filter gestures.</small>
-          <div class="party-line">
-            <select id="souvenir" aria-label="Holiday souvenir">
-              <option value="mug">North Pole mugshot</option><option value="review">Elf employee review</option>
-              <option value="list">Naughty list report</option><option value="tribunal">Belsnickel’s tribunal</option>
-            </select>
-            <button id="print-card" disabled>Save card</button>
-          </div>
-          <small>Made-up holiday charges and ratings are chosen at random.</small>
-        </details>
-        <div class="party-line games">
-          <strong>Christmas Chaos</strong>
-          <select id="mode" aria-label="Christmas Chaos game">
-            <option value="roulette">Character roulette</option>
-            <option value="laugh">Don’t laugh</option>
-            <option value="express">Elf says</option>
-          </select>
-          <button id="play">Play</button>
-        </div>
-        <small id="game-hint" role="status">Shuffle looks every 15 seconds. Some show your face. Enable sound for bells.</small>
-      </section>
-    </aside>
+      </aside>
   </main>
   <footer><i data-i="LockKeyhole"></i>Camera processing stays on your device · <a href="./credits.txt" target="_blank">Art credits</a></footer>
   <div id="toast" role="status" hidden></div>
@@ -161,7 +171,7 @@
       <ol>
         <li><strong>Start your camera.</strong> Allow camera access in your browser. The microphone stays off unless you select a mic option and start recording video.</li>
         <li><strong>Pick a look.</strong> Choose Classics, Characters or Masks, then tap a face or use gestures. Press 1–6 for a filter in the active set and 0 to clear it. Add your own artwork in My cast.</li>
-        <li><strong>Save or share.</strong> Use Video for backgrounds, Effects for filters and Party for costumes and games. Photo and Record save to your device. Use in calls connects JollyCam to your video app through OBS or a local virtual camera.</li>
+        <li><strong>Save or share.</strong> Use Video for backgrounds, Effects for faces, costumes, snow and recording voices. Photo and Record save to your device. Use in calls connects JollyCam to your video app through OBS or a local virtual camera.</li>
       </ol>
       <button id="open-guide" class="primary">Gesture guide<i data-i="ArrowRight"></i></button>
     </section>

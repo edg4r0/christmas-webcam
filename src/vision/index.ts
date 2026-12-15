@@ -34,7 +34,7 @@ export type Tracking = ReturnType<GestureHold['update']> & {
   /** Unmirrored person matte in the alpha channel, scaled to the whole frame. */
   mask: ImageData | null
 }
-type Options = { reactions:boolean, costumes:boolean, gestures: boolean, segment: boolean }
+type Options = { costumes:boolean, gestures: boolean, segment: boolean }
 export type VisionRequest = { base: string } | (Options & { frame: ImageBitmap, now: number })
 export type VisionReply = 'ready' | Tracking | { error: string }
 

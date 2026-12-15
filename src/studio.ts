@@ -1,5 +1,5 @@
 import { PoseFilter } from './vision/stabilize'
-import { Reactions, globe, evergreen } from './reactions'
+import { globe } from './globe'
 import { Party, dress } from './party'
 import { scenery } from './scenery'
 import { Verdict } from './vision/players'
@@ -33,7 +33,7 @@ function toPixels(face: Face): Face {
   return projected
 }
 
-const flakes = Array.from({ length: 112 }, () => ({
+const flakes = Array.from({ length: 320 }, () => ({
   x: Math.random() * width, y: Math.random() * height,
   r: .8 + Math.random() ** 2 * 3.5, alpha: .36 + Math.random() * .58,
 }))
@@ -46,7 +46,6 @@ export class Studio {
   hatHeight = 0
   maskFit = 0
   readonly party=new Party()
-  private effects=new Reactions()
   private smoothing=new PoseFilter()
   private coats=layer()
   private poses=new Map<number,Shoulders>()
@@ -108,8 +107,8 @@ export class Studio {
   private flareStart = -Infinity
   filter: CostumeId | Guest | null = null
   mirror = true
-  snow = !matchMedia('(prefers-reduced-motion: reduce)').matches
   readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+  snow = this.reducedMotion ? 0 : 35
 
   constructor(canvas: HTMLCanvasElement, poster: HTMLImageElement) {
     this.output = canvas.getContext('2d', { alpha: false })!
@@ -129,11 +128,11 @@ export class Studio {
     this.players=(data?.players??[]).map(p=>({...p,face:toPixels(p.face)}))
       .sort((a,b)=>Math.abs(a.face.chin.y-a.face.forehead.y)-Math.abs(b.face.chin.y-b.face.forehead.y))
     this.shoulders=data?.shoulders??[]
-    this.party.update(this.players,this.mirror,performance.now())
+    this.party.update(this.players,this.mirror)
     const count=this.players.length
     const text=count ? count+' of 3 faces · '+(this.party.individual?'individual looks':'shared filter') : 'Up to 3 faces · one shared filter'
     if(this.status.textContent!==text)this.status.textContent=text
-    const judging=!this.party.inGame && (this.filter==='belsnickel' ||
+    const judging=(this.filter==='belsnickel' ||
       this.players.some(p=>this.party.look(p.id,this.filter)==='belsnickel'))
     document.getElementById('judgement')!.hidden=!judging
     this.judgeButton.disabled=!count||!judging
@@ -142,7 +141,6 @@ export class Studio {
     this.poses.clear()
     if(!data)this.smoothing.clear()
     this.smoothing.prune(now)
-    if(!this.party.reactions||this.party.inGame||!data)this.effects.clear()
     for(const player of this.players){
       const {face,id}=player
       const distance=(p:Shoulders)=>Math.hypot(p.nose.x*width-face.nose.x,p.nose.y*height-face.nose.y)
@@ -150,7 +148,6 @@ export class Studio {
       const pose=poses.length&&distance(poses[0])<Math.hypot(face.chin.x-face.forehead.x,face.chin.y-face.forehead.y)*.65?poses.shift():undefined
       const smooth=this.smoothing.update(id,face,pose,now)
       if(smooth)this.poses.set(id,smooth)
-      if(this.party.reactions&&!this.party.inGame)this.effects.update(player,pose,now,data?.hands)
     }
     for(const [id,v] of this.verdicts)if(!data||(!this.players.some(p=>p.id===id)&&v.until<now))this.verdicts.delete(id)
     if(judging)for(const p of this.players){
@@ -217,12 +214,11 @@ export class Studio {
       c.save()
       if (this.mirror) c.setTransform(-1, 0, 0, 1, width, 0)
       c.drawImage(person.canvas, 0, 0)
-      if(this.party.coats||this.party.tree){
+      if(this.party.coats){
         const layer=this.coats
         layer.clearRect(0,0,width,height)
         for(const {face,id} of this.players){
           if(this.party.coats)dress(layer,face,this.party.look(id,this.filter),this.poses.get(id),this.party.knit)
-          if(this.party.tree)evergreen(layer,face,this.party.motion?time:0)
         }
         // Cut out every live face after all bodies, including other people's sleeves.
         layer.save()
@@ -239,17 +235,17 @@ export class Studio {
         c.drawImage(layer.canvas,0,0)
       }
       for(const {face,expression,id} of this.players) {
-        const look=this.effects.surprise(id,ms)??this.party.look(id,this.filter)
+        const look=this.party.look(id,this.filter)
         if (typeof look === 'string') drawCostume(c, look, face, this.reducedMotion ? 0 : time, expression, this.hatHeight, this.maskFit)
         else if(look) drawGuest(c, look, face)
       }
-      if(this.party.reactions)this.effects.draw(c,ms,this.party.motion)
       c.restore()
-      if(!this.party.inGame&&!document.getElementById('judgement')!.hidden)this.badges(c)
+      if(!document.getElementById('judgement')!.hidden)this.badges(c)
     }
     if (this.snow) {
       c.fillStyle = '#fff'
-      for (const f of flakes) {
+      for(let i=0;i<Math.round(this.snow*3.2);i++){
+        const f=flakes[i]
         const x = f.x + Math.sin(time * .85 + f.y) * 16
         const y = (f.y + time * (14 + f.r * 14)) % (height + 12) - 6
         c.beginPath()
@@ -259,8 +255,7 @@ export class Studio {
       }
       c.globalAlpha = 1
     }
-    if(this.party.globe)globe(c,time,this.party.motion)
-    if(live)this.party.overlay(c,ms)
+    if(this.party.globe)globe(c,time,this.party.motion,this.snow)
     const p = (ms - this.flareStart) / 800
     if (p >= 0 && p < 1) {
       c.fillStyle = '#ffe199'

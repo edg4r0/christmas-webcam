@@ -13,7 +13,21 @@ function save(blob:Blob,ext:string){
 function voiceTrack(ctx:AudioContext,mic:MediaStream,style:string){
   const source=ctx.createMediaStreamSource(mic)
   const out=ctx.createMediaStreamDestination()
-  if(style==='ghost'){
+  if(style==='radio'){
+    const band=ctx.createBiquadFilter()
+    band.type='bandpass'
+    band.frequency.value=1450
+    band.Q.value=1.1
+    source.connect(band).connect(out)
+  }else if(style==='robot'||style==='shiver'){
+    const osc=ctx.createOscillator(),depth=ctx.createGain(),gain=ctx.createGain()
+    osc.frequency.value=style==='robot'?68:8
+    gain.gain.value=style==='robot'?.18:.65
+    depth.gain.value=style==='robot'?.8:.35
+    osc.connect(depth).connect(gain.gain)
+    source.connect(gain).connect(out)
+    osc.start()
+  }else if(style==='ghost'){
     const delay=ctx.createDelay(), feedback=ctx.createGain()
     delay.delayTime.value=.18;feedback.gain.value=.46
     source.connect(out);source.connect(delay).connect(feedback).connect(out)
@@ -28,7 +42,7 @@ function voiceTrack(ctx:AudioContext,mic:MediaStream,style:string){
       const wave=buffer.getChannelData(0)
       for(let i=0;i<wave.length;i++){
         const t=(i/wave.length+offset)%1
-        wave[i]=param===delay.delayTime ? .006+(style==='elf'?(1-t)*.047:t*.028):Math.sin(Math.PI*t)**2
+        wave[i]=param===delay.delayTime ? .006+(style==='mouse'?(1-t)*.078:style==='elf'?(1-t)*.047:t*(style==='yeti'?.049:.028)):Math.sin(Math.PI*t)**2
       }
       const loop=ctx.createBufferSource()
       loop.buffer=buffer;loop.loop=true;loop.connect(param);loop.start()

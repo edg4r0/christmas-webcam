@@ -57,7 +57,7 @@ function track(result: Tracking) {
     ready = true
     previewState()
   }
-  const hint = gestures && !studio.party.reactions && !studio.party.inGame && !dialog.open
+  const hint = gestures && !dialog.open
     ? filters.handleGesture(result.gesture, result.trigger, result.progress)
     : ''
   progress(hint || (studio.filter && !result.players.length ? 'Move your face into view' : ''))
@@ -105,7 +105,7 @@ function render(ms: number) {
   if (live && video.readyState >= 2 && video.currentTime !== lastFrame) {
     lastFrame = video.currentTime
     studio.capture(video)
-    if (tracking) void vision.update(studio.source.canvas, { reactions:studio.party.reactions&&!studio.party.inGame, costumes: studio.party.coats||studio.party.reactions, gestures: gestures && !studio.party.reactions && !studio.party.inGame, segment: studio.segment })
+    if (tracking) void vision.update(studio.source.canvas, { costumes: studio.party.coats, gestures, segment: studio.segment })
   }
   studio.paint(live, ms)
   if (popout?.closed) clean = popout = null
@@ -211,10 +211,24 @@ button('mirror').onclick = () => {
   button('mirror').ariaPressed = String(studio.mirror = !studio.mirror)
   previewState()
 }
-button('snow').ariaPressed = String(studio.snow)
-button('snow').onclick = () => {
-  button('snow').ariaPressed = String(studio.snow = !studio.snow)
+for(const tab of document.querySelectorAll<HTMLButtonElement>('[data-fx]')){
+  tab.onclick=()=>{
+    for(const item of document.querySelectorAll<HTMLButtonElement>('[data-fx]')){
+      item.ariaPressed=String(item===tab)
+      byId(item.dataset.fx!).hidden=item!==tab
+    }
+    document.querySelector('.dock')!.scrollTop=0
+  }
 }
+const snow=byId<HTMLInputElement>('snow')
+let lastSnow=35
+function snowfall(value:number){
+  snow.value=String(studio.snow=value)
+  byId('amount').textContent=value+'%'
+  if(value)lastSnow=value
+}
+snow.oninput=()=>snowfall(snow.valueAsNumber)
+snowfall(studio.snow)
 button('gestures').onclick = () => {
   button('gestures').ariaChecked = String(gestures = !gestures)
   if (gestures && !live) show('gesture-help')
@@ -253,6 +267,22 @@ input.onchange = async () => {
   const file=input.files?.[0]
   if(!file)return
   input.value=''
+  if(!file.type.startsWith('video/'))return toast('Choose an MP4 or WebM video.')
+  await loadScene(file)
+}
+byId<HTMLFormElement>('ai').onsubmit=e=>{
+  e.preventDefault()
+  const idea=byId<HTMLInputElement>('idea').value.trim()
+  if(!idea)return toast('Describe a scene first.')
+  const prompt='Generate a widescreen 16:9 Christmas webcam background. Keep the center uncluttered for a person, no people or lettering. Scene: '+idea
+  window.open('https://chatgpt.com/?q='+encodeURIComponent(prompt),'_blank','noopener,noreferrer')
+}
+document.addEventListener('paste',e=>{
+  if(byId('video-panel').hidden||dialog.open)return
+  const image=Array.from(e.clipboardData?.files??[]).find(f=>f.type.startsWith('image/'))
+  if(image){e.preventDefault();void loadScene(image)}
+})
+async function loadScene(file:File){
   const movie=file.type.startsWith('video/')
   if(!movie&&(!['image/jpeg','image/webp','image/png'].includes(file.type)||file.size>20e6)){
     return toast('Choose an MP4, WebM or a JPEG, PNG or WebP under 20 MB.')
@@ -283,7 +313,8 @@ input.onchange = async () => {
   const old=custom
   custom=media
   const text=document.createElement('span')
-  text.textContent=movie?'My video':'My photo'
+  text.textContent=movie?'My video':'AI scene'
+  upload.hidden=false
   upload.replaceChildren(media,text)
   chooseScene(upload)
   if(old)URL.revokeObjectURL(old.src)
@@ -340,7 +371,7 @@ button('expand').onclick = async () => {
   onFullScreen()
 }
 document.addEventListener('keydown', event => {
-  if (event.target instanceof HTMLSelectElement) return
+  if (event.target instanceof HTMLSelectElement || event.target instanceof HTMLInputElement) return
   if (event.repeat || dialog.open || event.metaKey || event.ctrlKey || event.altKey) return
   if (event.key === 'Escape') {
     stage.classList.remove('full')
@@ -348,7 +379,8 @@ document.addEventListener('keydown', event => {
   }
   const key = event.key.toLowerCase()
   if (/^[1-6]$/.test(key)) filters.toggle(Number(key)-1)
-  const shortcut = new Map([['0','reset'],['m','mirror'],['s','snow'],['p','photo'],['f','expand']]).get(key)
+  const shortcut = new Map([['0','reset'],['m','mirror'],['p','photo'],['f','expand']]).get(key)
+  if(key==='s')snowfall(studio.snow?0:lastSnow)
   if (shortcut) button(shortcut).click()
 })
 
