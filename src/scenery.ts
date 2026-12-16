@@ -75,9 +75,92 @@ export function scenery(c:C,scene:string|undefined,t:number){
   c.restore()
 }
 
+function winterSky(c:C,kind:string,t:number){
+  if(kind==='aurora'){
+    c.globalCompositeOperation='screen'
+    for(let j=0;j<3;j++){
+      const color=['56,255,178','91,157,255','207,100,255'][j]
+      const band=c.createLinearGradient(0,-240,0,20)
+      band.addColorStop(0,'rgba('+color+',0)')
+      band.addColorStop(.88,'rgba('+color+',.52)')
+      band.addColorStop(1,'rgba('+color+',0)')
+      c.fillStyle=band
+      for(let x=0;x<1280;x+=5){
+        const u=x/175+t*.44+j*.8
+        const y=212+70*Math.sin(u)+28*Math.sin(u*2.6-t)+j*35
+        c.globalAlpha=.65+.25*Math.sin(x*.3+t)+.1*Math.cos(x*1.4)
+        c.translate(x,y);c.transform(1,0,-.16,1,0,0)
+        c.fillRect(0,-240,5.4,260)
+        c.setTransform(1,0,0,1,0,0)
+      }
+    }
+  }else if(kind==='meteors'){
+    for(let i=0;i<8;i++){
+      const p=(t*.24+i*.381)%1
+      if(p>.38)continue
+      const x=100+i*479%1350-p*850,y=i*107%245+p*480
+      const trail=c.createLinearGradient(x,y,x+145,y-82)
+      trail.addColorStop(0,'#fffbe0');trail.addColorStop(1,'#8fdcff00')
+      c.globalAlpha=Math.sin(p/.38*Math.PI)
+      c.fillStyle=trail;c.beginPath();c.moveTo(x,y-2);c.lineTo(x+145,y-82);c.lineTo(x,y+2);c.fill()
+      c.save();c.translate(x,y);c.fillStyle='#fff';c.fill(star);c.restore()
+    }
+  }else if(kind==='bulbs'){
+    c.lineWidth=4;c.strokeStyle='#0c3028'
+    c.beginPath();c.moveTo(0,6)
+    for(let x=0;x<1280;x+=320)c.quadraticCurveTo(x+160,115,x+320,6)
+    c.stroke()
+    for(let i=0;i<32;i++){
+      const x=20+i*40,u=x%320/320,y=6+218*u*(1-u)
+      c.save();c.translate(x,y);c.rotate(.16*Math.sin(t*1.5+i))
+      c.fillStyle='#173a30';c.fillRect(-5,0,10,10)
+      c.fillStyle=['#ff4257','#ffcd49','#52efbd','#68acff'][i%4]
+      c.shadowColor=c.fillStyle;c.shadowBlur=20+9*Math.sin(t*2+i)
+      c.beginPath();c.ellipse(0,19,7,12,0,0,7);c.fill()
+      c.shadowBlur=0;c.fillStyle='#fff9';c.fillRect(-4,13,2,7)
+      c.restore()
+    }
+  }else if(kind==='peppermint'){
+    for(let i=0;i<28;i++){
+      const y=(i*137+t*(38+i%4*13))%800-40
+      c.save();c.translate(i*377%1280+48*Math.sin(i+y*.009),y);c.rotate(i+t*(i%2?1:-1))
+      const r=9+i%5*3;c.scale(r,r)
+      c.fillStyle='#fff9ec';c.beginPath();c.arc(0,0,1,0,7);c.fill()
+      c.fillStyle=i%3?'#d42141':'#06946d'
+      for(let k=0;k<8;k++){
+        c.rotate(Math.PI/4);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(.75,-.4,1,0)
+        c.arc(0,0,1,0,.39);c.quadraticCurveTo(.73,-.06,0,0);c.fill()
+      }
+      c.restore()
+    }
+  }else{
+    const mist=c.createLinearGradient(0,0,1280,0)
+    mist.addColorStop(0,'#dbf6ffcc');mist.addColorStop(.2,'#b9edff00')
+    mist.addColorStop(.8,'#b9edff00');mist.addColorStop(1,'#dbf6ffcc')
+    c.fillStyle=mist;c.fillRect(0,0,1280,720)
+    c.strokeStyle='#edfcff'
+    for(let i=0;i<48;i++){
+      c.save();c.translate(i%2?1280-i*31%165:i*31%165,i*197%720)
+      c.globalAlpha=.43+.25*Math.sin(t+i);c.rotate(i)
+      const size=.35+(i%7)*.14;c.scale(size,size)
+      c.lineWidth=2;c.beginPath()
+      for(let j=0;j<6;j++){
+        c.rotate(Math.PI/3);c.moveTo(0,0);c.lineTo(0,34)
+        for(const y of [15,23]){c.moveTo(-8,y+7);c.lineTo(0,y);c.lineTo(8,y+7)}
+      }
+      c.stroke();c.restore()
+    }
+  }
+}
+
 // Extra particles are drawn before the person, in the same space as the backdrop.
 export function ambiance(c:C,kind:string,t:number){
   c.save()
+  if(['aurora','meteors','bulbs','peppermint','frost'].includes(kind)){
+    winterSky(c,kind,t)
+    c.restore()
+    return
+  }
   const ribbon=kind==='ribbon',bokeh=kind==='bokeh'
   for(let i=0;i<(bokeh?32:80);i++){
     const f=(i*.618+t*(.035+.008*(i%7))*(ribbon?2:1))%1

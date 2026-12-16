@@ -205,7 +205,7 @@ export class Studio {
       c.fillStyle = '#14385b'
       c.fillRect(0, 0, width, height)
     }
-    if(backdrop&&this.atmosphere)ambiance(c,this.atmosphere,time)
+    if(backdrop&&this.atmosphere)ambiance(c,this.atmosphere,this.reducedMotion?0:time)
     // Never expose the unmasked room while waiting for a replacement background.
     if (live && (!backdrop || this.hasMatte)) {
       let person = this.source

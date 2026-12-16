@@ -469,10 +469,6 @@ dialog {color:#173730}
 #effects-panel .party button[aria-pressed=true] {background:#2264ce;color:white}
 #effects-panel select,#snow {width:100%;min-width:0;accent-color:#2264ce}
 #amount {float:right;color:#135fc4;font-weight:800}
-#ai {display:grid;gap:9px;background:#edf3fd;padding:13px;border-radius:14px;font-weight:800}
-#ai input,#ai button {font:inherit;font-size:14px;padding:10px;min-width:0;border-radius:9px;border:1px solid #ccd7e8}
-#ai button {background:#215fcb;color:white}
-#ai small {color:#485e79;font-weight:600;line-height:1.4}
 #preferences {width:min(350px,70vw)}
 #discover,#video-camera {background:#e1edff;color:#13549e;padding:11px;border-radius:10px;width:100%}
 #video-camera {margin-bottom:16px}
@@ -506,7 +502,6 @@ dialog {color:#173730}
 #filters .filter:not(.active-set) kbd {visibility:hidden}
 #filters .filter {width:100%}
 #video-panel .video-tools {margin-top:8px}
-#video-panel #ai {margin-top:12px}
 @media(max-width:700px){
  #filters,#wardrobe,#scenes {max-height:clamp(205px,33dvh,350px)}
 }
@@ -521,3 +516,6 @@ dialog {color:#173730}
 #keepsakes h2 {margin:0}
 #keepsakes h2:nth-of-type(2) {border-top:1px solid #d8e1ee;padding-top:18px}
 @media(max-width:360px){.fx-tabs button {font-size:12px;padding-inline:2px}}
+.movie-tools {display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-bottom:16px}
+.movie-tools small {overflow-wrap:anywhere;color:#485e79;font-size:12px;text-align:center}
+.movie-tools #choose-video,.movie-tools #pause-video {margin:0}

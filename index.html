@@ -138,6 +138,11 @@
     </div>
     <section class="panel backgrounds" id="video-panel" hidden aria-labelledby="bg-title">
       <button id="video-camera">Choose camera</button>
+      <div class="movie-tools">
+        <button id="choose-video"><i data-i="Upload"></i>Add video background</button>
+        <small id="movie-info" role="status">MP4, WebM or MOV · Loops silently on this device</small>
+        <button id="pause-video" hidden>Pause background</button>
+      </div>
       <h2 id="bg-title">Scenes</h2>
       <div class="video-tools">        <button id="mirror" aria-pressed="true" title="Mirror camera (M)"><i data-i="FlipHorizontal"></i>Mirror</button></div>
       <div id="scenes">
@@ -166,22 +171,17 @@
         <option value="">No extra effects</option><option value="gold">Golden sparkles</option>
         <option value="ribbon">Holiday confetti</option><option value="embers">Floating embers</option>
         <option value="bokeh">Fairy lights</option>
+        <option value="aurora">Northern lights</option>
+        <option value="meteors">Shooting stars</option>
+        <option value="bulbs">Christmas light garland</option>
+        <option value="peppermint">Peppermint swirl</option>
+        <option value="frost">Frosted windows</option>
       </select>
       <label for="snow">Snowfall <output id="amount" for="snow"></output></label>
       <input type="range" id="snow" min="0" max="100" value="35">
-      <small>Snowfall and extra effects layer over the animated scenes.</small>
+      <small>Background effects work with scenes and videos. Snowfall also works with your camera alone.</small>
       <button id="globe" aria-pressed="false">Snow globe</button>
     </section>
-      <h2>Custom background</h2>
-      <small class="scroll-hint">Your video loops silently on this device.</small>
-      <button id="choose-video"><i data-i="Upload"></i>Add video</button>
-      <button id="pause-video" hidden>Pause background</button>
-      <form id="ai">
-        <label for="idea">Create a background with AI</label>
-        <input id="idea" maxlength="350" required placeholder="A gingerbread ski lodge at dusk">
-        <button>Generate in ChatGPT ↗</button>
-        <small>Send the prompt in ChatGPT, copy the resulting image, then paste here with Ctrl/⌘ + V. Only your prompt goes to ChatGPT.</small>
-      </form>
       <input id="file" type="file" accept="video/mp4,video/webm,video/quicktime" hidden>
     </section>
       </aside>

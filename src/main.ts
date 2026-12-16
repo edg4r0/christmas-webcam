@@ -249,6 +249,7 @@ function chooseScene(scene: HTMLButtonElement) {
   const media=scene===upload?custom:scene.querySelector('img')
   studio.setScene(media??null)
   pause.hidden=!(media instanceof HTMLVideoElement)
+  byId('movie-info').textContent=media instanceof HTMLVideoElement?media.title:'MP4, WebM or MOV · Loops silently on this device'
   if(media instanceof HTMLVideoElement){
     pause.textContent='Pause background'
     void media.play().catch(()=>{if(media===custom)pause.textContent='Play background'})
@@ -270,15 +271,8 @@ input.onchange = async () => {
   const file=input.files?.[0]
   if(!file)return
   input.value=''
-  if(!file.type.startsWith('video/'))return toast('Choose an MP4 or WebM video.')
+  if(!file.type.startsWith('video/'))return toast('Choose an MP4, WebM or MOV video.')
   await loadScene(file)
-}
-byId<HTMLFormElement>('ai').onsubmit=e=>{
-  e.preventDefault()
-  const idea=byId<HTMLInputElement>('idea').value.trim()
-  if(!idea)return toast('Describe a scene first.')
-  const prompt='Generate a widescreen 16:9 Christmas webcam background. Keep the center uncluttered for a person, no people or lettering. Scene: '+idea
-  window.open('https://chatgpt.com/?q='+encodeURIComponent(prompt),'_blank','noopener,noreferrer')
 }
 document.addEventListener('paste',e=>{
   if(byId('video-panel').hidden||dialog.open)return
@@ -295,6 +289,7 @@ async function loadScene(file:File){
   const url=URL.createObjectURL(file)
   try{
     if(media instanceof HTMLVideoElement){
+      media.title=file.name
       media.muted=media.loop=media.playsInline=true
       await new Promise<void>((resolve,reject)=>{
         const timer=window.setTimeout(reject,15000)
@@ -316,7 +311,7 @@ async function loadScene(file:File){
   const old=custom
   custom=media
   const text=document.createElement('span')
-  text.textContent=movie?'My video':'AI scene'
+  text.textContent=movie?'My video':'My scene'
   upload.hidden=false
   upload.replaceChildren(media,text)
   chooseScene(upload)

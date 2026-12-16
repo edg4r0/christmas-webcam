@@ -21,8 +21,9 @@ The web preview and virtual output are separate. The public website alone
 cannot start the local camera. Voice effects only apply to saved clips.
 
 Updates
-The controller checks GitHub for stable releases on startup. After a verified
-download, quit and reopen the same launcher to switch versions. Your original
+The controller checks GitHub on startup. Click Check for updates anytime
+after that check finishes. Once the download is verified, click Install and
+restart or reopen JollyCam later. Restarting stops camera output. Your original
 installation stays in place. To stop checks and use the original version,
 create a file named disabled in the platform folder inside
 %LOCALAPPDATA%\JollyCam on Windows or ~/Library/Application Support/JollyCam

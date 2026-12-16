@@ -58,10 +58,8 @@ test('permission denial leaves the studio usable on mobile', async ({ page }) =>
   await expect(page.locator('#start')).toBeEnabled()
   await expect(page.locator('#guide,#gestures,#signs')).toHaveCount(0)
   await page.click('#video-tab')
-  await page.fill('#idea','A winter cabin')
-  await page.evaluate(()=>{window.open=(url)=>{document.title=String(url);return null}})
-  await page.click('#ai button')
-  expect(new URL(await page.title()).searchParams.get('q')).toContain('A winter cabin')
+  await expect(page.locator('#choose-video')).toBeVisible()
+  await expect(page.locator('#ai,#idea')).toHaveCount(0)
   await page.evaluate(async()=>{
     const dt=new DataTransfer()
     dt.items.add(new File([await (await fetch('./cabin.png')).blob()],'scene.png',{type:'image/png'}))
@@ -89,7 +87,11 @@ test('character filters support keyboard shortcuts', async ({ page }) => {
 test('video background loops silently and can pause or switch scenes',async({page})=>{
   await page.goto('/')
   await page.click('#video-tab')
-  await page.setInputFiles('#file','tests/loop.webm')
+  await expect(page.locator('#ai,#idea')).toHaveCount(0)
+  const picker=page.waitForEvent('filechooser')
+  await page.click('#choose-video')
+  await (await picker).setFiles('tests/loop.webm')
+  await expect(page.locator('#movie-info')).toHaveText('loop.webm')
   const video=page.locator('[data-scene=upload] video')
   await expect(video).toHaveJSProperty('muted',true)
   await expect(video).toHaveJSProperty('loop',true)
@@ -419,7 +421,7 @@ test('browse 50 looks and switch outfits independently',async({page})=>{
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(360)
 })
 
-test('Video contains the snow controls, scene motion and four overlays',async({page})=>{
+test('Video contains the snow controls, scene motion and nine overlays',async({page})=>{
   await page.goto('/')
   await expect(page.locator('.packs button')).toHaveText(['Characters','Masks'])
   await expect(page.locator('#cast,#edit-cast')).toHaveCount(0)
@@ -433,7 +435,7 @@ test('Video contains the snow controls, scene motion and four overlays',async({p
     await tile.click()
     await expect(tile).toHaveAttribute('aria-pressed','true')
   }
-  for(const overlay of ['gold','ribbon','embers','bokeh']){
+  for(const overlay of ['gold','ribbon','embers','bokeh','aurora','meteors','bulbs','peppermint','frost']){
     await page.selectOption('#atmosphere',overlay)
   }
 })

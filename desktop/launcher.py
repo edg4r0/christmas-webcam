@@ -68,26 +68,54 @@ async def launch():
         messages = Queue()
         status = tk.StringVar(value=f"v{updates.VERSION}")
         tk.Label(root, textvariable=status, fg="#c5e8db", bg="#182234").pack(anchor="w")
-        def check_updates():
-            try:
-                messages.put(updates.stage())
-            except Exception:
-                messages.put("Could not update · try again next launch")
-        if getattr(sys, "frozen", False) and not (updates.CACHE / "disabled").exists():
-            status.set(f"v{updates.VERSION} · Checking for updates…")
-            threading.Thread(target=check_updates, daemon=True).start()
-        tk.Button(root, text="Open preview", command=preview).pack(side="left", pady=12)
         done = asyncio.Event()
+        restart = None
+        enabled = getattr(sys, "frozen", False) and not (updates.CACHE / "disabled").exists()
+
+        def download():
+            try:
+                tag = updates.stage(lambda msg: messages.put(("progress", msg)))
+                messages.put(("ready", tag) if tag else ("result", "Up to date"))
+            except Exception:
+                messages.put(("result", "Update failed · check your connection and retry"))
+
+        def check_updates():
+            check_button.configure(state="disabled")
+            status.set(f"v{updates.VERSION} · Checking for updates…")
+            threading.Thread(target=download, daemon=True).start()
+
+        def install(tag):
+            nonlocal restart
+            if messagebox.askokcancel("Install " + tag,
+                    "Restart JollyCam now? This stops virtual camera output. Save any recording first."):
+                restart = tag
+                done.set()
+
+        check_button = tk.Button(root, text="Check for updates", command=check_updates)
+        if enabled:
+            check_button.pack(anchor="w", pady=5)
+            check_updates()
+        elif getattr(sys, "frozen", False):
+            status.set(f"v{updates.VERSION} · Updates disabled")
+        tk.Button(root, text="Open preview", command=preview).pack(side="left", pady=12)
         tk.Button(root, text="Stop and quit", command=done.set).pack(side="right")
         root.protocol("WM_DELETE_WINDOW", done.set)
         root.update()
         preview()
         while not done.is_set():
-            if not messages.empty():
-                status.set(f"v{updates.VERSION} · {messages.get()}")
+            while not messages.empty():
+                event, value = messages.get_nowait()
+                if event == "ready":
+                    check_button.configure(text="Install and restart", state="normal",
+                                           command=lambda tag=value: install(tag))
+                    value += " ready"
+                elif event == "result":
+                    check_button.configure(state="normal")
+                status.set(f"v{updates.VERSION} · {value}")
             root.update()
             await asyncio.sleep(.04)
         root.destroy()
+        return restart
     finally:
         await runner.cleanup()
 
@@ -100,8 +128,17 @@ if __name__ == "__main__":
                 switched = updates.switch()
             except OSError:
                 pass
-        if not switched:
-            asyncio.run(launch())
+        while not switched:
+            requested = asyncio.run(launch())
+            if not requested:
+                break
+            # The old server must release its port before the new self-test.
+            try:
+                switched = updates.switch(requested)
+            except OSError:
+                switched = False
+            if not switched:
+                messagebox.showerror("JollyCam", "The update could not start. Reopening this version.")
     except OSError as exc:
         if "--self-test" in sys.argv:
             raise

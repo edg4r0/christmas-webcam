@@ -65,7 +65,7 @@ Switching collections keeps the same numbered selection. Add `?pack=characters` 
 
 - Use the toolbar below the preview to start or stop your camera, take a photo, record or connect to a call. Close the side panel for more preview space.
 - Open **Effects** for Faces, Costumes, Voice and Keepsakes. In **Video**, adjust snowfall from 0 to 100%. Press **S** to toggle your chosen amount.
-- Open **Video** and select **Add video** to choose a browser-compatible video such as MP4 or WebM. Videos loop silently. Pause to hold a frame or choose another scene to stop playback. **None** shows your real surroundings.
+- Open **Video** and select **Add video background** to choose a browser-compatible video such as MP4 or WebM. Videos loop silently. Use Background effects to add northern lights, shooting stars, a Christmas light garland, peppermint swirls or frosted windows. Pause to hold a frame or choose another scene to stop playback. **None** shows your real surroundings.
 - Costumes follow each person's shoulders, elbows and wrists. Short tracking gaps hold the last arm position. Face areas stay clear of sleeves and collars.
 - **M** mirrors the camera, **S** toggles animated snow, **F** toggles full screen and **P** downloads the finished frame as a 1280 × 720 PNG.
 - The speaker button enables short bell sounds on your device. Under **Video → Choose camera**, click **Allow camera access** if device names are hidden. Choose your webcam and press **Use camera & start**. Refresh the list after connecting a USB webcam. Switching devices stops any active recording and call output.
@@ -125,10 +125,6 @@ The scrollable **Video** gallery includes sixteen scenes. All built-in scenes st
 
 Choose Golden sparkles, Holiday confetti, Floating embers or Fairy lights to animate the background behind you. Select **No extra effects** to remove the overlay. Snowfall and Snow globe have separate controls.
 
-### Generate a background
-
-In **Video**, describe a scene and choose **Generate in ChatGPT**. Send the prepared prompt in the new tab. Copy the generated image and paste it back into JollyCam with Video open. ChatGPT may require sign-in and image generation access. JollyCam sends only the scene prompt to ChatGPT.
-
 ### Recording and voice
 
 Open [Masks 21–26](https://jollycam.edortiz82.chatgpt.site/?pack=tales). Turn on **Costumes** and try bending one elbow or waving. Try **Sleigh Ride**, **Christmas Morning**, **Snowed In** and **Office Party** under Backgrounds.
@@ -152,4 +148,4 @@ The masks use landmark depth to adjust the portrait and its lighting as each hea
 
 ## Desktop updates
 
-Install v1.1.0 manually once if you have v1.0.0. Packaged launchers check GitHub for stable releases on startup and download the matching ZIP in the background. JollyCam compares its size and SHA-256 digest with GitHub's release metadata before staging it in your user profile. Reopen the launcher when the controller shows the update is ready. The launcher tests the replacement before starting it and keeps your original installation. See [START-HERE](desktop/START-HERE.txt) for disabling updates and rolling back. Downloads rely on GitHub over HTTPS and are unsigned.
+Install v1.1.0 manually once if you have v1.0.0. Packaged launchers check GitHub for stable releases on startup and download the matching ZIP in the background. JollyCam compares its size and SHA-256 digest with GitHub's release metadata before staging it in your user profile. Click **Check for updates** to check again at any time. When ready, choose **Install and restart** or reopen JollyCam later. Restarting stops the virtual camera. The launcher tests the replacement before starting it and keeps your original installation. See [START-HERE](desktop/START-HERE.txt) for disabling updates and rolling back. Downloads rely on GitHub over HTTPS and are unsigned.
