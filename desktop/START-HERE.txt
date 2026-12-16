@@ -1,0 +1,21 @@
+JollyCam for Zoom
+
+Install OBS Studio from https://obsproject.com/ with its Virtual Camera component.
+On macOS, start OBS Virtual Camera once, approve the camera extension in System
+Settings if requested, then stop it. Quit OBS on both platforms.
+
+Extract the entire ZIP. Open JollyCam.exe inside JollyCam on Windows or move
+JollyCam.app to Applications on macOS and open it. The app is unsigned.
+Only run it if you trust the source. Managed computers may block it.
+
+1. In the preview choose the physical OBSBOT Tiny 2 or your normal camera.
+2. Start video, then select Use in calls > Start virtual camera.
+3. In Zoom's video menu select OBS Virtual Camera. Restart Zoom after installing
+   OBS if the camera isn't listed. Keep your usual microphone selected.
+4. Leave both JollyCam windows open. Keep the preview visible.
+5. Stop virtual camera, stop video, close the preview and click Stop and quit.
+
+JollyCam runs on http://127.0.0.1:8765/ using Chrome or Edge if installed.
+The controller runs the server. Closing it stops the virtual output.
+The web preview and virtual output are separate. The public website alone
+cannot start the local camera. Voice effects only apply to saved clips.
