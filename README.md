@@ -4,6 +4,12 @@ Turn your webcam into a Christmas photo booth. Try 50 looks, loop a video behind
 
 ![JollyCam showing the scrollable Characters gallery](docs/jollycam.png)
 
+## Windows and macOS
+
+[Download the desktop release](https://github.com/edg4r0/christmas-webcam/releases/latest) for Windows x64, Apple silicon or Intel Macs. These are unsigned packages. See [START-HERE](desktop/START-HERE.txt) for setup.
+
+Install [OBS Studio](https://obsproject.com/) for its virtual camera driver and quit OBS. Launch JollyCam, select your physical webcam and choose **Use in calls → Start virtual camera**. Select **OBS Virtual Camera** in Zoom. Keep the controller and preview open.
+
 ## Run from source
 
 Use [Node.js 24 LTS](https://nodejs.org/) and a recent Chrome or Edge browser with WebGL enabled.

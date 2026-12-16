@@ -1,0 +1,48 @@
+name: Verify and attach desktop packages
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Successful desktop workflow run ID
+        required: true
+      tag:
+        description: Draft release tag
+        required: true
+permissions:
+  actions: read
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag }}
+      BUILD: ${{ inputs.build }}
+    steps:
+      - name: Verify build and draft identity
+        run: |
+          [[ "$BUILD" =~ ^[0-9]+$ && "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          sha=$(gh api "repos/$GH_REPO/actions/runs/$BUILD" --jq 'select(.path==".github/workflows/desktop.yml" and .conclusion=="success" and .head_branch=="main" and .event=="workflow_dispatch") | .head_sha')
+          test -n "$sha"
+          test "$sha" = "$(gh release view "$TAG" --json isDraft,targetCommitish --jq 'select(.isDraft) | .targetCommitish')"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build }}
+          merge-multiple: true
+      - name: Verify packaged files and attach to draft
+        run: |
+          for platform in Windows-x64 macOS-Apple-Silicon macOS-Intel; do
+            zip="JollyCam-$platform.zip"
+            unzip -tq "$zip"
+            unzip -Z1 "$zip" > inventory.txt
+            grep -E 'dist/index.html|native_.*obs|MacOS/JollyCam$|JollyCam.exe$' inventory.txt
+            grep -q 'dist/index.html' inventory.txt
+            grep -q 'native_.*obs' inventory.txt
+            grep -q 'START-HERE.txt' inventory.txt
+            grep -q 'face_landmarker.task' inventory.txt
+            sha256sum "$zip" >> SHA256SUMS.txt
+          done
+          cat SHA256SUMS.txt
+          gh release upload "$TAG" JollyCam-{Windows-x64,macOS-Apple-Silicon,macOS-Intel}.zip SHA256SUMS.txt
