@@ -10,7 +10,7 @@ permissions:
 concurrency: jollycam-v1-apple
 jobs:
   publish:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.id == 49809452583 || github.event.workflow_run.id == 49810370970))
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.id == 49809452583 || github.event.workflow_run.id == 49811618913 || github.event.workflow_run.id == 49810370970))
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -23,8 +23,8 @@ jobs:
           sha=bb25e17f15c817f94020e94770800ee25d6014ce
           zip=JollyCam-macOS-Apple-Silicon.zip
           test "$(gh api "repos/$GH_REPO/commits/v1.0.0" --jq .sha)" = "$sha"
-          test "$(gh release view v1.0.0 --json databaseId --jq .databaseId)" = 484858380
-          for build in 49809452583 49810370970; do
+          test "$(gh api "repos/$GH_REPO/releases/tags/v1.0.0" --jq .id)" = 484858380
+          for build in 49809452583 49810370970 49811618913; do
             status=$(gh api "repos/$GH_REPO/actions/runs/$build" --jq .conclusion)
             if [[ "$status" != success ]]; then continue; fi
             if [[ "$build" == 49810370970 ]]; then
