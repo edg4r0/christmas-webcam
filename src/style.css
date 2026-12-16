@@ -335,7 +335,6 @@ footer a { color:inherit }
 .packs { flex-wrap:wrap }
 .packs button { flex:1 0 27% }
 @media(min-width:560px) and (max-width:960px){ .packs button { flex-basis:16% } }
-#players { grid-column:1/-1; color:#416857; font-size:13px; font-weight:750; margin:7px 0; text-align:center }
 #judgement { grid-column:1/-1; border-radius:14px; color:#fff7dd; background:linear-gradient(120deg,#114c3f,#09312d); padding:12px 14px; margin-top:9px }
 #judgement strong { font-size:17px }
 #judgement span { display:block; font-size:13px; margin:4px 0 9px }
@@ -352,17 +351,12 @@ footer a { color:inherit }
 .games { padding-top:11px; border-top:1px solid #dbe6db }
 .games strong {color:#a61e38}
 #play { padding-inline:24px; color:white; background:#b31f38; border-color:#b31f38 }
-#assignments { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:6px 0 }
-#assignments label { font-size:12px; font-weight:800 }
-#assignments select { width:100%; padding:6px; font-size:13px }
 @media(max-width:630px){
  .party {padding:12px;font-size:12px}
  .party strong {width:100%}
  .party-line {gap:4px}
  .party button {padding:8px 6px;flex:1}
  .games select {flex:2}
- #assignments {grid-template-columns:1fr}
- #assignments label {display:grid; grid-template-columns:74px 1fr; align-items:center}
 }
 @media(max-width:750px){
  #scenes [data-scene=none], #scenes [data-scene=upload] {grid-row:auto;grid-column:auto;height:74px}
@@ -434,8 +428,6 @@ main.wide .studio {width:min(100%,max(860px,calc((100dvh - 256px)*1.778)));margi
 #scenes button:has(video){color:white;text-shadow:0 1px 4px black}
 #scenes button:has(video) span{background:#000a;border-radius:8px;padding:6px}
 .party .party-line strong {width:100%}
-.party #assignments {grid-template-columns:1fr}
-#assignments label {display:grid;grid-template-columns:68px 1fr;align-items:center}
 footer {color:#a6b3c7;padding:16px 0}
 dialog {color:#173730}
 #recovery {color:#162d27}
@@ -522,3 +514,5 @@ dialog {color:#173730}
 #sizing input {width:100%;min-width:0;accent-color:#2064cb}
 #sizing output {text-align:right;color:#205cbb;font-variant-numeric:tabular-nums}
 #effects-panel #sizing button {grid-column:1/-1;justify-self:end;padding:3px 6px;background:transparent;border:0;color:#205cbb;font-size:12px}
+
+#wardrobe .wool::before {background:url('/knits.png') var(--tile)/300% 300%}

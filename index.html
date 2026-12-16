@@ -73,7 +73,6 @@
         <button id="judge" disabled>Judge everyone</button>
         <button id="clear-verdict" hidden>Clear verdicts</button>
       </div>
-      <div id="players" aria-live="polite">Up to 3 faces · one shared filter</div>
       <div id="fit" hidden><label id="fit-label" for="height">Hat height</label><input id="height" type="range" min="-25" max="25" value="0"><button type="button" id="center-hat" title="Reset hat height">Reset</button></div>
     </section>
     <section id="costumes" class="panel party" hidden>
@@ -86,7 +85,15 @@
       </div>
       <div id="wardrobe">
         <button id="outfits" aria-pressed="false">Match face</button>
-        <button id="knit" aria-pressed="false">Ugly sweater</button>
+        <button class="wool" data-coat="8" style="--tile:0% 0%" aria-pressed="false">Grinch fur</button>
+        <button class="wool" data-coat="9" style="--tile:50% 0%" aria-pressed="false">Rudy’s nose</button>
+        <button class="wool" data-coat="10" style="--tile:100% 0%" aria-pressed="false">Yeti weather</button>
+        <button class="wool" data-coat="11" style="--tile:0% 50%" aria-pressed="false">Tinsel overload</button>
+        <button class="wool" data-coat="12" style="--tile:50% 50%" aria-pressed="false">Tangled kitten</button>
+        <button class="wool" data-coat="13" style="--tile:100% 50%" aria-pressed="false">Cookie twins</button>
+        <button class="wool" data-coat="14" style="--tile:0% 100%" aria-pressed="false">Frosty knit</button>
+        <button class="wool" data-coat="15" style="--tile:50% 100%" aria-pressed="false">Plum pudding</button>
+        <button class="wool" data-coat="16" style="--tile:100% 100%" aria-pressed="false">Santa quacks</button>
         <button data-coat="0" aria-pressed="false">Santa velvet</button>
         <button data-coat="1" aria-pressed="false">Workshop elf</button>
         <button data-coat="2" aria-pressed="false">Winter fur</button>
@@ -96,13 +103,7 @@
         <button data-coat="6" aria-pressed="false">Victorian caroler</button>
         <button data-coat="7" aria-pressed="false">Candy cane</button>
 
-          </div><h2>Group looks</h2><div class="party-line"><button id="individual" aria-pressed="false">Split cast</button>
-        </div>
-        <div id="roster" hidden>
-          <small>Choose looks in preview order. Each look follows its player.</small>
-          <div id="assignments"></div>
-        </div>
-
+      </div>
     </section>
     <section id="voices" class="panel party" hidden>
       <h2>Recording voice</h2>

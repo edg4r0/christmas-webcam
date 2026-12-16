@@ -55,7 +55,6 @@ export class Studio {
   private shoulders:Tracking['shoulders']=[]
   private players: Tracking['players'] = []
   private verdicts = new Map<number,Verdict>()
-  private status = document.getElementById('players')!
   private judgeButton = document.getElementById('judge') as HTMLButtonElement
   private clearButton = document.getElementById('clear-verdict')!
 
@@ -136,12 +135,8 @@ export class Studio {
       this.players=(data?.players??[]).map(p=>({...p,face:toPixels(p.face)}))
       .sort((a,b)=>Math.abs(a.face.chin.y-a.face.forehead.y)-Math.abs(b.face.chin.y-b.face.forehead.y))
     this.shoulders=data?.shoulders??[]
-    this.party.update(this.players,this.mirror)
     const count=this.players.length
-    const text=count ? count+' of 3 faces · '+(this.party.individual?'individual looks':'shared filter') : 'Up to 3 faces · one shared filter'
-    if(this.status.textContent!==text)this.status.textContent=text
-    const judging=(this.filter==='belsnickel' ||
-      this.players.some(p=>this.party.look(p.id,this.filter)==='belsnickel'))
+    const judging=this.filter==='belsnickel'
     document.getElementById('judgement')!.hidden=!judging
     this.judgeButton.disabled=!count||!judging
     const now=performance.now()
@@ -227,7 +222,7 @@ export class Studio {
         const layer=this.coats
         layer.clearRect(0,0,width,height)
         for(const {face,id} of this.players){
-          dress(layer,this.garment.sample(id,face,this.poses.get(id),ms,this.party.size,this.party.lift),this.party.look(id,this.filter),this.party.knit,this.party.style)
+          dress(layer,this.garment.sample(id,face,this.poses.get(id),ms,this.party.size,this.party.lift),this.filter,this.party.style)
         }
         // Cut out every live face after all bodies, including other people's sleeves.
         layer.save()
@@ -244,7 +239,7 @@ export class Studio {
         c.drawImage(layer.canvas,0,0)
       }
       for(const {face,expression,id} of this.players) {
-        const look=this.party.look(id,this.filter)
+        const look=this.filter
         if (typeof look === 'string') drawCostume(c, look, face, this.reducedMotion ? 0 : time, expression, this.hatHeight, this.maskFit)
 
       }

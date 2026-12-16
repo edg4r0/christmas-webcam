@@ -1,5 +1,8 @@
 """Desktop controller for the bundled loopback server."""
 import asyncio
+import updates
+import threading
+from queue import Queue
 import os
 from pathlib import Path
 import subprocess
@@ -62,6 +65,17 @@ async def launch():
         ]:
             tk.Label(root, text=text, justify="left", bg="#182234", fg="white",
                      font=("Arial", size)).pack(anchor="w", pady=7)
+        messages = Queue()
+        status = tk.StringVar(value=f"v{updates.VERSION}")
+        tk.Label(root, textvariable=status, fg="#c5e8db", bg="#182234").pack(anchor="w")
+        def check_updates():
+            try:
+                messages.put(updates.stage())
+            except Exception:
+                messages.put("Could not update · try again next launch")
+        if getattr(sys, "frozen", False) and not (updates.CACHE / "disabled").exists():
+            status.set(f"v{updates.VERSION} · Checking for updates…")
+            threading.Thread(target=check_updates, daemon=True).start()
         tk.Button(root, text="Open preview", command=preview).pack(side="left", pady=12)
         done = asyncio.Event()
         tk.Button(root, text="Stop and quit", command=done.set).pack(side="right")
@@ -69,6 +83,8 @@ async def launch():
         root.update()
         preview()
         while not done.is_set():
+            if not messages.empty():
+                status.set(f"v{updates.VERSION} · {messages.get()}")
             root.update()
             await asyncio.sleep(.04)
         root.destroy()
@@ -78,7 +94,14 @@ async def launch():
 
 if __name__ == "__main__":
     try:
-        asyncio.run(launch())
+        switched = False
+        if getattr(sys, "frozen", False) and "--self-test" not in sys.argv:
+            try:
+                switched = updates.switch()
+            except OSError:
+                pass
+        if not switched:
+            asyncio.run(launch())
     except OSError as exc:
         if "--self-test" in sys.argv:
             raise

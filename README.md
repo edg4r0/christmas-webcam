@@ -99,11 +99,9 @@ The idea for webcam effects came from [Nicovic17/webcam_memes](https://github.co
 
 Tracking uses Google’s [MediaPipe Tasks](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) and the official [selfie segmentation](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter) models. Icons come from Lucide. Nunito, Fredoka One and Lobster Two are bundled via Fontsource. The build places third-party notices in `dist/licenses/`.
 
-## Costumes and group looks
+## Costumes
 
-Turn on **Split cast** to give up to three people different looks. The selectors follow the preview from left to right. Choosing **Shared filter** connects that player to the tiles and keyboard shortcuts. When someone leaves the frame or crosses another face, tracking can lose their assignment.
-
-In **Effects → Costumes**, select Santa velvet, Workshop elf, Winter fur, Toy soldier, Ice palace, Gingerbread, Victorian caroler, Candy cane or Ugly sweater. Select the same tile again to take it off. **Match face** chooses a jacket automatically. Enabling a costume loads the [MediaPipe pose model](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) on demand. Show your shoulders for the best fit. The outfits follow the shoulders and fall back to face size if tracking is uncertain. Each sleeve follows the shoulder, elbow and wrist independently. Step back so all six joints are visible. The renderer eases between measurements and returns a hidden arm to a resting pose after a short hold. Use **Jacket size** to adjust the width and **Collar height** to move the neckline. **Reset fit** restores both sliders.
+In **Effects → Costumes**, choose from eight classic outfits, Grinch fur and eight novelty knits. Select the same tile again to take it off. **Match face** chooses a jacket automatically. Enabling a costume loads the [MediaPipe pose model](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) on demand. Show your shoulders for the best fit. The outfits follow the shoulders and fall back to face size if tracking is uncertain. Each sleeve follows the shoulder, elbow and wrist independently. Step back so all six joints are visible. The renderer eases between measurements and returns a hidden arm to a resting pose after a short hold. Use **Jacket size** to adjust the width and **Collar height** to move the neckline. **Reset fit** restores both sliders.
 
 ### Scenes and background effects
 
@@ -142,7 +140,7 @@ Open **Effects → Voice** for recording audio, GIFs and keepsakes.
 - **Record** captures the 1280 × 720 output for up to one minute. Chrome and Edge normally download WebM. With permission you can include natural speech, Santa, Elf, Ghost echo, Toy robot, North Pole radio, Yeti, Sugarplum mouse or Frosty shiver. These effects apply only to the recording. Video calls use the audio selected in your meeting app.
 - **3s GIF** creates a silent 480 × 270 loop. Encoding uses [gifenc](https://github.com/mattdesl/gifenc) in a local worker.
 - **Save card** exports a mugshot, elf employee review, surveillance report or Belsnickel’s tribunal PNG. Captions are random.
-- Try **Ugly sweater** and **Snow globe** with or without a mask. The classic Santa beard grows with your smile.
+- Try **Tangled kitten** and **Snow globe** with or without a mask. The classic Santa beard grows with your smile.
 
 ## Belsnickel’s verdict
 
@@ -151,3 +149,7 @@ Open [Masks 15–20](https://jollycam.edortiz82.chatgpt.site/?pack=legends) and 
 Select Belsnickel with **1**. Relax your eyebrows, then raise them for a moment to draw a random **Impish** or **Admirable** badge. Lower them before trying again after the 4.5-second cooldown. **Judge everyone** immediately deals a new result to everyone in view. The badges stay in photos and call output until cleared, replaced or the filter changes. Results are random and make no assessment of the people on camera.
 
 The masks use landmark depth to adjust the portrait and its lighting as each head turns. They are textured effects, so strong side profiles and occlusions can still break the illusion.
+
+## Desktop updates
+
+Install v1.1.0 manually once if you have v1.0.0. Packaged launchers check GitHub for stable releases on startup and download the matching ZIP in the background. JollyCam compares its size and SHA-256 digest with GitHub's release metadata before staging it in your user profile. Reopen the launcher when the controller shows the update is ready. The launcher tests the replacement before starting it and keeps your original installation. See [START-HERE](desktop/START-HERE.txt) for disabling updates and rolling back. Downloads rely on GitHub over HTTPS and are unsigned.

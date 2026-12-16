@@ -19,3 +19,11 @@ JollyCam runs on http://127.0.0.1:8765/ using Chrome or Edge if installed.
 The controller runs the server. Closing it stops the virtual output.
 The web preview and virtual output are separate. The public website alone
 cannot start the local camera. Voice effects only apply to saved clips.
+
+Updates
+The controller checks GitHub for stable releases on startup. After a verified
+download, quit and reopen the same launcher to switch versions. Your original
+installation stays in place. To stop checks and use the original version,
+create a file named disabled in the platform folder inside
+%LOCALAPPDATA%\JollyCam on Windows or ~/Library/Application Support/JollyCam
+on Mac. Older versions remain in this folder until you remove them.

@@ -184,7 +184,7 @@ test('Belsnickel game is scoped to the selected filter and needs a player',async
   await page.goto('/?pack=legends')
   await expect(page.locator('#judgement')).toBeVisible()
   await expect(page.locator('#judge')).toBeDisabled()
-  await expect(page.locator('#players')).toContainText('3 faces')
+  await expect(page.locator('#players')).toHaveCount(0)
   await page.keyboard.press('2')
   await expect(page.locator('#judgement')).toBeHidden()
   await page.keyboard.press('1')
@@ -193,7 +193,7 @@ test('Belsnickel game is scoped to the selected filter and needs a player',async
   await expect(page.locator('#judgement')).toBeHidden()
 })
 
-test('individual looks and costumes reset together', async ({page})=>{
+test('wardrobe resets with multiple tracked faces', async ({page})=>{
   await page.route('**/worker-*.js',route=>route.fulfill({contentType:'text/javascript',body:`
     onmessage=({data})=>{
       if('base' in data){postMessage('ready');return}
@@ -212,15 +212,13 @@ test('individual looks and costumes reset together', async ({page})=>{
   await page.click('[data-scene=none]')
   await page.click('#effects-tab')
   await page.click('[data-fx=costumes]')
-  await page.click('#individual')
+  await page.click('[data-coat="8"]')
   await page.click('#outfits')
   await page.click('#start')
-  await expect(page.locator('#assignments select')).toHaveCount(3)
-  const second=page.locator('#assignments select').nth(1)
-  await second.selectOption('claus')
-  await expect(second).toHaveValue('claus')
+  await expect(page.locator('#assignments,#individual,#knit,#players')).toHaveCount(0)
+  await expect(page.locator('.wool')).toHaveCount(9)
   await page.click('#reset')
-  await expect(page.locator('#assignments')).toBeHidden()
+  await expect(page.locator('.wool[aria-pressed=true]')).toHaveCount(0)
   await expect(page.locator('#outfits')).toHaveAttribute('aria-pressed','false')
   await expect(page.locator('#play,#party-tab,#react,#tree')).toHaveCount(0)
   await page.click('#stop')
@@ -234,7 +232,7 @@ test('party controls fit a narrow phone and respect reduced motion',async({page}
   await expect(page.locator('#cinema')).toHaveCount(0)
   await page.click('#effects-tab')
   await page.click('[data-fx=costumes]')
-  await page.click('#individual')
+  await page.click('[data-coat="8"]')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
 })
 
@@ -270,7 +268,7 @@ test('sleeves follow each wrist independently and exports work locally',async({p
   await page.click('[data-fx=costumes]')
   await page.click('#outfits')
   await page.click('#start')
-  await expect(page.locator('#players')).toContainText('1 of 3')
+  await expect(page.locator('#stop')).toBeEnabled()
   await page.waitForTimeout(1200)
   const samples=()=>page.locator('#output').evaluate((canvas:HTMLCanvasElement)=>{
     const c=canvas.getContext('2d')!
@@ -304,15 +302,15 @@ test('extra controls reset on a phone and video defaults to a silent microphone'
   await expect(page.locator('#voice')).toHaveValue('silent')
   await expect(page.locator('#record')).toBeDisabled()
   await page.click('[data-fx=costumes]')
-  await page.click('#knit')
+  await page.click('[data-coat="12"]')
   await page.click('#video-tab')
   await page.fill('#snow','74')
   await expect(page.locator('#amount')).toHaveText('74%')
   await page.click('#globe')
-  await expect(page.locator('#knit')).toHaveAttribute('aria-pressed','true')
+  await expect(page.locator('[data-coat="12"]')).toHaveAttribute('aria-pressed','true')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   await page.click('#reset')
-  for(const id of ['knit','globe','outfits'])await expect(page.locator('#'+id)).toHaveAttribute('aria-pressed','false')
+  for(const id of ['globe','outfits'])await expect(page.locator('#'+id)).toHaveAttribute('aria-pressed','false')
 })
 
 test('a raised sleeve leaves the face clear',async({page})=>{
@@ -337,7 +335,7 @@ test('a raised sleeve leaves the face clear',async({page})=>{
   await page.click('[data-scene=cabin]')
   await page.keyboard.press('s')
   await page.click('#start')
-  await expect(page.locator('#players')).toContainText('1 of 3')
+  await expect(page.locator('#stop')).toBeEnabled()
   const sample=()=>page.locator('#output').evaluate((canvas:HTMLCanvasElement)=>{
     const ctx=canvas.getContext('2d')!
     return [[640,236],[758,352]].map(([x,y])=>Array.from(ctx.getImageData(x,y,10,10).data))
@@ -421,7 +419,7 @@ test('Video contains the snow controls, scene motion and four overlays',async({p
   await page.goto('/')
   await expect(page.locator('.packs button')).toHaveText(['Characters','Masks'])
   await expect(page.locator('#cast,#edit-cast')).toHaveCount(0)
-  await expect(page.locator('[data-coat]')).toHaveCount(8)
+  await expect(page.locator('[data-coat]')).toHaveCount(17)
   await page.click('#video-tab')
   await expect(page.locator('#snow')).toBeVisible()
   await page.fill('#snow','0')
