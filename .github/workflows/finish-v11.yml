@@ -26,6 +26,9 @@ jobs:
           test "$(gh api "repos/$GH_REPO/releases/tags/v1.1.0" --jq .id)" = 484918066
           for build in 49817821707 49818159469 49818658025; do
             status=$(gh api "repos/$GH_REPO/actions/runs/$build" --jq .conclusion)
+            if [[ "$build" == 49818658025 ]]; then
+              status=$(gh api "repos/$GH_REPO/actions/jobs/153494720596" --jq 'select(.run_id==49818658025) | .conclusion')
+            fi
             if [[ "$status" != success ]]; then continue; fi
             if [[ "$build" == 49818159469 ]]; then
               gh run view "$build" --log > build.log
