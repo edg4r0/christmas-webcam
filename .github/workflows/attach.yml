@@ -3,10 +3,15 @@ on:
   workflow_dispatch:
     inputs:
       build:
-        description: Successful desktop workflow run ID
+        description: Desktop workflow run ID
         required: true
       tag:
         description: Draft release tag
+        required: true
+      packages:
+        description: Packages to attach
+        type: choice
+        options: [all, windows-and-intel, apple]
         required: true
 permissions:
   actions: read
@@ -19,21 +24,30 @@ jobs:
       GH_REPO: ${{ github.repository }}
       TAG: ${{ inputs.tag }}
       BUILD: ${{ inputs.build }}
+      PACKAGES: ${{ inputs.packages }}
     steps:
-      - name: Verify build and draft identity
+      - name: Verify release source and attach packages to draft
         run: |
           [[ "$BUILD" =~ ^[0-9]+$ && "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          sha=$(gh api "repos/$GH_REPO/actions/runs/$BUILD" --jq 'select(.path==".github/workflows/desktop.yml" and .conclusion=="success" and .head_branch=="main" and .event=="workflow_dispatch") | .head_sha')
-          test -n "$sha"
-          test "$sha" = "$(gh release view "$TAG" --json isDraft,targetCommitish --jq 'select(.isDraft) | .targetCommitish')"
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: ${{ inputs.build }}
-          merge-multiple: true
-      - name: Verify packaged files and attach to draft
-        run: |
-          for platform in Windows-x64 macOS-Apple-Silicon macOS-Intel; do
+          sha=$(gh release view "$TAG" --json isDraft,targetCommitish --jq 'select(.isDraft) | .targetCommitish')
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          run=$(gh api "repos/$GH_REPO/actions/runs/$BUILD")
+          jq -e '.head_branch=="main" and .event=="workflow_dispatch"' <<< "$run"
+          if [[ $(jq -r .path <<< "$run") == .github/workflows/arm-retry.yml ]]; then
+            [[ "$PACKAGES" == apple && $(jq -r .conclusion <<< "$run") == success ]]
+            gh run view "$BUILD" --log > run.log
+            grep -F "$sha" run.log | grep -i checkout
+          else
+            jq -e --arg sha "$sha" '.path==".github/workflows/desktop.yml" and .head_sha==$sha' <<< "$run"
+          fi
+          case "$PACKAGES" in
+            all) platforms=(Windows-x64 macOS-Intel macOS-Apple-Silicon);;
+            windows-and-intel) platforms=(Windows-x64 macOS-Intel);;
+            apple) platforms=(macOS-Apple-Silicon);;
+            *) exit 1;;
+          esac
+          for platform in "${platforms[@]}"; do
+            gh run download "$BUILD" -n "$platform"
             zip="JollyCam-$platform.zip"
             unzip -tq "$zip"
             unzip -Z1 "$zip" > inventory.txt
@@ -42,7 +56,6 @@ jobs:
             grep -q 'native_.*obs' inventory.txt
             grep -q 'START-HERE.txt' inventory.txt
             grep -q 'face_landmarker.task' inventory.txt
-            sha256sum "$zip" >> SHA256SUMS.txt
+            sha256sum "$zip"
           done
-          cat SHA256SUMS.txt
-          gh release upload "$TAG" JollyCam-{Windows-x64,macOS-Apple-Silicon,macOS-Intel}.zip SHA256SUMS.txt
+          gh release upload "$TAG" JollyCam-*.zip
