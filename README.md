@@ -64,7 +64,7 @@ Switching collections keeps the same numbered selection. Add `?pack=characters` 
 ### Camera controls
 
 - Use the toolbar below the preview to start or stop your camera, take a photo, record or connect to a call. Close the side panel for more preview space.
-- Open **Effects** for Faces, Costumes and Voice. In **Video**, adjust snowfall from 0 to 100%. Press **S** to toggle your chosen amount.
+- Open **Effects** for Faces, Costumes, Voice and Keepsakes. In **Video**, adjust snowfall from 0 to 100%. Press **S** to toggle your chosen amount.
 - Open **Video** and select **Add video** to choose a browser-compatible video such as MP4 or WebM. Videos loop silently. Pause to hold a frame or choose another scene to stop playback. **None** shows your real surroundings.
 - Costumes follow each person's shoulders, elbows and wrists. Short tracking gaps hold the last arm position. Face areas stay clear of sleeves and collars.
 - **M** mirrors the camera, **S** toggles animated snow, **F** toggles full screen and **P** downloads the finished frame as a 1280 × 720 PNG.
@@ -135,7 +135,7 @@ Open [Masks 21–26](https://jollycam.edortiz82.chatgpt.site/?pack=tales). Turn 
 
 ![Simulated raised and bent sleeves on three characters](docs/sleeves.png)
 
-Open **Effects → Voice** for recording audio, GIFs and keepsakes.
+Open **Effects → Voice** for recording audio. Open **Effects → Keepsakes** to save GIFs and holiday cards.
 
 - **Record** captures the 1280 × 720 output for up to one minute. Chrome and Edge normally download WebM. With permission you can include natural speech, Santa, Elf, Ghost echo, Toy robot, North Pole radio, Yeti, Sugarplum mouse or Frosty shiver. These effects apply only to the recording. Video calls use the audio selected in your meeting app.
 - **3s GIF** creates a silent 480 × 270 loop. Encoding uses [gifenc](https://github.com/mattdesl/gifenc) in a local worker.

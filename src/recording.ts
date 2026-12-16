@@ -74,6 +74,7 @@ function souvenir(canvas:HTMLCanvasElement,kind:string){
 export function setupRecording(canvas:HTMLCanvasElement){
   const record=button('record'),gif=button('gif'),card=button('print-card')
   const voice=byId<HTMLSelectElement>('voice'),status=byId('record-status')
+  const gifStatus=byId('gif-status')
   let ready=false,busy=false,token=0,timer=0
   let recorder:MediaRecorder|undefined,worker:Worker|undefined
   let stream:MediaStream|undefined,mic:MediaStream|undefined,ctx:AudioContext|undefined
@@ -91,11 +92,12 @@ export function setupRecording(canvas:HTMLCanvasElement){
     clearInterval(timer)
     if(recorder?.state==='recording')recorder.stop()
     recorder=undefined
+    if(worker)gifStatus.textContent='GIF stopped.'
+    else if(busy)status.textContent='Recording stopped.'
     worker?.terminate();worker=undefined
     for(const s of [mic,stream])s?.getTracks().forEach(t=>t.stop())
     mic=stream=undefined
     void ctx?.close();ctx=undefined
-    if(busy)status.textContent='Recording stopped.'
     busy=false
     refresh()
   }
@@ -147,15 +149,15 @@ export function setupRecording(canvas:HTMLCanvasElement){
     const c=sample.getContext('2d',{willReadFrequently:true})!
     worker=new Worker(new URL('./gif-worker.ts',import.meta.url),{type:'module'})
     busy=true;refresh()
-    worker.onmessage=event=>{save(new Blob([event.data],{type:'image/gif'}),'gif');stop();status.textContent='GIF downloaded.'}
-    worker.onerror=()=>{stop();status.textContent='Could not encode this GIF.'}
+    worker.onmessage=event=>{save(new Blob([event.data],{type:'image/gif'}),'gif');stop();gifStatus.textContent='GIF downloaded.'}
+    worker.onerror=()=>{stop();gifStatus.textContent='Could not encode this GIF.'}
     let i=0
-    status.textContent='Capturing a silent GIF…'
+    gifStatus.textContent='Capturing a silent GIF…'
     timer=window.setInterval(()=>{
       c.drawImage(canvas,0,0,480,270)
       const frame=c.getImageData(0,0,480,270)
       worker?.postMessage(frame,[frame.data.buffer])
-      if(++i===24){clearInterval(timer);status.textContent='Finishing GIF…';worker?.postMessage(null)}
+      if(++i===24){clearInterval(timer);gifStatus.textContent='Finishing GIF…';worker?.postMessage(null)}
     },125)
   }
   return {stop,available(value:boolean){ready=value;if(!value)voice.value='silent';if(!value&&busy)stop();else refresh()}}

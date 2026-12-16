@@ -183,6 +183,7 @@ export class Studio {
     if (!this.reducedMotion) this.flareStart = performance.now()
   }
 
+  private globeCenter=640
   paint(live: boolean, ms: number) {
     const c = this.output
     const time = ms / 1000
@@ -246,7 +247,7 @@ export class Studio {
       c.restore()
       if(!document.getElementById('judgement')!.hidden)this.badges(c)
     }
-    if (this.snow) {
+    if (this.snow && !this.party.globe) {
       c.fillStyle = '#fff'
       for(let i=0;i<Math.round(this.snow*3.2);i++){
         const f=flakes[i]
@@ -259,7 +260,14 @@ export class Studio {
       }
       c.globalAlpha = 1
     }
-    if(this.party.globe)globe(c,time,!this.reducedMotion,this.snow)
+    if(this.party.globe){
+      const noses=this.players.map(p=>this.mirror?width-p.face.nose.x:p.face.nose.x)
+      if(noses.length){
+        const target=Math.min(855,Math.max(455,(Math.min(...noses)+Math.max(...noses))/2))
+        this.globeCenter+=(target-this.globeCenter)*.12
+      }else if(!live)this.globeCenter=640
+      globe(c,time,!this.reducedMotion,this.snow,this.globeCenter)
+    }else this.globeCenter=640
     const p = (ms - this.flareStart) / 800
     if (p >= 0 && p < 1) {
       c.fillStyle = '#ffe199'

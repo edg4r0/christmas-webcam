@@ -279,6 +279,10 @@ test('sleeves follow each wrist independently and exports work locally',async({p
   await expect.poll(async()=>(await samples())[0]).not.toBe(down[0])
   expect((await samples())[1]).toBe(down[1])
   await page.click('[data-fx=voices]')
+  await expect(page.locator('#gif')).toBeHidden()
+  await page.click('[data-fx=keepsakes]')
+  await expect(page.locator('#voice')).toBeHidden()
+  await expect(page.locator('#print-card')).toBeEnabled()
   const gif=page.waitForEvent('download')
   await page.click('#gif')
   const bytes=await readFile(await (await gif).path())
@@ -432,4 +436,23 @@ test('Video contains the snow controls, scene motion and four overlays',async({p
   for(const overlay of ['gold','ribbon','embers','bokeh']){
     await page.selectOption('#atmosphere',overlay)
   }
+})
+
+test('snow globe frames the scene even with snow off and keepsakes has its own tab',async({page})=>{
+  await page.goto('/')
+  await page.click('#video-tab')
+  await page.fill('#snow','0')
+  await page.click('#globe')
+  // Gold evergreen inlay on the pedestal below the glass.
+  await expect.poll(()=>page.locator('#output').evaluate((el:HTMLCanvasElement)=>{
+    const data=el.getContext('2d')!.getImageData(600,610,60,15).data
+    let gold=0
+    for(let i=0;i<data.length;i+=4)if(data[i]>155&&data[i]>data[i+2]*1.5)gold++
+    return gold
+  })).toBeGreaterThan(30)
+  await page.click('#effects-tab')
+  await page.click('[data-fx=keepsakes]')
+  await expect(page.locator('#gif')).toBeVisible()
+  await expect(page.locator('#print-card')).toBeVisible()
+  await expect(page.locator('#voice')).toBeHidden()
 })

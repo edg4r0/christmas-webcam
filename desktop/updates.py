@@ -14,7 +14,7 @@ import zipfile
 
 import certifi
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 REPO = "edg4r0/christmas-webcam"
 MAC = sys.platform == "darwin"
 TARGET = ("macOS-Apple-Silicon" if platform.machine() == "arm64" else "macOS-Intel") if MAC else "Windows-x64"

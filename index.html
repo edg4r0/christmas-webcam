@@ -55,6 +55,7 @@
         <button data-fx="faces" aria-pressed="true">Faces</button>
         <button data-fx="costumes" aria-pressed="false">Costumes</button>
         <button data-fx="voices" aria-pressed="false">Voice</button>
+        <button data-fx="keepsakes" aria-pressed="false">Keepsakes</button>
       </div>
     <section class="panel filters" id="faces" aria-labelledby="filters-title">
       <div class="row">
@@ -120,10 +121,12 @@
 
           </div>
           <small id="record-status" role="status">Record up to 60 seconds. Voice effects apply to saved video only.</small>
-          <div class="party-line">
-            </div>
-      <h2>Keepsakes</h2>
+    </section>
+    <section id="keepsakes" class="panel party" hidden>
+      <h2>Animated GIF</h2>
+      <small id="gif-status" role="status">Save a silent loop of the next three seconds.</small>
       <button id="gif" disabled>Save 3s GIF</button>
+      <h2>Holiday card</h2>
       <div class="party-line"><select id="souvenir" aria-label="Holiday souvenir">
               <option value="mug">North Pole mugshot</option><option value="review">Elf employee review</option>
               <option value="list">Naughty list report</option><option value="tribunal">Belsnickel’s tribunal</option>
@@ -192,7 +195,7 @@
       <ol>
         <li><strong>Start your camera.</strong> Allow camera access in your browser. The microphone stays off unless you select a mic option and start recording video.</li>
         <li><strong>Pick a look.</strong> Choose Characters or Masks, then tap a face. Press 1–6 for a filter in the highlighted group and 0 to clear it.</li>
-        <li><strong>Save or share.</strong> Choose backgrounds, snow and motion in Video. Open Effects for faces, costumes and recording voices. Photo and Record save to your device. Use in calls connects JollyCam to your video app through OBS or a local virtual camera.</li>
+        <li><strong>Save or share.</strong> Choose backgrounds, snow and motion in Video. Open Effects for faces, costumes, recording voices and keepsakes. Photo and Record save to your device. Use in calls connects JollyCam to your video app through OBS or a local virtual camera.</li>
       </ol>
     </section>
     <section id="preferences" hidden>
