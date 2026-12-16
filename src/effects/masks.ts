@@ -76,6 +76,7 @@ function animate(id:Mask,e:Expression,yaw:number,pitch:number){
   const [,left,right,eyes,mx,my,w]=rigs[id]
   const drop=id==="wail"?0:e.jaw*((id==='soldier'||id==='haunted')?24:30)
   const toy=(id==='soldier'||id==='haunted')
+  const width=toy||id==='wail'?w:w*(e.lipWidth??1)
   for(let y=0,i=0;y<size;y++)for(let x=0;x<size;x++,i++){
     let z=depth[i]
     if(e.relief && z>.3){
@@ -91,11 +92,11 @@ function animate(id:Mask,e:Expression,yaw:number,pitch:number){
     const dx=u-mx,dy=v-my
     if(Math.abs(dy)<97&&Math.abs(dx)<88){
       const edge=Math.min(1,Math.max(0,(88-Math.abs(dx))/50))
-      const lift=id==="wail"?0:e.smile*9*Math.min(1,Math.abs(dx)/w)
-      const arc=toy?1:Math.max(0,1-(dx/w)**2)**.72
+      const lift=id==="wail"?0:((dx<0?e.smileL:e.smileR)??e.smile)*10*Math.min(1,Math.abs(dx)/width)
+      const arc=toy?1:Math.max(0,1-(dx/width)**2)**.72
       const gap=drop*arc
       const top=toy?13:-gap*.12-lift
-      if(Math.abs(dx)<w&&dy>top&&dy<top+gap){
+      if(Math.abs(dx)<width&&dy>top&&dy<top+gap){
         const d=dy-top
         const teeth=!toy&&d<Math.min(4,gap*.22)
         const tongue=!toy&&d>gap*.72
@@ -107,15 +108,21 @@ function animate(id:Mask,e:Expression,yaw:number,pitch:number){
         continue
       }
       const influence=edge*Math.max(0,1-Math.abs(dy)/96)
-      const jaw=toy?(dy>13?drop:0):drop*Math.min(1,Math.max(0,(dy+8)/27))
-      v+=influence*(lift-jaw)
+      if(toy)v+=influence*(lift-(dy>13?drop:0))
+      else{
+        // Map both edges of the opening back to the lip seam.
+        const offset=dy<top?top:top+gap
+        const fade=edge*Math.max(0,1-Math.abs(dy-offset)/60)
+        u+=dx*(w/width-1)*fade
+        v-=offset*fade
+      }
     }
     const first=u<(left+right)/2
     const ex=u-(first?left:right),ey=v-eyes
     if(id!=="wail"&&Math.abs(ex)<32&&Math.abs(ey)<51){
       const blink=first?e.blinkL:e.blinkR
       const falloff=Math.max(0,1-(ex/31)**2)
-      if(ey< -9)v+=e.brow*8*falloff*Math.max(0,1-Math.abs(ey+24)/17)
+      if(ey< -9)v+=((first?e.browL:e.browR)??e.brow)*8*falloff*Math.max(0,1-Math.abs(ey+24)/17)
       const aperture=(toy?15:8)*Math.max(0,1-(ex/(toy?25:20))**2)**.68
       if(Math.abs(ey)<aperture){
         if(ey<aperture*(blink*2-1)){
@@ -153,7 +160,9 @@ const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y)
 export function drawMask(c:C,id:Mask,face:Face,expression:Expression|null,fit=0){
   if(!sheet(id).naturalWidth)return
   const {leftEye:l,rightEye:r,forehead,chin,nose,mouth}=face
-  const h=distance(forehead,chin)
+  // Remove the moving lower lip from the fit before scaling the portrait.
+  const gap=(expression?.lipGap??0)*distance(l,r)
+  const h=distance(forehead,chin)-gap*.8
   if(!h)return
   const angle=Math.atan2(r.y-l.y,r.x-l.x)
   const cos=Math.cos(angle),sin=Math.sin(angle)
@@ -162,7 +171,7 @@ export function drawMask(c:C,id:Mask,face:Face,expression:Expression|null,fit=0)
   const span=distance(l,r)
   const width=Math.max(h*.89,distance(face.leftTemple,face.rightTemple))
   const sx=Math.max(width/(rigs[id][0]>=18?202:179),Math.min(span/(right-left),width/141))*(1+fit)
-  const sy=(id==="wail"?h/207:Math.max(h/(rigs[id][0]>=18?216:182),Math.min(distance({x:cx,y:cy},mouth)/(lip-eyes),h/142)))*(1+fit)
+  const sy=(id==="wail"?h/207:Math.max(h/(rigs[id][0]>=18?216:182),Math.min((distance({x:cx,y:cy},mouth)-gap*.5)/(lip-eyes),h/142)))*(1+fit)
   const yaw=clamp(((nose.x-cx)*cos+(nose.y-cy)*sin)/sx+(expression?.turn??0)*9,26)
   const pitch=clamp((-(nose.x-cx)*sin+(nose.y-cy)*cos-h*.17)/sy,12)
   const key=id+':'+fit

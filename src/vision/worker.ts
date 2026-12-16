@@ -1,3 +1,4 @@
+import {measure} from './expression'
 import { Players } from './players'
 import { PoseLandmarker, FaceLandmarker, FilesetResolver, ImageSegmenter } from '@mediapipe/tasks-vision'
 import type { Point, Expression, Face, Tracking, VisionRequest } from './index'
@@ -47,12 +48,8 @@ function detectFaces(frame:ImageBitmap,now:number){
     })
     const scores = Object.fromEntries(result.faceBlendshapes[index].categories.map(x => [x.categoryName,x.score]))
     const clamp = (v:number) => Math.max(-1, Math.min(1,v))
-    const mean = (key:string) => ((scores[key+'Left'] ?? 0)+(scores[key+'Right'] ?? 0))/2
-    // Iris displacement relative to both eye corners, projected onto the head axes.
     const a = point(33,133), b = point(362,263)
-    const iris = point(468,473)
     const dx = (b.x-a.x)*frame.width, dy = (b.y-a.y)*frame.height
-    const x = (iris.x-(a.x+b.x)/2)*frame.width, y = (iris.y-(a.y+b.y)/2)*frame.height
     const span = Math.max(1,dx*dx+dy*dy)
     const eyeWidth=Math.max(.01,Math.hypot(dx,dy)/frame.width)
     // Sample depth across the tracked face in a roll-corrected eye coordinate frame.
@@ -74,12 +71,7 @@ function detectFaces(frame:ImageBitmap,now:number){
       relief,
       turn: clamp((landmarks[263].z-landmarks[33].z)/eyeWidth),
       tilt: clamp((landmarks[152].z-landmarks[10].z)/eyeWidth),
-      blinkL: Math.min(1,1.4*(scores.eyeBlinkRight ?? 0)),
-      blinkR: Math.min(1,1.4*(scores.eyeBlinkLeft ?? 0)),
-      gazeX: clamp(10*(x*dx+y*dy)/span), gazeY: clamp(13*(y*dx-x*dy)/span),
-      jaw: Math.min(1,1.6*(scores.jawOpen ?? 0)),
-      smile: clamp(mean('mouthSmile')-mean('mouthFrown')),
-      brow: clamp((scores.browInnerUp ?? 0)+mean('browOuterUp')-mean('browDown')),
+      ...measure(landmarks,scores,frame.width,frame.height),
     }
     const face:Face = {
       forehead: point(10), chin: point(152), nose: point(1), mouth: point(13, 14),

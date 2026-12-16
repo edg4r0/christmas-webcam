@@ -72,7 +72,7 @@ export function drawCostume(c: CanvasRenderingContext2D, id: CostumeId, face: Fa
     const pet=winterFace(id)
     anchor(pet?midpoint(forehead,chin):crown,()=>{
       if(pet)c.scale(1+maskFit,(1+maskFit)*height/(64*scale))
-      winterLook(c,id,expression?(expression.blinkL+expression.blinkR)/2:0,expression?.jaw??0)
+      winterLook(c,id,expression)
     })
     return
   }

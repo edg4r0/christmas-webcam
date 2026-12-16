@@ -70,3 +70,45 @@ test('jacket eases through lost joints and keeps sleeve caps on the shoulder lin
   assert.ok(d.w>a.w&&d.y<a.y)
   assert.deepEqual(garment.sample(3,face,{...pose,left:pose.right,right:pose.left},32),garment.sample(4,face,undefined,32))
 })
+
+import {measure} from './expression.ts'
+
+function sample(scores={},gap=0,angle=0){
+  const p=[]
+  for(const [i,x,y] of [[33,-70,0],[133,-30,0],[362,30,0],[263,70,0],
+    [159,-50,scores.eyeBlinkRight?0:-6],[145,-50,scores.eyeBlinkRight?0:6],[386,50,-6],[374,50,6],[468,-56,0],[473,54,0],
+    [13,0,95],[14,0,95+gap],[61,-39,95],[291,39,95]]){
+    p[i]={x:.5+(x*Math.cos(angle)-y*Math.sin(angle))/1280,
+      y:.5+(y*Math.cos(angle)+x*Math.sin(angle))/720}
+  }
+  return measure(p,scores,1280,720)
+}
+
+test('wink excludes closed eye from gaze at different head rolls',()=>{
+  for(const angle of [0,.6,-.4]){
+    const e=sample({eyeBlinkRight:1,browOuterUpLeft:.83,mouthSmileRight:.7},0,angle)
+    assert.equal(e.blinkL,1)
+    assert.equal(e.blinkR,0)
+    assert.ok(Math.abs(e.gazeX-.5)<1e-6)
+    assert.equal(e.browR,.83)
+    assert.equal(e.smileL,.7)
+  }
+})
+
+test('speech uses lip separation, including closed and pursed lips',()=>{
+  assert.equal(sample({jawOpen:.5}).jaw,0)
+  assert.ok(sample({jawOpen:.7},35,.45).jaw>.98)
+  assert.ok(sample({mouthPucker:.9}).lipWidth<.8)
+})
+
+test('gaze stays steady through a blink and resets after a gap',()=>{
+  const players=new Players()
+  const frame=(now,value,blink)=>players.update([{face:{nose:{x:.4,y:.4},forehead:{x:.4,y:.2},chin:{x:.4,y:.6}},
+    expression:{blinkL:blink,blinkR:blink,gazeX:value}}],now)[0].expression
+  frame(0,1,0)
+  const closed=frame(32,-1,1)
+  assert.ok(closed.blinkL>.95)
+  assert.equal(closed.gazeX,1)
+  assert.ok(Math.abs(frame(64,-1,0).gazeX)<.2)
+  assert.equal(frame(310,1,0).gazeX,1)
+})

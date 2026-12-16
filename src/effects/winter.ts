@@ -1,3 +1,4 @@
+import type {Expression} from '../vision'
 type C=CanvasRenderingContext2D
 const red='#c62440',gold='#ffd661',green='#097659',cream='#fff6df',ink='#352337'
 function shape(c:C,x:number,y:number,w:number,h:number,color:string,angle=0){
@@ -40,7 +41,7 @@ function cap(c:C,id:string){
 }
 const colors={polar:cream,fox:'#ef7736',penguin:'#25374c',mouse:'#a398aa',owl:'#c79259',pup:'#bb6841'}
 type Animal=keyof typeof colors
-function animal(c:C,id:Animal,blink=0,jaw=0){
+function animal(c:C,id:Animal,e:Expression|null=null){
   const fur=colors[id],bird=id==='penguin'||id==='owl'
   const oval=(x:number,y:number,w:number,h:number,color:string,a=0)=>shape(c,x,y,w,h,color,a)
   for(const s of [-1,1]){
@@ -53,11 +54,13 @@ function animal(c:C,id:Animal,blink=0,jaw=0){
   oval(0,0,34,36,fur)
   for(const s of [-1,1]){
     oval(s*13,-3,15,17,cream)
-    oval(s*13,-5,5,Math.max(.6,7*(1-blink)),ink)
-    if(blink<.5)oval(s*13-1,-8,1,1,'white')
+    const blink=(s<0?e?.blinkL:e?.blinkR)??0
+    const x=s*13+(e?.gazeX??0)*4,y=-5+(e?.gazeY??0)*3
+    oval(x,y,5,Math.max(.6,7*(1-blink)),ink)
+    if(blink<.5)oval(x-1,y-3,1,1,'white')
     oval(s*21,8,5,3,'#ef9795')
   }
-  oval(0,18,8,2+jaw*8,ink)
+  oval(0,18,8*(e?.lipWidth??1),2+(e?.jaw??0)*8,ink)
   if(!bird)for(const s of [-1,1])oval(s*6,12,8,6,cream)
   oval(0,8,7,5,bird?gold:id==='mouse'?'#f17f91':ink)
   c.save();c.translate(4,-32);c.rotate(.16);c.scale(.72,.64)
@@ -71,7 +74,7 @@ export const winterIcons={
   polar:pet('polar'),fox:pet('fox'),penguin:pet('penguin'),mouse:pet('mouse'),owl:pet('owl'),pup:pet('pup'),
 }
 export function winterFace(id:string){return Object.hasOwn(colors,id)}
-export function winterLook(c:C,id:string,blink:number,jaw:number){
-  if(winterFace(id))animal(c,id as Animal,blink,jaw)
+export function winterLook(c:C,id:string,e:Expression|null){
+  if(winterFace(id))animal(c,id as Animal,e)
   else cap(c,id)
 }

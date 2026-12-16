@@ -13,6 +13,12 @@ export interface Face {
 }
 
 export interface Expression {
+  lipGap?:number
+  lipWidth?:number
+  browL?:number
+  browR?:number
+  smileL?:number
+  smileR?:number
   blinkL: number
   blinkR: number
   gazeX: number
