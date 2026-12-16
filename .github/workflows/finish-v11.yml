@@ -1,0 +1,60 @@
+name: Complete v1.1.0 native Mac release
+on:
+  workflow_run:
+    workflows: [Desktop packages, Rebuild Apple silicon on macOS 26]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency: jollycam-v11-apple
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.id == 49817821707 || github.event.workflow_run.id == 49818658025 || github.event.workflow_run.id == 49818159469))
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify release source and append only the missing native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha=b4fd18b3d588604ebc1a8a850d76cfd46a690234
+          zip=JollyCam-macOS-Apple-Silicon.zip
+          test "$(gh api "repos/$GH_REPO/commits/v1.1.0" --jq .sha)" = "$sha"
+          test "$(gh api "repos/$GH_REPO/releases/tags/v1.1.0" --jq .id)" = 484918066
+          for build in 49817821707 49818159469 49818658025; do
+            status=$(gh api "repos/$GH_REPO/actions/runs/$build" --jq .conclusion)
+            if [[ "$status" != success ]]; then continue; fi
+            if [[ "$build" == 49818159469 ]]; then
+              gh run view "$build" --log > build.log
+              grep -F "$sha" build.log | grep -i checkout
+            else
+              test "$(gh api "repos/$GH_REPO/actions/runs/$build" --jq .head_sha)" = "$sha"
+            fi
+            gh run download "$build" -n macOS-Apple-Silicon
+            unzip -tq "$zip"
+            unzip -Z1 "$zip" > inventory.txt
+            grep -q 'dist/index.html' inventory.txt
+            grep -q 'native_.*obs' inventory.txt
+            grep -q 'START-HERE.txt' inventory.txt
+            grep -q 'face_landmarker.task' inventory.txt
+            unzip -p "$zip" JollyCam.app/Contents/MacOS/JollyCam > launcher
+            file launcher | grep arm64
+            digest=$(sha256sum "$zip" | cut -d' ' -f1)
+            old=$(gh api "repos/$GH_REPO/releases/484918066" --jq '.assets[] | select(.name=="JollyCam-macOS-Apple-Silicon.zip") | .digest')
+            if [[ -z "$old" ]]; then
+              gh release upload v1.1.0 "$zip"
+            else
+              echo "Native package already uploaded"
+              exit 0
+            fi
+            test "$(gh api "repos/$GH_REPO/releases/484918066" --jq '.assets[] | select(.name=="JollyCam-macOS-Apple-Silicon.zip") | .digest')" = "sha256:$digest"
+            gh release view v1.1.0 --json body --jq .body > notes.md
+            sed -i 's/the native M-series build is pending. Use the native ZIP when it appears under Assets./extract the native M-series ZIP and move JollyCam.app to Applications./' notes.md
+            printf '%s\n' "- macOS Apple Silicon \`$digest\`" >> notes.md
+            gh release edit v1.1.0 --notes-file notes.md
+            exit 0
+          done
+          echo "Neither native runner has finished yet."
